@@ -12,18 +12,26 @@ import {
   signSession,
   verifyAdminPassword,
 } from "@/lib/admin/session";
-import { applyPricePatch, PricePatchError } from "@/lib/admin/prices";
+import { applyCatalogPatch } from "@/lib/admin/dimensions";
+import { applyImageOrders } from "@/lib/admin/images";
+import { modelToFile } from "@/lib/admin/equestre-model";
+import { EquestreConfigError } from "@/lib/equestre-config";
+import { PricePatchError } from "@/lib/admin/prices";
 import {
   CatalogConflictError,
   GitHubCatalogError,
   MissingGitHubConfigError,
   readRemoteCatalog,
+  readRemoteImageOrder,
+  readRemoteEquestre,
   writeRemoteCatalog,
+  writeRemoteImageOrder,
+  writeRemoteEquestre,
 } from "@/lib/admin/github-catalog";
 import { publishPricesSchema } from "@/lib/validation";
 
 export type AdminActionResult =
-  | { ok: true; sha?: string }
+  | { ok: true; sha?: string; imageOrderSha?: string; equestreSha?: string }
   | { ok: false; message: string };
 
 function cookieOptions() {
@@ -88,31 +96,95 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
 
   const parsed = publishPricesSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, message: "Les prix saisis sont invalides." };
+    return { ok: false, message: "Les modifications sont invalides." };
   }
 
   try {
-    const remote = await readRemoteCatalog();
-    if (remote.sha !== parsed.data.baseSha) {
-      return {
-        ok: false,
-        message: "Le catalogue a été modifié entre-temps, recharge la page.",
+    const descriptions = parsed.data.descriptions ?? [];
+    const dimensions = parsed.data.dimensions ?? [];
+    const imageOrders = parsed.data.imageOrders ?? [];
+    const hasCatalog =
+      parsed.data.changes.length > 0 || descriptions.length > 0 || dimensions.length > 0;
+    const hasImages = imageOrders.length > 0;
+    const hasEquestre = parsed.data.equestre != null;
+
+    let sha = parsed.data.baseSha;
+    let preparedCatalog: { sha: string; catalog: Awaited<ReturnType<typeof readRemoteCatalog>>["catalog"]; count: number } | null = null;
+    if (hasCatalog) {
+      const remote = await readRemoteCatalog();
+      if (remote.sha !== parsed.data.baseSha) {
+        return {
+          ok: false,
+          message: "Le catalogue a été modifié entre-temps, recharge la page.",
+        };
+      }
+      preparedCatalog = {
+        sha: remote.sha,
+        catalog: applyCatalogPatch(remote.catalog, parsed.data.changes, descriptions, dimensions),
+        count: parsed.data.changes.length + descriptions.length + dimensions.length,
       };
     }
 
-    const next = applyPricePatch(remote.catalog, parsed.data.changes);
-    const count = parsed.data.changes.length;
-    const sha = await writeRemoteCatalog({
-      sha: remote.sha,
-      catalog: next,
-      message: `Prix : ${count} article${count > 1 ? "s" : ""} mis à jour`,
-    });
-    return { ok: true, sha };
+    let imageOrderSha = parsed.data.imageOrderSha ?? "";
+    let preparedImages: { sha: string | null; galleries: Record<string, string[]> } | null = null;
+    if (hasImages) {
+      const remoteImages = await readRemoteImageOrder();
+      if ((remoteImages.sha ?? "") !== (parsed.data.imageOrderSha ?? "")) {
+        return {
+          ok: false,
+          message: "Les photos ont été modifiées entre-temps, recharge la page.",
+        };
+      }
+      preparedImages = {
+        sha: remoteImages.sha,
+        galleries: applyImageOrders(remoteImages.galleries, imageOrders),
+      };
+    }
+
+    let equestreSha = parsed.data.equestreSha ?? "";
+    let preparedEquestre: { sha: string | null; file: ReturnType<typeof modelToFile> } | null = null;
+    if (hasEquestre && parsed.data.equestre) {
+      const remoteEquestre = await readRemoteEquestre();
+      if ((remoteEquestre.sha ?? "") !== (parsed.data.equestreSha ?? "")) {
+        return {
+          ok: false,
+          message: "Les clôtures équestres ont été modifiées entre-temps, recharge la page.",
+        };
+      }
+      preparedEquestre = {
+        sha: remoteEquestre.sha,
+        file: modelToFile(parsed.data.equestre),
+      };
+    }
+
+    if (preparedCatalog) {
+      sha = await writeRemoteCatalog({
+        sha: preparedCatalog.sha,
+        catalog: preparedCatalog.catalog,
+        message: `Catalogue : ${preparedCatalog.count} article${preparedCatalog.count > 1 ? "s" : ""} mis à jour`,
+      });
+    }
+    if (preparedImages) {
+      imageOrderSha = await writeRemoteImageOrder({
+        sha: preparedImages.sha,
+        galleries: preparedImages.galleries,
+        message: `Photos : ${imageOrders.length} galerie${imageOrders.length > 1 ? "s" : ""} réordonnée${imageOrders.length > 1 ? "s" : ""}`,
+      });
+    }
+    if (preparedEquestre) {
+      equestreSha = await writeRemoteEquestre({
+        sha: preparedEquestre.sha,
+        file: preparedEquestre.file,
+        message: "Clôtures équestres : essences et poteaux mis à jour",
+      });
+    }
+
+    return { ok: true, sha, imageOrderSha, equestreSha };
   } catch (error) {
     if (error instanceof CatalogConflictError) {
       return { ok: false, message: error.message };
     }
-    if (error instanceof PricePatchError) {
+    if (error instanceof PricePatchError || error instanceof EquestreConfigError) {
       return { ok: false, message: error.message };
     }
     if (error instanceof MissingGitHubConfigError) {

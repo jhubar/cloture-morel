@@ -12,14 +12,16 @@ import {
   type ProductGroup,
 } from "@/lib/product-variants";
 import {
-  EQUESTRE_ESSENCES,
   RAIL_COUNT_CHOICES,
   getRailMaxLengthCm,
   estimateFence,
+  getEquestreEssences,
   getEssence,
+  getTreatments,
   getSelectableRailOptions,
   getPostOptions,
   getRailOptions,
+  getRailCounts,
   isEssenceAvailable,
   resolvePostCategory,
   type HeadStyleRule,
@@ -303,7 +305,7 @@ function PostConfigurator({
   );
 
   const product = exact ?? base;
-  const priceTBD = !exact;
+  const priceTBD = !exact || Boolean(product?.id.startsWith("equestre-"));
   const mortiseCount = mortaise === "Sans" ? null : Number(mortaise);
 
   const summary = useMemo(
@@ -451,16 +453,16 @@ export function EquestreFenceBuilder({
 
   // All essences are shown; those without references yet display a notice
   // instead of the post/rail steps.
-  const essences = EQUESTRE_ESSENCES;
-  const firstAvailable = useMemo(
-    () => EQUESTRE_ESSENCES.find((e) => isEssenceAvailable(e)),
-    [],
-  );
+  const essences = getEquestreEssences();
+  const firstAvailable = essences.find((item) => isEssenceAvailable(item));
 
   const [essenceKey, setEssenceKey] = useState<string>(
-    firstAvailable?.key ?? EQUESTRE_ESSENCES[0]?.key ?? "",
+    firstAvailable?.key ?? essences[0]?.key ?? "",
   );
   const essence: EssenceConfig | undefined = getEssence(essenceKey);
+  const treatments = essence ? getTreatments(essence.key) : [];
+  const [treatmentId, setTreatmentId] = useState("");
+  const treatment = treatments.find((item) => item.id === treatmentId) ?? treatments[0];
   const essenceAvailable = essence ? isEssenceAvailable(essence) : false;
 
   const postOptions = useMemo(
@@ -469,6 +471,10 @@ export function EquestreFenceBuilder({
   );
   const railOptions = useMemo(
     () => (essence ? getRailOptions(essence) : []),
+    [essence],
+  );
+  const railCounts = useMemo(
+    () => (essence ? getRailCounts(essence.key) : RAIL_COUNT_CHOICES),
     [essence],
   );
 
@@ -484,6 +490,14 @@ export function EquestreFenceBuilder({
   const [postPriceTBD, setPostPriceTBD] = useState(false);
   const [railProduct, setRailProduct] = useState<Product | null>(null);
   const [railSummary, setRailSummary] = useState("");
+
+  useEffect(() => {
+    setTreatmentId(getTreatments(essenceKey)[0]?.id ?? "");
+  }, [essenceKey]);
+
+  useEffect(() => {
+    setRailCountManual((current) => (railCounts.includes(current) ? current : (railCounts[0] ?? 2)));
+  }, [railCounts]);
 
   // Reset dependent selections when essence changes.
   useEffect(() => {
@@ -552,11 +566,17 @@ export function EquestreFenceBuilder({
     [validLength, lengthM, railProduct, railCount],
   );
 
-  const canSubmit =
+  const postStep = treatments.length > 0 ? 3 : 2;
+  const railStep = postStep + 1;
+  const lengthStep = railStep + 1;
+  const syntheticPost = Boolean(postProduct?.id.startsWith("equestre-"));
+  const syntheticRail = Boolean(railProduct?.id.startsWith("equestre-"));
+  const canEstimate =
     Boolean(essence && postProduct && railProduct) &&
     validLength &&
     estimate.postCount !== null &&
     estimate.railPieces !== null;
+  const canSubmit = canEstimate && !syntheticPost && !syntheticRail;
 
   const handlePostResolve = useCallback((payload: PostResolve) => {
     setPostProduct(payload.product);
@@ -584,6 +604,7 @@ export function EquestreFenceBuilder({
     }
     return {
       essence,
+      treatmentLabel: treatment?.label,
       post: {
         product: postProduct,
         categoryId: postOption.categoryId,
@@ -612,7 +633,9 @@ export function EquestreFenceBuilder({
       addItem(result.post.product.id, result.estimate.postCount!);
       addItem(result.rail.product.id, result.estimate.railPieces!);
       setConfirmation(
-        `Ajouté : ${result.estimate.postCount} poteaux + ${result.estimate.railPieces} lisses`,
+        `Ajouté : ${result.estimate.postCount} poteaux + ${result.estimate.railPieces} lisses${
+          result.treatmentLabel ? ` · traitement ${result.treatmentLabel}` : ""
+        }`,
       );
       setLengthStr("");
     } else {
@@ -686,6 +709,31 @@ export function EquestreFenceBuilder({
         </div>
       </fieldset>
 
+      {treatments.length > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-forest-dark">2. Traitement</legend>
+          <div className="flex flex-wrap gap-2">
+            {treatments.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={treatment?.id === item.id}
+                onClick={() => setTreatmentId(item.id)}
+                className={cn(
+                  "inline-flex min-h-10 items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer",
+                  treatment?.id === item.id
+                    ? "border-forest bg-forest text-white"
+                    : "border-sand-300 bg-white text-bark hover:border-forest/40",
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-bark-muted">Traitement appliqué sur cette essence.</p>
+        </fieldset>
+      )}
+
       {!essenceAvailable ? (
         <div className="rounded-lg border border-onorder/30 bg-onorder/10 px-4 py-3 text-sm text-bark">
           Les références <strong>{essence.label}</strong> sont en cours
@@ -699,7 +747,7 @@ export function EquestreFenceBuilder({
       {/* Step 2 — Post */}
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium text-forest-dark">
-          2. Type de poteau
+          {postStep}. Type de poteau
         </legend>
         {postOptions.length > 1 && (
           <div className="flex flex-wrap gap-2">
@@ -758,6 +806,7 @@ export function EquestreFenceBuilder({
             <span>
               Cette combinaison est réalisable mais son tarif n&apos;est pas
               encore renseigné : <strong>prix à confirmer</strong> lors de l&apos;étude.
+              {syntheticPost ? " Elle ne peut pas encore être ajoutée au panier." : ""}
             </span>
           </p>
         )}
@@ -766,7 +815,7 @@ export function EquestreFenceBuilder({
       {/* Step 3 — Rails */}
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium text-forest-dark">
-          3. Lisses
+          {railStep}. Lisses
         </legend>
 
         {isMortise || forcesMortisePosts ? (
@@ -830,7 +879,7 @@ export function EquestreFenceBuilder({
               label="Nombre de rangs de lisses"
               name="equestre-rail-count"
               value={String(railCountManual)}
-              options={RAIL_COUNT_CHOICES.map(String)}
+              options={railCounts.map(String)}
               onChange={(value) => setRailCountManual(Number(value))}
             />
           </>
@@ -846,12 +895,21 @@ export function EquestreFenceBuilder({
             maxDimensionCm={railMaxDimensionCm}
           />
         )}
+        {syntheticRail && (
+          <p className="flex items-start gap-2 rounded-lg border border-onorder/30 bg-onorder/10 px-3 py-2 text-sm text-bark">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-onorder" aria-hidden="true" />
+            <span>
+              Cette longueur est réalisable mais son tarif n&apos;est pas encore renseigné :{" "}
+              <strong>prix à confirmer</strong>. Elle ne peut pas encore être ajoutée au panier.
+            </span>
+          </p>
+        )}
       </fieldset>
 
       {/* Step 4 — Length */}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-forest-dark">
-          4. Longueur de la clôture (m)
+          {lengthStep}. Longueur de la clôture (m)
         </legend>
         <input
           type="number"
@@ -869,13 +927,18 @@ export function EquestreFenceBuilder({
       </fieldset>
 
       {/* Estimate */}
-      {canSubmit && (
+      {canEstimate && (
         <div className="rounded-lg bg-sage-soft/50 px-4 py-3 text-sm text-bark">
           <p className="flex items-center gap-1.5 font-medium text-forest-dark">
             <Info className="h-4 w-4" aria-hidden="true" />
             Estimation
           </p>
           <ul className="mt-2 space-y-1">
+            {treatment && (
+              <li>
+                Traitement — <strong>{treatment.label}</strong>
+              </li>
+            )}
             <li>
               <strong>{estimate.postCount}</strong> poteaux — {postOption?.label}
               {postSummary && <span className="text-bark-muted"> ({postSummary})</span>}

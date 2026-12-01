@@ -16,7 +16,7 @@ Chaque ligne = une page à inspecter. Cocher au fur et à mesure.
 | Variante | Palette 2026 | €/pc | Camion €/pc | Nbre/palette |
 |---|---:|---:|---:|---:|
 | 160 cm Ø 8/10 | 529,00 | 5,29 | 4,90 | 100 |
-| 160 cm Ø 10/12 | 790,00 | 7,90 | 7,32 | **100** (était 70) |
+| 160 cm Ø 10/12 | 553,00 | 7,90 | 7,32 | 70 (65 à 70) |
 | 180 cm Ø 8/10 | 595,00 | 5,95 | 5,51 | 100 |
 | 180 cm Ø 10/12 | 622,30 | 8,89 | 8,23 | 70 |
 | 200 cm Ø 8/10 | 661,00 | 6,61 | 6,12 | 100 |
@@ -115,4 +115,4 @@ Les tests vérifient les invariants du catalogue (prix positif ou libellé connu
 
 - [ ] [Admin prix](http://localhost:3000/admin)
 
-Page absente du menu et du footer. Sans les variables d'environnement, l'adresse répond comme une page introuvable. Avec le mot de passe : tableau des prix, recherche, saisie `5,29`, refus d'un montant négatif, récapitulatif avant publication. `noindex`, absente du sitemap.
+Page absente du menu et du footer. Sans les variables d'environnement, l'adresse répond comme une page introuvable. Avec le mot de passe : tableau des intitulés, description de chaque gamme (une ligne = une information), longueurs et diamètres des piquets, ordre des photos, prix, recherche, saisie `5,29`, refus d'un montant négatif ou d'un intitulé vide, récapitulatif avant publication. `noindex`, absente du sitemap.

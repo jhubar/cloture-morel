@@ -25,7 +25,7 @@ export interface PiquetTarif {
 /** Piquets acacia mis à jour au tarif 2026 (10 dimensions du PDF). */
 export const PIQUETS_2026: PiquetTarif[] = [
   { id: `${PIQUET_PREFIX}160-cm-diametre-8-10-cm-0`, hauteur: 160, diametre: "8/10 cm", prixPiece: 5.29, nombreParPalette: 100, prixPalette: 529.0, prixPieceCamion: 4.9 },
-  { id: `${PIQUET_PREFIX}160-cm-diametre-10-12-cm-1`, hauteur: 160, diametre: "10/12 cm", prixPiece: 7.9, nombreParPalette: 100, prixPalette: 790.0, prixPieceCamion: 7.32 },
+  { id: `${PIQUET_PREFIX}160-cm-diametre-10-12-cm-1`, hauteur: 160, diametre: "10/12 cm", prixPiece: 7.9, nombreParPalette: 70, prixPalette: 553.0, prixPieceCamion: 7.32 },
   { id: `${PIQUET_PREFIX}180-cm-diametre-8-10-cm-2`, hauteur: 180, diametre: "8/10 cm", prixPiece: 5.95, nombreParPalette: 100, prixPalette: 595.0, prixPieceCamion: 5.51 },
   { id: `${PIQUET_PREFIX}180-cm-diametre-10-12-cm-3`, hauteur: 180, diametre: "10/12 cm", prixPiece: 8.89, nombreParPalette: 70, prixPalette: 622.3, prixPieceCamion: 8.23 },
   { id: `${PIQUET_PREFIX}200-cm-diametre-8-10-cm-4`, hauteur: 200, diametre: "8/10 cm", prixPiece: 6.61, nombreParPalette: 100, prixPalette: 661.0, prixPieceCamion: 6.12 },

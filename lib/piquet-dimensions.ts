@@ -1,8 +1,10 @@
+import { getCategoryById } from "@/lib/catalog";
+import { parsePiquetReference } from "@/lib/product-variants";
 import type { Product } from "@/lib/types";
 
 /**
- * Longueur × diamètre valides pour les piquets bois (robiniers faux acacia).
- * Repris tel quel pour les poteaux ronds du configurateur clôture équestre.
+ * Secours si le catalogue n'a pas encore la gamme piquets.
+ * La liste utilisée est celle du catalogue, pour suivre les longueurs publiées.
  */
 export const PIQUET_ROUND_COMBINATIONS: ReadonlyArray<{
   dimension: string;
@@ -22,16 +24,32 @@ export const PIQUET_ROUND_COMBINATIONS: ReadonlyArray<{
   { dimension: "450 cm", section: "12/14 cm" },
 ] as const;
 
-const PIQUET_COMBO_KEYS = new Set(
-  PIQUET_ROUND_COMBINATIONS.map(({ dimension, section }) => `${section}|${dimension}`),
-);
+/** Couples longueur × diamètre des piquets robinier publiés dans le catalogue. */
+export function listPiquetRoundCombinations(): ReadonlyArray<{
+  dimension: string;
+  section: string;
+}> {
+  const products =
+    getCategoryById("piquets-en-robiniers-faux-acacia-ronds")?.products ?? [];
+  const fromCatalog = products.flatMap((product) => {
+    const parsed = parsePiquetReference(product.reference ?? "");
+    return parsed ? [{ dimension: parsed.longueur, section: parsed.diametre }] : [];
+  });
+  return fromCatalog.length > 0 ? fromCatalog : PIQUET_ROUND_COMBINATIONS;
+}
+
+function piquetComboKeys(): Set<string> {
+  return new Set(
+    listPiquetRoundCombinations().map(({ dimension, section }) => `${section}|${dimension}`),
+  );
+}
 
 /** True when the variant uses a piquet longueur × diamètre pair. */
 export function isPiquetRoundVariant(product: Product): boolean {
   const section = product.details?.section?.trim();
   const dimension = product.details?.dimension?.trim();
   if (!section || !dimension) return false;
-  return PIQUET_COMBO_KEYS.has(`${section}|${dimension}`);
+  return piquetComboKeys().has(`${section}|${dimension}`);
 }
 
 export interface RoundPostVariantOptions {
@@ -47,7 +65,7 @@ export function buildPiquetRoundSansMortaiseVariants({
   tete = "Plate",
   info = "Avec pointes",
 }: RoundPostVariantOptions): Product[] {
-  return PIQUET_ROUND_COMBINATIONS.map(({ dimension, section }) => ({
+  return listPiquetRoundCombinations().map(({ dimension, section }) => ({
     id: `validation-${article}-${section}-${dimension}-Sans-${info}`,
     label: `${article} — ${section} — ${dimension}`,
     article,

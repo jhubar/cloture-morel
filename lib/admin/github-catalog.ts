@@ -3,8 +3,12 @@ import "server-only";
 import type { Catalog } from "@/lib/types";
 import { decodeCatalogContent } from "@/lib/admin/catalog-codec";
 import { serializeCatalog } from "@/lib/admin/prices";
+import { parseImageOrder, serializeImageOrder } from "@/lib/image-order";
+import { parseEquestreFile, serializeEquestreFile, type EquestreFile } from "@/lib/equestre-config";
 
 const CATALOG_PATH = "data/catalog.json";
+const IMAGE_ORDER_PATH = "data/image-order.json";
+const EQUESTRE_PATH = "data/equestre.json";
 
 export class CatalogConflictError extends Error {
   constructor() {
@@ -57,13 +61,13 @@ function githubHeaders(token: string): HeadersInit {
   };
 }
 
-function catalogUrl(config: GitHubConfig): string {
-  return `https://api.github.com/repos/${config.repository}/contents/${CATALOG_PATH}`;
+function contentUrl(config: GitHubConfig, path: string): string {
+  return `https://api.github.com/repos/${config.repository}/contents/${path}`;
 }
 
 export async function readRemoteCatalog(): Promise<RemoteCatalog> {
   const config = readGitHubConfig();
-  const url = new URL(catalogUrl(config));
+  const url = new URL(contentUrl(config, CATALOG_PATH));
   url.searchParams.set("ref", config.branch);
 
   const response = await fetch(url, {
@@ -91,7 +95,7 @@ export async function writeRemoteCatalog(input: {
   const config = readGitHubConfig();
   const content = Buffer.from(serializeCatalog(input.catalog), "utf8").toString("base64");
 
-  const response = await fetch(catalogUrl(config), {
+  const response = await fetch(contentUrl(config, CATALOG_PATH), {
     method: "PUT",
     headers: {
       ...githubHeaders(config.token),
@@ -115,4 +119,130 @@ export async function writeRemoteCatalog(input: {
 
   const body = (await response.json()) as { content?: { sha?: string } };
   return body.content?.sha ?? "";
+}
+
+export interface RemoteImageOrder {
+  sha: string | null;
+  galleries: Record<string, string[]>;
+}
+
+export async function readRemoteImageOrder(): Promise<RemoteImageOrder> {
+  const config = readGitHubConfig();
+  const url = new URL(contentUrl(config, IMAGE_ORDER_PATH));
+  url.searchParams.set("ref", config.branch);
+
+  const response = await fetch(url, {
+    headers: githubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) return { sha: null, galleries: {} };
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Lecture des photos impossible (${response.status}).`);
+  }
+
+  const body = (await response.json()) as { sha?: string; content?: string };
+  if (!body.sha || !body.content) {
+    throw new GitHubCatalogError("Réponse GitHub incomplète.");
+  }
+
+  const json = Buffer.from(body.content.replace(/\n/g, ""), "base64").toString("utf8");
+  return { sha: body.sha, galleries: parseImageOrder(json) };
+}
+
+export async function writeRemoteImageOrder(input: {
+  sha: string | null;
+  galleries: Record<string, string[]>;
+  message: string;
+}): Promise<string> {
+  const config = readGitHubConfig();
+  const content = Buffer.from(serializeImageOrder(input.galleries), "utf8").toString("base64");
+  const response = await fetch(contentUrl(config, IMAGE_ORDER_PATH), {
+    method: "PUT",
+    headers: {
+      ...githubHeaders(config.token),
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    body: JSON.stringify({
+      message: input.message,
+      content,
+      branch: config.branch,
+      ...(input.sha ? { sha: input.sha } : {}),
+    }),
+  });
+
+  if (response.status === 409 || response.status === 422) {
+    throw new CatalogConflictError();
+  }
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Publication des photos impossible (${response.status}).`);
+  }
+
+  const body = (await response.json()) as { content?: { sha?: string } };
+  return body.content?.sha ?? "";
+}
+
+export interface RemoteEquestre {
+  sha: string | null;
+  file: EquestreFile;
+}
+
+export async function readRemoteEquestre(): Promise<RemoteEquestre> {
+  const config = readGitHubConfig();
+  const url = new URL(contentUrl(config, EQUESTRE_PATH));
+  url.searchParams.set("ref", config.branch);
+
+  const response = await fetch(url, {
+    headers: githubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return { sha: null, file: parseEquestreFile({}) };
+  }
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Lecture des clôtures équestres impossible (${response.status}).`);
+  }
+
+  const payload = (await response.json()) as { sha?: string; content?: string };
+  if (!payload.sha || !payload.content) {
+    throw new GitHubCatalogError("Réponse GitHub incomplète.");
+  }
+
+  const json = Buffer.from(payload.content.replace(/\n/g, ""), "base64").toString("utf8");
+  return { sha: payload.sha, file: parseEquestreFile(JSON.parse(json)) };
+}
+
+export async function writeRemoteEquestre(input: {
+  sha: string | null;
+  file: EquestreFile;
+  message: string;
+}): Promise<string> {
+  const config = readGitHubConfig();
+  const content = Buffer.from(serializeEquestreFile(input.file), "utf8").toString("base64");
+  const response = await fetch(contentUrl(config, EQUESTRE_PATH), {
+    method: "PUT",
+    headers: {
+      ...githubHeaders(config.token),
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    body: JSON.stringify({
+      message: input.message,
+      content,
+      branch: config.branch,
+      ...(input.sha ? { sha: input.sha } : {}),
+    }),
+  });
+
+  if (response.status === 409 || response.status === 422) {
+    throw new CatalogConflictError();
+  }
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Publication des clôtures équestres impossible (${response.status}).`);
+  }
+
+  const written = (await response.json()) as { content?: { sha?: string } };
+  return written.content?.sha ?? "";
 }

@@ -1,7 +1,10 @@
 /**
  * Image slots — chemins vers les photos optimisées dans public/images/site/
  * Toutes les images ont été converties en WebP via doc/scripts/optimize_images.py
+ * L'ordre affiché peut être surchargé par data/image-order.json (page admin).
  */
+
+import { orderImages, savedImageOrder } from "@/lib/image-order";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -566,9 +569,14 @@ function isCatalogRecapOrTechnicalImage(src: string | null): boolean {
 
 /** Retourne la galerie d'images d'une catégorie (produit uniquement, sans récap). */
 export function getCategoryImages(categoryId: string): ImageSlot[] {
-  return (categoryImages[categoryId] ?? []).filter(
+  const images = (categoryImages[categoryId] ?? []).filter(
     (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
   );
+  return orderImages(images, savedImageOrder()[categoryId]);
+}
+
+function orderedSelectionGallery(categoryId: string, label: string, images: ImageSlot[]): ImageSlot[] {
+  return orderImages(images, savedImageOrder()[`${categoryId}::${label}`]);
 }
 
 /**
@@ -585,14 +593,100 @@ export function getCategoryImagesForSelection(
   const keysToTry = config.lookupKeys ?? [config.axisKey];
   for (const key of keysToTry) {
     const value = selection[key]?.trim();
-    if (value && config.galleries[value]) return config.galleries[value];
+    if (value && config.galleries[value]) {
+      return orderedSelectionGallery(categoryId, value, config.galleries[value]);
+    }
   }
 
   const axisValue = selection[config.axisKey]?.trim();
-  if (axisValue && config.galleries[axisValue]) return config.galleries[axisValue];
+  if (axisValue && config.galleries[axisValue]) {
+    return orderedSelectionGallery(categoryId, axisValue, config.galleries[axisValue]);
+  }
 
-  const fallback = Object.values(config.galleries)[0];
-  return fallback ?? [];
+  const fallback = Object.entries(config.galleries)[0];
+  return fallback ? orderedSelectionGallery(categoryId, fallback[0], fallback[1]) : [];
+}
+
+export interface AdminGallery {
+  id: string;
+  categoryId: string;
+  label: string;
+  /** Index de la photo utilisée comme vignette. */
+  coverIndex: number;
+  images: { src: string; alt: string }[];
+}
+
+function visibleSlots(slots: ImageSlot[]): { src: string; alt: string }[] {
+  return slots.flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+}
+
+function coverIndexFor(categoryId: string, count: number): number {
+  return categoryGalleryFit[categoryId] === "contain" && count > 1 ? 1 : 0;
+}
+
+/** Photos dans l'ordre du code, sans la surcharge d'ordre. */
+export function galleryCanonicalSrcs(galleryId: string): string[] | null {
+  const separator = galleryId.indexOf("::");
+  if (separator === -1) {
+    const images = (categoryImages[galleryId] ?? []).filter(
+      (slot) => slot.src && !isCatalogRecapOrTechnicalImage(slot.src),
+    );
+    return images.length > 0 ? images.map((slot) => slot.src as string) : null;
+  }
+  const categoryId = galleryId.slice(0, separator);
+  const label = galleryId.slice(separator + 2);
+  const images = categoryImagesBySelectionKey[categoryId]?.galleries[label];
+  if (!images) return null;
+  const srcs = images.flatMap((slot) => (slot.src ? [slot.src] : []));
+  return srcs.length > 0 ? srcs : null;
+}
+
+/** Galeries que le client voit, dans l'ordre enregistré. */
+export function listAdminGalleries(
+  order: Record<string, string[]> = savedImageOrder(),
+): AdminGallery[] {
+  const categoryIds = new Set([
+    ...Object.keys(categoryImages),
+    ...Object.keys(categoryImagesBySelectionKey),
+  ]);
+  const galleries: AdminGallery[] = [];
+
+  for (const categoryId of categoryIds) {
+    const config = categoryImagesBySelectionKey[categoryId];
+    if (config) {
+      for (const [label, slots] of Object.entries(config.galleries)) {
+        const images = visibleSlots(orderImages(slots, order[`${categoryId}::${label}`]));
+        if (images.length < 2) continue;
+        galleries.push({
+          id: `${categoryId}::${label}`,
+          categoryId,
+          label,
+          coverIndex: coverIndexFor(categoryId, images.length),
+          images,
+        });
+      }
+      continue;
+    }
+
+    const images = visibleSlots(
+      orderImages(
+        (categoryImages[categoryId] ?? []).filter(
+          (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
+        ),
+        order[categoryId],
+      ),
+    );
+    if (images.length < 2) continue;
+    galleries.push({
+      id: categoryId,
+      categoryId,
+      label: "Photos",
+      coverIndex: coverIndexFor(categoryId, images.length),
+      images,
+    });
+  }
+
+  return galleries;
 }
 
 /** Mode d'affichage de la vignette galerie (cover par défaut). */

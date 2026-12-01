@@ -43,8 +43,9 @@
           "prixUnitaireHTVA": 7.9,
           "disponibilite": "Sur commande",
           "details": {
-            "nombre_par_palette": "100",
-            "nombre_par_palette_camion": "100",
+            "nombre_par_palette": "70",
+            "nombre_par_palette_camion": "70",
+            "note_palette": "Le nombre de pièces par palette peut varier de 65 à 70 selon les lots.",
             "note_camion": "Sur commande"
           },
           "prixCamionCompletHTVA": 7.32

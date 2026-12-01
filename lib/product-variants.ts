@@ -74,7 +74,7 @@ export function getVariantAxes(format: string): VariantAxis[] {
   return FORMAT_CANDIDATE_AXES[format] ?? [];
 }
 
-function parsePiquetReference(reference: string): { longueur: string; diametre: string } | null {
+export function parsePiquetReference(reference: string): { longueur: string; diametre: string } | null {
   const match = reference.trim().match(/^(\d+\s*cm)\s+diamètre\s+(.+)$/i);
   if (!match) return null;
   return { longueur: match[1], diametre: match[2] };
@@ -295,6 +295,27 @@ export function getAvailableValues(
     .filter((value): value is string => Boolean(value));
 
   return sortValues(axisKey, values);
+}
+
+/**
+ * Options d'un axe, limitées seulement par les axes précédents.
+ * Ainsi une longueur proposée uniquement avec un autre diamètre reste visible.
+ */
+export function getAxisOptions(
+  variants: Product[],
+  axes: VariantAxis[],
+  axisKey: string,
+  selection: Partial<Record<string, string>>,
+  format: string,
+): string[] {
+  const index = axes.findIndex((axis) => axis.key === axisKey);
+  const upstream: Partial<Record<string, string>> = {};
+  for (let i = 0; i < index; i += 1) {
+    const key = axes[i].key;
+    const value = selection[key];
+    if (value) upstream[key] = value;
+  }
+  return getAvailableValues(variants, axisKey, upstream, format);
 }
 
 export function findMatchingVariant(

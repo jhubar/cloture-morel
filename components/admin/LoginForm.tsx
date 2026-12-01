@@ -30,7 +30,7 @@ export function LoginForm() {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
-      <h1 className="font-display text-3xl font-semibold text-forest-dark">Prix du catalogue</h1>
+      <h1 className="font-display text-3xl font-semibold text-forest-dark">Prix et intitulés</h1>
       <p className="mt-2 text-bark-muted">Réservé à Clôtures Morel.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <div>

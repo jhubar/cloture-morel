@@ -1,6 +1,17 @@
 import { getCategoryById } from "@/lib/catalog";
 import { getCategoryImages, type ImageSlot } from "@/lib/assets";
 import {
+  applyPostOverrides,
+  applyRailLengths,
+  buildExtraPostVariants,
+  buildExtraRailVariants,
+  equestrePostKey,
+  equestreRailKey,
+  readEquestreFile,
+  type EquestreFile,
+  type EquestreTreatment,
+} from "@/lib/equestre-config";
+import {
   buildPiquetRoundMortisedVariants,
   buildPiquetRoundSansMortaiseVariants,
   isPiquetRoundVariant,
@@ -77,7 +88,7 @@ export interface ValidationRailDef {
 }
 
 export interface EssenceConfig {
-  key: EssenceKey;
+  key: string;
   label: string;
   /** subParent id used in the catalogue tree. */
   subParent: string;
@@ -280,8 +291,39 @@ export const EQUESTRE_ESSENCES: EssenceConfig[] = [
   },
 ];
 
-export function getEssence(key: string): EssenceConfig | undefined {
-  return EQUESTRE_ESSENCES.find((e) => e.key === key);
+export function getEquestreEssences(file: EquestreFile = readEquestreFile()): EssenceConfig[] {
+  const hidden = new Set(file.hiddenEssenceKeys);
+  const template = EQUESTRE_ESSENCES[0];
+  const base = EQUESTRE_ESSENCES.filter((essence) => !hidden.has(essence.key)).map((essence) =>
+    file.essenceLabels[essence.key] ? { ...essence, label: file.essenceLabels[essence.key] } : essence,
+  );
+  const extras = file.extraEssences.map((extra) => ({
+    key: extra.key,
+    label: extra.label,
+    subParent: extra.key,
+    postOptions: [],
+    railCategoryIds: [...(template?.railCategoryIds ?? [])],
+    mortiseRailCategoryId: template?.mortiseRailCategoryId ?? "",
+    mortiseRailCategoryIds: template?.mortiseRailCategoryIds ? [...template.mortiseRailCategoryIds] : undefined,
+    nonMortiseRailCategoryIds: template?.nonMortiseRailCategoryIds
+      ? [...template.nonMortiseRailCategoryIds]
+      : undefined,
+    nonMortiseExcludedRailArticles: template?.nonMortiseExcludedRailArticles
+      ? [...template.nonMortiseExcludedRailArticles]
+      : undefined,
+  }));
+  return [...base, ...extras];
+}
+
+export function getTreatments(
+  essenceKey: string,
+  file: EquestreFile = readEquestreFile(),
+): EquestreTreatment[] {
+  return file.treatments[essenceKey] ?? [];
+}
+
+export function getEssence(key: string, file?: EquestreFile): EssenceConfig | undefined {
+  return getEquestreEssences(file).find((essence) => essence.key === key);
 }
 
 /** Rail categories offered when the post has mortaises. */
@@ -295,17 +337,25 @@ export function getSelectableRailOptions(
   railOptions: PartOption[],
   { isMortise, forcesMortisePosts = false }: { isMortise: boolean; forcesMortisePosts?: boolean },
 ): PartOption[] {
+  const extras = railOptions.filter((option) => option.categoryId.startsWith("equestre-extra-rail-"));
+  const withExtras = (options: PartOption[]) => {
+    const seen = new Set(options.map((option) => `${option.categoryId}-${option.group.article}`));
+    return [
+      ...options,
+      ...extras.filter((option) => !seen.has(`${option.categoryId}-${option.group.article}`)),
+    ];
+  };
   if (isMortise || forcesMortisePosts) {
     const mortiseIds = getMortiseRailCategoryIds(essence);
-    return railOptions.filter((o) => mortiseIds.includes(o.categoryId));
+    return withExtras(railOptions.filter((option) => mortiseIds.includes(option.categoryId)));
   }
   if (essence.nonMortiseRailCategoryIds?.length) {
     const ids = essence.nonMortiseRailCategoryIds;
-    return railOptions.filter((o) => ids.includes(o.categoryId));
+    return withExtras(railOptions.filter((option) => ids.includes(option.categoryId)));
   }
   const excluded = essence.nonMortiseExcludedRailArticles ?? [];
   if (excluded.length === 0) return railOptions;
-  return railOptions.filter((o) => !excluded.includes(o.group.article));
+  return withExtras(railOptions.filter((option) => !excluded.includes(option.group.article)));
 }
 
 function parseDimensionCm(value: string): number {
@@ -520,9 +570,14 @@ function filterGroupByMortiseCount(
 }
 
 /** Post choices for an essence, resolved to real product groups (skips empties). */
-export function getPostOptions(essence: EssenceConfig): PartOption[] {
+export function getPostOptions(
+  essence: EssenceConfig,
+  file: EquestreFile = readEquestreFile(),
+): PartOption[] {
   const result: PartOption[] = [];
   for (const def of essence.postOptions) {
+    const key = equestrePostKey(essence.key, def.categoryId, def.article);
+    if (file.hiddenPostKeys.includes(key)) continue;
     const category = getCategoryById(def.categoryId);
     let group = category
       ? groupCategoryProducts(category).find((g) => g.article === def.article)
@@ -550,6 +605,15 @@ export function getPostOptions(essence: EssenceConfig): PartOption[] {
     const allowedMortises = def.mortaiseCountOptions ?? essence.mortaiseCountOptions;
     group = filterGroupByMortiseCount(group, allowedMortises);
 
+    let headStyleRules = def.headStyleRules;
+    const axes = file.postAxes[key];
+    if (axes) {
+      const applied = applyPostOverrides(group.variants, headStyleRules, axes);
+      group = { ...group, variants: applied.variants };
+      headStyleRules = applied.headStyles;
+    }
+    if (group.variants.length === 0) continue;
+
     const categoryTitle =
       category?.title ?? def.label ?? group.article;
     const image =
@@ -571,30 +635,60 @@ export function getPostOptions(essence: EssenceConfig): PartOption[] {
     result.push({
       categoryId: def.categoryId,
       categoryTitle,
-      label: def.label ?? group.article,
+      label: file.postLabels[key] ?? def.label ?? group.article,
       group,
       image,
       imageMortise,
       mortisedConstraints: def.mortisedConstraints,
-      headStyleRules: def.headStyleRules,
+      headStyleRules,
       mortaiseCountOptions: def.mortaiseCountOptions,
       dimensionByMortiseCount: def.dimensionByMortiseCount,
       usesPiquetDimensions: def.validationStub === "round",
+    });
+  }
+
+  for (const post of file.extraPosts) {
+    if (post.essenceKey !== essence.key) continue;
+    const variants = buildExtraPostVariants(post);
+    result.push({
+      categoryId: post.categoryId,
+      categoryTitle: post.label,
+      label: post.label,
+      group: { article: post.label, variants },
     });
   }
   return result;
 }
 
 /** Rail choices for an essence: every article group in its rail categories. */
-export function getRailOptions(essence: EssenceConfig): PartOption[] {
+export function getRailOptions(
+  essence: EssenceConfig,
+  file: EquestreFile = readEquestreFile(),
+): PartOption[] {
   const result: PartOption[] = [];
   const seen = new Set<string>();
 
-  const push = (option: PartOption) => {
-    const key = `${option.categoryId}-${option.group.article}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    result.push(option);
+  const push = (
+    categoryId: string,
+    article: string,
+    label: string,
+    group: ProductGroup,
+    categoryTitle: string,
+  ) => {
+    const key = equestreRailKey(essence.key, categoryId, article);
+    const identity = `${categoryId}-${article}`;
+    if (file.hiddenRailKeys.includes(key) || seen.has(identity)) return;
+    let variants = group.variants;
+    const lengths = file.railLengths[key];
+    if (lengths) variants = applyRailLengths(variants, lengths);
+    if (variants.length === 0) return;
+    seen.add(identity);
+    result.push({
+      categoryId,
+      categoryTitle,
+      label: file.railLabels[key] ?? label,
+      group: { ...group, variants },
+    });
   };
 
   for (const id of essence.railCategoryIds) {
@@ -609,25 +703,32 @@ export function getRailOptions(essence: EssenceConfig): PartOption[] {
           essence.railLengthFilterByArticle?.[group.article],
         );
         if (filtered.variants.length === 0) continue;
-        push({
-          categoryId: id,
-          categoryTitle: category.title,
-          label: railLabelFor(essence, group.article, group.article),
-          group: filtered,
-        });
         addedFromCatalog = true;
+        push(id, group.article, railLabelFor(essence, group.article, group.article), filtered, category.title);
       }
     }
 
     if (!addedFromCatalog && essence.validationRails) {
       for (const def of essence.validationRails) {
         if (def.categoryId !== id) continue;
-        push(createRailValidationOption(def, essence));
+        const option = createRailValidationOption(def, essence);
+        push(id, option.group.article, option.label, option.group, option.categoryTitle);
       }
     }
   }
 
+  for (const rail of file.extraRails) {
+    if (rail.essenceKey !== essence.key) continue;
+    const variants = buildExtraRailVariants(rail);
+    push(rail.categoryId, rail.label, rail.label, { article: rail.label, variants }, rail.label);
+  }
+
   return result;
+}
+
+export function getRailCounts(essenceKey: string, file: EquestreFile = readEquestreFile()): number[] {
+  const counts = file.railCounts[essenceKey];
+  return counts && counts.length > 0 ? counts : RAIL_COUNT_CHOICES;
 }
 
 /** True when the essence has at least one post and one rail with products. */
@@ -719,6 +820,7 @@ export interface EquestreSelectionPart {
 
 export interface EquestreBuildResult {
   essence: EssenceConfig;
+  treatmentLabel?: string;
   post: EquestreSelectionPart;
   rail: EquestreSelectionPart;
   railCount: number;

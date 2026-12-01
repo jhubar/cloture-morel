@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyPricePatch,
+  evaluateDescription,
   evaluateDraft,
   parseBelgianAmount,
   PricePatchError,
@@ -70,7 +71,7 @@ describe("applyPricePatch", () => {
   it("modifie le prix unitaire et le prix camion sans toucher au reste", () => {
     const catalog = sampleCatalog();
     const next = applyPricePatch(catalog, [
-      { productId: "piquet-a", prixUnitaireHTVA: 6.1, prixCamionCompletHTVA: 5.5 },
+      { productId: "piquet-a", label: "Piquet A", prixUnitaireHTVA: 6.1, prixCamionCompletHTVA: 5.5 },
     ]);
 
     expect(catalog.categories[0].products[0].prixUnitaireHTVA).toBe(5.29);
@@ -89,7 +90,7 @@ describe("applyPricePatch", () => {
 
   it("arrondit au centime", () => {
     const next = applyPricePatch(sampleCatalog(), [
-      { productId: "piquet-a", prixUnitaireHTVA: 5.296, prixCamionCompletHTVA: 4.904 },
+      { productId: "piquet-a", label: "Piquet A", prixUnitaireHTVA: 5.296, prixCamionCompletHTVA: 4.904 },
     ]);
     expect(next.categories[0].products[0].prixUnitaireHTVA).toBe(5.3);
     expect(next.categories[0].products[0].prixCamionCompletHTVA).toBe(4.9);
@@ -97,13 +98,13 @@ describe("applyPricePatch", () => {
 
   it("accepte un libellé connu et refuse les autres", () => {
     const next = applyPricePatch(sampleCatalog(), [
-      { productId: "accessoire", prixUnitaireHTVA: "À convenir" },
+      { productId: "accessoire", label: "Accessoire", prixUnitaireHTVA: "À convenir" },
     ]);
     expect(next.categories[0].products[1].prixUnitaireHTVA).toBe("À convenir");
 
     expect(() =>
       applyPricePatch(sampleCatalog(), [
-        { productId: "accessoire", prixUnitaireHTVA: "Gratuit" as PriceChange["prixUnitaireHTVA"] },
+        { productId: "accessoire", label: "Accessoire", prixUnitaireHTVA: "Gratuit" as PriceChange["prixUnitaireHTVA"] },
       ]),
     ).toThrow(PricePatchError);
   });
@@ -111,43 +112,109 @@ describe("applyPricePatch", () => {
   it("refuse un article inconnu et un prix camion ajouté", () => {
     expect(() =>
       applyPricePatch(sampleCatalog(), [
-        { productId: "inconnu", prixUnitaireHTVA: 2 },
+        { productId: "inconnu", label: "Inconnu", prixUnitaireHTVA: 2 },
       ]),
     ).toThrow(/inconnu/i);
 
     expect(() =>
       applyPricePatch(sampleCatalog(), [
-        { productId: "accessoire", prixUnitaireHTVA: 3, prixCamionCompletHTVA: 2 },
+        { productId: "accessoire", label: "Accessoire", prixUnitaireHTVA: 3, prixCamionCompletHTVA: 2 },
       ]),
     ).toThrow(/camion/i);
   });
 
   it("exige le prix camion quand le champ existe déjà", () => {
     expect(() =>
-      applyPricePatch(sampleCatalog(), [{ productId: "piquet-a", prixUnitaireHTVA: 6 }]),
+      applyPricePatch(sampleCatalog(), [
+        { productId: "piquet-a", label: "Piquet A", prixUnitaireHTVA: 6 },
+      ]),
     ).toThrow(/camion/i);
+  });
+
+  it("renomme l'intitulé et le nom de groupe quand il suit « article — référence »", () => {
+    const catalog = sampleCatalog();
+    catalog.categories[0].products[0].label = "Piquet — 160 cm";
+    catalog.categories[0].products[0].article = "Piquet";
+    catalog.categories[0].products[0].reference = "160 cm";
+
+    const next = applyPricePatch(catalog, [
+      {
+        productId: "piquet-a",
+        label: "Piquet acacia — 160 cm",
+        prixUnitaireHTVA: 5.29,
+        prixCamionCompletHTVA: 4.9,
+      },
+    ]);
+
+    expect(next.categories[0].products[0].label).toBe("Piquet acacia — 160 cm");
+    expect(next.categories[0].products[0].article).toBe("Piquet acacia");
+    expect(next.categories[0].products[1].label).toBe("Accessoire");
+  });
+
+  it("remplace la description d'une gamme sans toucher aux articles", () => {
+    const catalog = sampleCatalog();
+    catalog.categories[0].notes = ["Ancienne information"];
+    const next = applyPricePatch(
+      catalog,
+      [],
+      [{ categoryId: "piquets", notes: ["Nouvelle information", "Deuxième ligne"] }],
+    );
+    expect(next.categories[0].notes).toEqual(["Nouvelle information", "Deuxième ligne"]);
+    expect(next.categories[0].products[0].prixUnitaireHTVA).toBe(5.29);
+    expect(catalog.categories[0].notes).toEqual(["Ancienne information"]);
+  });
+
+  it("refuse une gamme inconnue", () => {
+    expect(() =>
+      applyPricePatch(sampleCatalog(), [], [{ categoryId: "inconnue", notes: ["Texte"] }]),
+    ).toThrow(/gamme/i);
+  });
+
+  it("refuse un intitulé vide", () => {
+    expect(() =>
+      applyPricePatch(sampleCatalog(), [
+        { productId: "accessoire", label: "   ", prixUnitaireHTVA: "Sur demande" },
+      ]),
+    ).toThrow(/intitulé/i);
   });
 });
 
 describe("evaluateDraft", () => {
   const row = {
     id: "piquet-a",
+    label: "Piquet A",
     prixUnitaireHTVA: 5.29 as const,
     truckEnabled: true,
     prixCamionCompletHTVA: 4.9,
   };
 
   it("ignore une saisie identique au prix d'origine", () => {
-    const result = evaluateDraft(row, { mode: "amount", amount: "5,29", truck: "4,90" });
+    const result = evaluateDraft(row, { label: "Piquet A", mode: "amount", amount: "5,29", truck: "4,90" });
     expect(result.dirty).toBe(false);
     expect(result.change).toBeNull();
   });
 
+  it("signale un intitulé modifié sans changer le prix", () => {
+    const result = evaluateDraft(row, { label: "Piquet acacia", mode: "amount", amount: "5,29", truck: "4,90" });
+    expect(result.dirty).toBe(true);
+    expect(result.change?.label).toBe("Piquet acacia");
+    expect(result.change?.prixUnitaireHTVA).toBe(5.29);
+  });
+
   it("signale un prix invalide sans produire de changement", () => {
-    const result = evaluateDraft(row, { mode: "amount", amount: "-1", truck: "4,90" });
+    const result = evaluateDraft(row, { label: "Piquet A", mode: "amount", amount: "-1", truck: "4,90" });
     expect(result.dirty).toBe(true);
     expect(result.unitError).toBe("Prix invalide.");
     expect(result.change).toBeNull();
+  });
+});
+
+describe("evaluateDescription", () => {
+  it("ignore une description inchangée et retient une ligne ajoutée", () => {
+    expect(evaluateDescription(["Déjà là"], "Déjà là").dirty).toBe(false);
+    const next = evaluateDescription(["Déjà là"], "Déjà là\nNouvelle information");
+    expect(next.dirty).toBe(true);
+    expect(next.notes).toEqual(["Déjà là", "Nouvelle information"]);
   });
 });
 
@@ -156,14 +223,14 @@ describe("publishPricesSchema", () => {
     expect(
       publishPricesSchema.safeParse({
         baseSha: "abc",
-        changes: [{ productId: "a", prixUnitaireHTVA: -1 }],
+        changes: [{ productId: "a", label: "Article", prixUnitaireHTVA: -1 }],
       }).success,
     ).toBe(false);
 
     expect(
       publishPricesSchema.safeParse({
         baseSha: "abc",
-        changes: [{ productId: "a", prixUnitaireHTVA: 2, label: "nope" }],
+        changes: [{ productId: "a", label: "Article", prixUnitaireHTVA: 2, note: "nope" }],
       }).success,
     ).toBe(false);
 
@@ -171,8 +238,8 @@ describe("publishPricesSchema", () => {
       publishPricesSchema.safeParse({
         baseSha: "abc",
         changes: [
-          { productId: "a", prixUnitaireHTVA: 2 },
-          { productId: "a", prixUnitaireHTVA: 3 },
+          { productId: "a", label: "Article", prixUnitaireHTVA: 2 },
+          { productId: "a", label: "Article", prixUnitaireHTVA: 3 },
         ],
       }).success,
     ).toBe(false);
@@ -182,7 +249,7 @@ describe("publishPricesSchema", () => {
     expect(
       publishPricesSchema.safeParse({
         baseSha: "abc",
-        changes: [{ productId: "a", prixUnitaireHTVA: "Sur demande" }],
+        changes: [{ productId: "a", label: "Article", prixUnitaireHTVA: "Sur demande" }],
       }).success,
     ).toBe(true);
   });

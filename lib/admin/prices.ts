@@ -6,6 +6,9 @@ export const PRICE_LABELS = ["Sur demande", "À convenir"] as const;
 export type PriceLabel = (typeof PRICE_LABELS)[number];
 
 export const MAX_PRICE_EUR = 100_000;
+export const MAX_LABEL_LENGTH = 160;
+export const MAX_NOTE_LENGTH = 1000;
+export const MAX_NOTES = 12;
 
 export class PricePatchError extends Error {
   constructor(message: string) {
@@ -40,9 +43,80 @@ export function parseBelgianAmount(raw: string): number | null {
 
 export interface PriceChange {
   productId: string;
+  /** Intitulé affiché au client (devis, panier, fiche). */
+  label: string;
   prixUnitaireHTVA: number | PriceLabel;
   /** Présent seulement pour les articles qui ont déjà un prix camion. */
   prixCamionCompletHTVA?: number;
+}
+
+/** Réduit les espaces et refuse un intitulé vide ou trop long. */
+export function normalizeProductLabel(value: string): string {
+  const label = value.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!label) {
+    throw new PricePatchError("L'intitulé est requis.");
+  }
+  if (label.length > MAX_LABEL_LENGTH) {
+    throw new PricePatchError("L'intitulé est trop long.");
+  }
+  return label;
+}
+
+/**
+ * Quand l'intitulé suit « article — référence », le nom de groupe du catalogue
+ * suit le nouveau préfixe. Sinon seul l'intitulé de la ligne change.
+ */
+function applyLabel(product: Product, rawLabel: string): void {
+  const label = normalizeProductLabel(rawLabel);
+  const article = product.article.trim();
+  const reference = product.reference.trim();
+  const separator = reference ? ` — ${reference}` : "";
+  const composed = separator ? `${article}${separator}` : article;
+  const current = product.label.trim();
+
+  if (separator && current === composed && label.endsWith(separator)) {
+    const nextArticle = label.slice(0, -separator.length).trim();
+    if (nextArticle) product.article = nextArticle;
+  } else if (current === article) {
+    product.article = label;
+  }
+
+  product.label = label;
+}
+
+export interface DescriptionChange {
+  categoryId: string;
+  /** Une entrée par puce affichée dans « Informations sur cette gamme ». */
+  notes: string[];
+}
+
+/** Découpe la saisie en puces : une ligne non vide = une information. */
+export function parseDescription(text: string): { notes: string[] | null; error: string | null } {
+  const notes = text
+    .split(/\n/)
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .filter(Boolean);
+  if (notes.length > MAX_NOTES) {
+    return { notes: null, error: `${MAX_NOTES} lignes maximum.` };
+  }
+  if (notes.some((note) => note.length > MAX_NOTE_LENGTH)) {
+    return { notes: null, error: "Une ligne de la description est trop longue." };
+  }
+  return { notes, error: null };
+}
+
+export function evaluateDescription(
+  current: string[],
+  text: string,
+): { dirty: boolean; error: string | null; notes: string[] | null } {
+  const parsed = parseDescription(text);
+  if (parsed.error || parsed.notes == null) {
+    return { dirty: true, error: parsed.error, notes: null };
+  }
+  const dirty =
+    parsed.notes.length !== current.length ||
+    parsed.notes.some((note, index) => note !== current[index]);
+  return { dirty, error: null, notes: dirty ? parsed.notes : null };
 }
 
 function normalizeUnitPrice(price: number | PriceLabel): Price {
@@ -75,10 +149,18 @@ function findProduct(catalog: Catalog, productId: string): Product | undefined {
 }
 
 /**
- * Applique des changements de prix sur une copie du catalogue.
- * N'ajoute, ne retire ni ne renomme aucun article. Lève PricePatchError sinon.
+ * Applique des changements de prix et de description sur une copie du catalogue.
+ * N'ajoute ni ne retire aucun article. Lève PricePatchError sinon.
  */
-export function applyPricePatch(catalog: Catalog, changes: PriceChange[]): Catalog {
+export function applyPricePatch(
+  catalog: Catalog,
+  changes: PriceChange[],
+  descriptions: DescriptionChange[] = [],
+): Catalog {
+  if (changes.length === 0 && descriptions.length === 0) {
+    throw new PricePatchError("Aucune modification.");
+  }
+
   const next = structuredClone(catalog);
   const before = productIds(next);
   const seen = new Set<string>();
@@ -102,10 +184,28 @@ export function applyPricePatch(catalog: Catalog, changes: PriceChange[]): Catal
       throw new PricePatchError("Le prix camion est requis pour cet article.");
     }
 
+    applyLabel(product, change.label);
     product.prixUnitaireHTVA = normalizeUnitPrice(change.prixUnitaireHTVA);
     if (hasTruck && change.prixCamionCompletHTVA != null) {
       product.prixCamionCompletHTVA = normalizeUnitPrice(change.prixCamionCompletHTVA) as number;
     }
+  }
+
+  const seenCategories = new Set<string>();
+  for (const update of descriptions) {
+    if (seenCategories.has(update.categoryId)) {
+      throw new PricePatchError("La même gamme est modifiée deux fois.");
+    }
+    seenCategories.add(update.categoryId);
+    const category = next.categories.find((item) => item.id === update.categoryId);
+    if (!category) {
+      throw new PricePatchError("Gamme inconnue.");
+    }
+    const parsed = parseDescription(update.notes.join("\n"));
+    if (parsed.error || parsed.notes == null) {
+      throw new PricePatchError(parsed.error ?? "Description invalide.");
+    }
+    category.notes = parsed.notes;
   }
 
   const after = productIds(next);
@@ -127,6 +227,7 @@ export function formatBelgianAmount(amount: number): string {
 }
 
 export interface PriceDraft {
+  label: string;
   mode: "amount" | PriceLabel;
   amount: string;
   truck: string;
@@ -136,6 +237,7 @@ export interface DraftEvaluation {
   change: PriceChange | null;
   dirty: boolean;
   error: string | null;
+  labelError: string | null;
   unitError: string | null;
   truckError: string | null;
 }
@@ -151,12 +253,21 @@ function samePrice(current: Price | null, next: number | PriceLabel): boolean {
 export function evaluateDraft(
   row: {
     id: string;
+    label: string;
     prixUnitaireHTVA: Price;
     truckEnabled: boolean;
     prixCamionCompletHTVA: number | null;
   },
   draft: PriceDraft,
 ): DraftEvaluation {
+  let nextLabel: string | null = null;
+  let labelError: string | null = null;
+  try {
+    nextLabel = normalizeProductLabel(draft.label);
+  } catch (error) {
+    labelError = error instanceof PricePatchError ? error.message : "Intitulé invalide.";
+  }
+
   let nextUnit: number | PriceLabel | null = null;
   let unitError: string | null = null;
 
@@ -179,24 +290,27 @@ export function evaluateDraft(
     else nextTruck = parsed;
   }
 
-  const error = unitError ?? truckError;
+  const error = labelError ?? unitError ?? truckError;
+  const labelDirty = nextLabel != null && nextLabel !== row.label.trim();
   const unitDirty = nextUnit != null && !samePrice(row.prixUnitaireHTVA, nextUnit);
   const truckDirty =
     row.truckEnabled && nextTruck != null && !samePrice(row.prixCamionCompletHTVA, nextTruck);
-  const dirty = error != null || unitDirty || truckDirty;
+  const dirty = error != null || labelDirty || unitDirty || truckDirty;
 
-  if (error || nextUnit == null || !dirty) {
-    return { change: null, dirty, error, unitError, truckError };
+  if (error || nextLabel == null || nextUnit == null || !dirty) {
+    return { change: null, dirty, error, labelError, unitError, truckError };
   }
 
   return {
     change: {
       productId: row.id,
+      label: nextLabel,
       prixUnitaireHTVA: nextUnit,
       ...(row.truckEnabled && nextTruck != null ? { prixCamionCompletHTVA: nextTruck } : {}),
     },
     dirty: true,
     error: null,
+    labelError: null,
     unitError: null,
     truckError: null,
   };

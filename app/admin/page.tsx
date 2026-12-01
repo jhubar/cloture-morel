@@ -9,7 +9,7 @@ import { ADMIN_COOKIE, isAdminConfigured, readSession } from "@/lib/admin/sessio
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Prix du catalogue",
+  title: "Prix et intitulés",
   robots: {
     index: false,
     follow: false,
@@ -36,7 +36,7 @@ async function AuthenticatedEditor() {
   if (!loaded.ok) {
     return (
       <div className="mx-auto w-full max-w-xl px-4 py-16">
-        <h1 className="font-display text-3xl font-semibold text-forest-dark">Prix du catalogue</h1>
+        <h1 className="font-display text-3xl font-semibold text-forest-dark">Prix et intitulés</h1>
         <p role="alert" className="mt-4 text-bark-muted">
           {loaded.message}
         </p>
