@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRICE_LABELS } from "@/lib/admin/prices";
 import { isValidBelgianVat } from "@/lib/vat";
 
 /**
@@ -112,3 +113,38 @@ export const contactSchema = z.object({
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
+
+const priceLabelSchema = z.enum(PRICE_LABELS);
+
+const positivePriceSchema = z.number().positive().max(100_000);
+
+export const priceChangeSchema = z
+  .object({
+    productId: z.string().trim().min(1),
+    prixUnitaireHTVA: z.union([positivePriceSchema, priceLabelSchema]),
+    prixCamionCompletHTVA: positivePriceSchema.optional(),
+  })
+  .strict();
+
+export const publishPricesSchema = z
+  .object({
+    baseSha: z.string().trim().min(1),
+    changes: z.array(priceChangeSchema).min(1).max(200),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const ids = new Set<string>();
+    for (const change of value.changes) {
+      if (ids.has(change.productId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Le même article est modifié deux fois.",
+          path: ["changes"],
+        });
+        return;
+      }
+      ids.add(change.productId);
+    }
+  });
+
+export type PublishPricesInput = z.infer<typeof publishPricesSchema>;

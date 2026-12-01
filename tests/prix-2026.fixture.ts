@@ -1,8 +1,9 @@
 /**
- * Tarifs 2026 (PDF Nicolas) — source unique côté code.
+ * Archive du tarif 2026 (PDF Nicolas).
  *
- * Reprend exactement les montants de doc/prix-2026.md. Les tests
- * (tests/prix-2026.test.ts) vérifient que data/catalog.json est aligné dessus.
+ * Ces montants décrivent le tarif chargé au moment de la mise en ligne.
+ * Ils ne sont plus vérifiés par les tests : Nicolas peut les modifier depuis
+ * /admin, et la suite vérifie seulement les invariants du catalogue.
  * Tous les prix sont HTVA (EUR).
  */
 

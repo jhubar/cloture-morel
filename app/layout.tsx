@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { CookieBanner } from "@/components/legal/CookieBanner";
-import { LocalBusinessJsonLd } from "@/components/seo/LocalBusinessJsonLd";
 import { site } from "@/lib/site";
 import { isProductionSite } from "@/lib/env";
 
@@ -71,19 +67,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col" suppressHydrationWarning>
-        <LocalBusinessJsonLd />
-        <a
-          href="#contenu-principal"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-terracotta focus:px-4 focus:py-2 focus:text-white"
-        >
-          Aller au contenu principal
-        </a>
-        <Header />
-        <main id="contenu-principal" className="min-w-0 flex-1 overflow-x-clip">
-          {children}
-        </main>
-        <Footer />
-        <CookieBanner />
+        {children}
       </body>
     </html>
   );

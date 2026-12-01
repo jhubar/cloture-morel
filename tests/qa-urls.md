@@ -107,4 +107,12 @@ Vérifier qu'un piquet est bien facturé **à la palette** et qu'un consommable 
 npm test
 ```
 
-92 tests tarif 2026 (piquets, Bateman, Stockade + 4 nouveaux SKU).
+Les tests vérifient les invariants du catalogue (prix positif ou libellé connu, palettes, identifiants uniques), pas un tarif figé.
+
+---
+
+## 7. Admin prix (privé, non indexé)
+
+- [ ] [Admin prix](http://localhost:3000/admin)
+
+Page absente du menu et du footer. Sans les variables d'environnement, l'adresse répond comme une page introuvable. Avec le mot de passe : tableau des prix, recherche, saisie `5,29`, refus d'un montant négatif, récapitulatif avant publication. `noindex`, absente du sitemap.

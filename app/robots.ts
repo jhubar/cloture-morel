@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // The quote request page is per-session and has no SEO value.
-      disallow: ["/panier", "/api/"],
+      disallow: ["/panier", "/api/", "/admin"],
     },
     sitemap: `${base}/sitemap.xml`,
     host: base,
