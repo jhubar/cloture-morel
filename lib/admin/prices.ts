@@ -68,11 +68,11 @@ export function normalizeProductLabel(value: string): string {
  */
 function applyLabel(product: Product, rawLabel: string): void {
   const label = normalizeProductLabel(rawLabel);
-  const article = product.article.trim();
-  const reference = product.reference.trim();
+  const article = product.article?.trim() ?? "";
+  const reference = product.reference?.trim() ?? "";
   const separator = reference ? ` — ${reference}` : "";
   const composed = separator ? `${article}${separator}` : article;
-  const current = product.label.trim();
+  const current = product.label?.trim() ?? "";
 
   if (separator && current === composed && label.endsWith(separator)) {
     const nextArticle = label.slice(0, -separator.length).trim();

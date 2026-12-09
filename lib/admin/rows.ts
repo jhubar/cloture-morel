@@ -58,7 +58,7 @@ export function toAdminRows(catalog: Catalog): AdminRow[] {
         categoryTitle: category.title,
         article: product.article,
         label: product.label,
-        reference: product.reference,
+        reference: product.reference ?? "",
         prixUnitaireHTVA: product.prixUnitaireHTVA,
         truckEnabled: Object.prototype.hasOwnProperty.call(product, "prixCamionCompletHTVA"),
         prixCamionCompletHTVA: product.prixCamionCompletHTVA ?? null,

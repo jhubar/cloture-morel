@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getAxisOptions, getVariantAxesForGroup } from "@/lib/product-variants";
+import { getAxisOptions, getVariantAxesForGroup, parsePiquetReference } from "@/lib/product-variants";
 import type { Product } from "@/lib/types";
 
 function piquet(longueur: string, diametre: string): Product {
@@ -13,6 +13,13 @@ function piquet(longueur: string, diametre: string): Product {
     disponibilite: "En stock",
   };
 }
+
+describe("référence de piquet", () => {
+  it("ignore une référence absente", () => {
+    expect(parsePiquetReference(null)).toBeNull();
+    expect(parsePiquetReference("")).toBeNull();
+  });
+});
 
 describe("options des piquets", () => {
   const variants = [

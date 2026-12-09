@@ -74,7 +74,10 @@ export function getVariantAxes(format: string): VariantAxis[] {
   return FORMAT_CANDIDATE_AXES[format] ?? [];
 }
 
-export function parsePiquetReference(reference: string): { longueur: string; diametre: string } | null {
+export function parsePiquetReference(
+  reference: string | null | undefined,
+): { longueur: string; diametre: string } | null {
+  if (!reference) return null;
   const match = reference.trim().match(/^(\d+\s*cm)\s+diamètre\s+(.+)$/i);
   if (!match) return null;
   return { longueur: match[1], diametre: match[2] };
