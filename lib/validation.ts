@@ -122,6 +122,10 @@ export const priceChangeSchema = z
   .object({
     productId: z.string().trim().min(1),
     label: z.string().trim().min(1, "L'intitulé est requis.").max(160, "L'intitulé est trop long."),
+    reference: z.string().trim().max(160).optional(),
+    piecesPerPalette: z.number().int().min(1).max(500).optional(),
+    quantitePack: z.number().int().min(1).max(500).optional(),
+    quantiteCarton: z.number().int().min(1).max(500).optional(),
     prixUnitaireHTVA: z.union([positivePriceSchema, priceLabelSchema]),
     prixCamionCompletHTVA: positivePriceSchema.optional(),
   })
@@ -156,6 +160,24 @@ export const descriptionChangeSchema = z
   })
   .strict();
 
+const pageCopyFieldSchema = z
+  .object({
+    title: z.string().trim().min(1).max(180).optional(),
+    text: z.string().trim().min(1).max(1200).optional(),
+  })
+  .strict();
+
+const pageCopyGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), pageCopyFieldSchema);
+
+export const pageCopySchema = z
+  .object({
+    poseProjects: pageCopyGroupSchema.optional(),
+    poseActivities: pageCopyGroupSchema.optional(),
+    poseFences: pageCopyGroupSchema.optional(),
+    materiel: pageCopyGroupSchema.optional(),
+  })
+  .strict();
+
 export const publishPricesSchema = z
   .object({
     baseSha: z.string().trim().min(1),
@@ -167,14 +189,38 @@ export const publishPricesSchema = z
         z
           .object({
             id: z.string().trim().min(1).max(200),
-            srcs: z.array(z.string().trim().min(1).max(300)).min(2).max(40),
+            srcs: z.array(z.string().trim().min(1).max(300)).min(1).max(40),
+            added: z
+              .array(
+                z
+                  .object({
+                    src: z.string().trim().min(1).max(200),
+                    alt: z.string().trim().min(1).max(120),
+                  })
+                  .strict(),
+              )
+              .max(20)
+              .optional(),
           })
           .strict(),
       )
       .max(80)
       .optional(),
+    uploads: z
+      .array(
+        z
+          .object({
+            src: z.string().trim().min(1).max(200),
+            content: z.string().trim().min(32).max(900_000),
+          })
+          .strict(),
+      )
+      .max(8)
+      .optional(),
     imageOrderSha: z.string().max(100).optional(),
     equestreSha: z.string().max(100).optional(),
+    pages: pageCopySchema.optional(),
+    pagesSha: z.string().max(100).optional(),
     equestre: z
       .object({
         essences: z
@@ -269,7 +315,8 @@ export const publishPricesSchema = z
         (value.descriptions?.length ?? 0) === 0 &&
         (value.dimensions?.length ?? 0) === 0 &&
         (value.imageOrders?.length ?? 0) === 0 &&
-        value.equestre == null
+        value.equestre == null &&
+        value.pages == null
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

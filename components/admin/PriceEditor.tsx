@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { DimensionEditor } from "@/components/admin/DimensionEditor";
 import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
-import { ImageOrderEditor } from "@/components/admin/ImageOrderEditor";
+import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
+import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
+import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
 import { logout, publishPrices } from "@/lib/admin/actions";
 import {
   createDimensionId,
@@ -17,6 +19,7 @@ import {
   normalizePieces,
   pairKey,
   readDimensionDrafts,
+  relocateProductDimension,
   rewriteDimensionRow,
   toDimensionChanges,
   type ArticleDimensionDraft,
@@ -35,7 +38,10 @@ import {
 } from "@/lib/admin/prices";
 import { sameImageOrder } from "@/lib/image-order";
 import { equestreModelError } from "@/lib/equestre-draft";
+import { FENCE_TYPES } from "@/lib/fence-types";
+import { toPageCopyFile, type PageCopyModel } from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
+import { parsePiquetReference } from "@/lib/product-variants";
 import { formatEUR, formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { buttonClasses, PrimaryButton, SecondaryButton } from "@/components/ui/Button";
@@ -44,18 +50,42 @@ import { cn } from "@/lib/utils";
 const fieldClass =
   "w-full min-w-28 rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30 disabled:bg-sand-200 disabled:text-bark-muted";
 
+const fenceBaseline = FENCE_TYPES.map((type) => ({
+  id: type.id,
+  title: type.label,
+  text: type.helper,
+}));
+
 function initialDraft(row: AdminRow): PriceDraft {
   const truck =
     row.prixCamionCompletHTVA != null ? formatBelgianAmount(row.prixCamionCompletHTVA) : "";
+  const identity = {
+    label: row.label,
+    dimension: row.reference,
+    quantity:
+      (row.piecesPerPalette != null && /^\d+$/.test(row.piecesPerPalette.trim())
+        ? row.piecesPerPalette
+        : undefined) ??
+      (row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim()) ? row.quantitePack : undefined),
+    carton: row.quantiteCarton ?? undefined,
+  };
   if (typeof row.prixUnitaireHTVA === "string" && isPriceLabel(row.prixUnitaireHTVA)) {
-    return { label: row.label, mode: row.prixUnitaireHTVA, amount: "", truck };
+    return { ...identity, mode: row.prixUnitaireHTVA, amount: "", truck };
   }
   return {
-    label: row.label,
+    ...identity,
     mode: "amount",
     amount: typeof row.prixUnitaireHTVA === "number" ? formatBelgianAmount(row.prixUnitaireHTVA) : "",
     truck,
   };
+}
+
+function denominationOf(label: string, dimension: string): { text: string; tied: boolean } {
+  const suffix = dimension.trim() ? ` — ${dimension.trim()}` : "";
+  if (suffix && label.trim().endsWith(suffix)) {
+    return { text: label.trim().slice(0, -suffix.length), tied: true };
+  }
+  return { text: label, tied: false };
 }
 
 function orderArticle(article: ArticleDimensionDraft): ArticleDimensionDraft {
@@ -74,20 +104,22 @@ function orderArticle(article: ArticleDimensionDraft): ArticleDimensionDraft {
   };
 }
 
-function previewCustomer(row: AdminRow, draft: PriceDraft): string {
+function previewCustomer(row: AdminRow, draft: PriceDraft, pieces?: string): string {
   const unit = draft.mode === "amount" ? parseBelgianAmount(draft.amount) : draft.mode;
   if (unit == null) return "—";
+  const palette = row.piecesPerPalette != null ? pieces || row.piecesPerPalette : undefined;
+  const pack = row.piecesPerPalette == null && row.quantitePack != null ? pieces || row.quantitePack : row.quantitePack;
   const product: Product = {
     id: row.id,
-    label: row.label,
+    label: draft.label || row.label,
     article: row.label,
-    reference: row.reference,
+    reference: draft.dimension ?? row.reference,
     prixUnitaireHTVA: unit,
     disponibilite: null,
     details: {
-      nombre_par_palette: row.piecesPerPalette ?? undefined,
-      quantite_pack: row.quantitePack ?? undefined,
-      quantite_carton: row.quantiteCarton ?? undefined,
+      nombre_par_palette: palette ?? undefined,
+      quantite_pack: pack ?? undefined,
+      quantite_carton: draft.carton ?? row.quantiteCarton ?? undefined,
     },
   };
   const pricing = getProductPricing(product);
@@ -105,12 +137,23 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [equestre, setEquestre] = useState(data.equestre);
   const [savedEquestre, setSavedEquestre] = useState(data.equestre);
   const [equestreSha, setEquestreSha] = useState(data.equestreSha);
+  const [area, setArea] = useState<"catalogue" | "pose" | "materiel">("catalogue");
+  const [section, setSection] = useState<"prix" | "photos" | "equestre">("prix");
+  const [pages, setPages] = useState(data.pages);
+  const [savedPages, setSavedPages] = useState(data.pages);
+  const [pagesSha, setPagesSha] = useState(data.pagesSha);
+  const [categoryId, setCategoryId] = useState(data.rows[0]?.categoryId ?? "");
   const [imageOrders, setImageOrders] = useState(() =>
     Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
   );
   const [savedImageOrders, setSavedImageOrders] = useState(() =>
     Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
   );
+  const [photoAlts, setPhotoAlts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
+  );
+  const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
+  const [photoUploads, setPhotoUploads] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, PriceDraft>>(() =>
     Object.fromEntries(data.rows.map((row) => [row.id, initialDraft(row)])),
   );
@@ -123,6 +166,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState(false);
+  const [dimensionErrors, setDimensionErrors] = useState<Record<string, string | null>>({});
 
   const evaluations = useMemo(
     () =>
@@ -175,14 +219,18 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     [data.galleries, imageOrders, savedImageOrders],
   );
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
+  const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
   const equestreError = equestreModelError(equestre);
   const modificationCount =
     changes.length +
     descriptionChanges.length +
     dimensionEdits.length +
     imageEdits.length +
-    (equestreDirty ? 1 : 0);
-  const blocked = hasInvalid || descriptionInvalid || Boolean(dimensionError) || Boolean(equestreError);
+    (equestreDirty ? 1 : 0) +
+    (pagesDirty ? 1 : 0);
+  const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
+  const blocked =
+    hasInvalid || descriptionInvalid || Boolean(dimensionError) || Boolean(structuredDimensionError) || Boolean(equestreError);
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -213,12 +261,82 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     return [...grouped.values()];
   }, [baseline, drafts, search]);
 
+  const categoryOptions =
+    section === "photos"
+      ? groups.filter((group) => data.galleries.some((gallery) => gallery.categoryId === group.categoryId))
+      : groups;
+  const activeCategory = categoryOptions.find((group) => group.categoryId === categoryId) ?? categoryOptions[0];
+
   function updateDraft(id: string, patch: Partial<PriceDraft>) {
     setPublished(false);
     setError(null);
     setDrafts((current) => ({
       ...current,
       [id]: { ...(current[id] ?? initialDraft(baseline.find((row) => row.id === id)!)), ...patch },
+    }));
+  }
+
+  function removePhoto(galleryId: string, src: string) {
+    const list = imageOrders[galleryId] ?? [];
+    if (list.length <= 1) {
+      setError("Gardez au moins une photo.");
+      return;
+    }
+    setPublished(false);
+    setError(null);
+    setImageOrders((current) => ({
+      ...current,
+      [galleryId]: (current[galleryId] ?? []).filter((item) => item !== src),
+    }));
+    setPhotoUploads((current) => {
+      if (!current[src]) return current;
+      const next = { ...current };
+      delete next[src];
+      return next;
+    });
+    setPhotoPreviews((current) => {
+      if (!current[src]) return current;
+      const next = { ...current };
+      delete next[src];
+      return next;
+    });
+  }
+
+  async function addPhoto(galleryId: string, file: File) {
+    setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Choisissez une photo JPEG, PNG ou WebP.");
+      return;
+    }
+    try {
+      const compressed = await compressPhoto(file);
+      const slug = galleryId
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 60);
+      const src = `/images/admin/${slug}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const alt = photoFileName(file.name);
+      setPublished(false);
+      setImageOrders((current) => ({
+        ...current,
+        [galleryId]: [...(current[galleryId] ?? []), src],
+      }));
+      setPhotoAlts((current) => ({ ...current, [src]: alt }));
+      setPhotoPreviews((current) => ({ ...current, [src]: compressed.preview }));
+      setPhotoUploads((current) => ({ ...current, [src]: compressed.content }));
+    } catch {
+      setError("Cette photo est trop lourde ou illisible. Essayez une autre.");
+    }
+  }
+
+  function photosFor(galleryId: string): AdminPhoto[] {
+    const gallery = data.galleries.find((item) => item.id === galleryId);
+    const known = new Map(gallery?.images.map((image) => [image.src, image.alt]) ?? []);
+    return (imageOrders[galleryId] ?? []).map((src) => ({
+      src,
+      alt: photoAlts[src] || known.get(src) || "Photo",
+      preview: photoPreviews[src],
     }));
   }
 
@@ -392,6 +510,73 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       setBaseline((current) =>
         current.map((row) => (row.id === productId ? { ...row, piecesPerPalette: pieces } : row)),
       );
+      setDrafts((current) => ({
+        ...current,
+        [productId]: { ...(current[productId] ?? { label: "", mode: "amount", amount: "", truck: "" }), quantity: pieces },
+      }));
+    }
+  }
+
+  function onDenomination(row: AdminRow, value: string) {
+    const draft = drafts[row.id] ?? initialDraft(row);
+    const dimension = draft.dimension ?? row.reference;
+    const current = denominationOf(draft.label, dimension);
+    updateDraft(row.id, {
+      label: current.tied && dimension.trim() ? `${value.trim()} — ${dimension.trim()}` : value,
+    });
+  }
+
+  function onDimension(row: AdminRow, value: string) {
+    const draft = drafts[row.id] ?? initialDraft(row);
+    const previous = draft.dimension ?? row.reference;
+    const name = denominationOf(draft.label, previous);
+    const nextLabel =
+      name.tied && value.trim()
+        ? `${name.text} — ${value.trim()}`
+        : previous.trim() && draft.label.includes(previous)
+          ? draft.label.replace(previous, value.trim())
+          : draft.label;
+    const structured = dimensions.some((article) =>
+      article.lengths.some((length) => length.diameters.some((diameter) => diameter.productId === row.id)),
+    );
+    if (!structured) {
+      setDimensionErrors((current) => ({ ...current, [row.id]: null }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
+      return;
+    }
+    const parsed = parsePiquetReference(value);
+    if (!parsed) {
+      setDimensionErrors((current) => ({
+        ...current,
+        [row.id]: "Écrivez la dimension comme 160 cm diamètre 10/12.",
+      }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
+      return;
+    }
+    try {
+      const longueur = normalizeLongueur(parsed.longueur);
+      const diametre = normalizeDiametre(parsed.diametre);
+      const reference = dimensionReference(longueur, diametre);
+      setDimensionErrors((current) => ({ ...current, [row.id]: null }));
+      setDimensions((current) => relocateProductDimension(current, row.id, longueur, diametre));
+      let rows = baseline;
+      let nextDrafts = {
+        ...drafts,
+        [row.id]: { ...draft, dimension: reference, label: name.tied ? `${name.text} — ${reference}` : nextLabel },
+      };
+      const synced = rewriteDimensionRow(rows, nextDrafts, row.id, longueur, diametre);
+      rows = synced.rows;
+      nextDrafts = synced.drafts;
+      setBaseline(rows);
+      setDrafts(nextDrafts);
+      setPublished(false);
+      setError(null);
+    } catch (caught) {
+      setDimensionErrors((current) => ({
+        ...current,
+        [row.id]: caught instanceof PricePatchError ? caught.message : "Dimension invalide.",
+      }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
     }
   }
 
@@ -572,17 +757,58 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     router.refresh();
   }
 
+  function updatePages(
+    groupId: string,
+    itemId: string,
+    patch: Partial<Pick<PageCopyModel["poseProjects"][number], "title" | "text">>,
+  ) {
+    if (
+      groupId !== "poseProjects" &&
+      groupId !== "poseActivities" &&
+      groupId !== "poseFences" &&
+      groupId !== "materiel"
+    ) {
+      return;
+    }
+    setPublished(false);
+    setError(null);
+    setPages((current) => ({
+      ...current,
+      [groupId]: current[groupId].map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+    }));
+  }
+
   async function onPublish() {
     setPending(true);
     setError(null);
+    let pageFile: ReturnType<typeof toPageCopyFile> | undefined;
+    if (pagesDirty) {
+      try {
+        pageFile = toPageCopyFile(pages, fenceBaseline);
+      } catch (caught) {
+        setPending(false);
+        setError(caught instanceof PricePatchError ? caught.message : "Texte invalide.");
+        return;
+      }
+    }
     const result = await publishPrices({
       baseSha,
       changes: changes.map((entry) => entry.change),
       descriptions: descriptionChanges.map(({ categoryId, notes }) => ({ categoryId, notes })),
       dimensions: toDimensionChanges(savedDimensions, dimensions),
-      imageOrders: imageEdits.map((edit) => ({ id: edit.id, srcs: imageOrders[edit.id] })),
+      imageOrders: imageEdits.map((edit) => ({
+        id: edit.id,
+        srcs: imageOrders[edit.id] ?? [],
+        added: (imageOrders[edit.id] ?? [])
+          .filter((src) => src.startsWith("/images/admin/"))
+          .map((src) => ({ src, alt: photoAlts[src] || "Photo" })),
+      })),
+      uploads: Object.entries(photoUploads)
+        .filter(([src]) => Object.values(imageOrders).some((list) => list.includes(src)))
+        .map(([src, content]) => ({ src, content })),
       imageOrderSha,
       ...(equestreDirty ? { equestre, equestreSha } : {}),
+      ...(pageFile ? { pages: pageFile, pagesSha } : {}),
     });
     setPending(false);
     if (!result.ok) {
@@ -594,7 +820,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     if (result.imageOrderSha != null) setImageOrderSha(result.imageOrderSha);
     if (equestreDirty && result.equestreSha != null) setEquestreSha(result.equestreSha);
     if (equestreDirty) setSavedEquestre(equestre);
+    if (pagesDirty && result.pagesSha != null) setPagesSha(result.pagesSha);
+    if (pagesDirty) setSavedPages(pages);
     setSavedImageOrders(imageOrders);
+    setPhotoUploads({});
+    setPhotoPreviews({});
     setBaseline((current) =>
       current.map((row) => {
         const change = changes.find((entry) => entry.row.id === row.id)?.change;
@@ -602,6 +832,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         return {
           ...row,
           label: change.label,
+          reference: change.reference ?? row.reference,
+          piecesPerPalette:
+            change.piecesPerPalette != null ? String(change.piecesPerPalette) : row.piecesPerPalette,
+          quantitePack: change.quantitePack != null ? String(change.quantitePack) : row.quantitePack,
+          quantiteCarton: change.quantiteCarton != null ? String(change.quantiteCarton) : row.quantiteCarton,
           prixUnitaireHTVA: change.prixUnitaireHTVA,
           prixCamionCompletHTVA: change.prixCamionCompletHTVA ?? row.prixCamionCompletHTVA,
         };
@@ -633,17 +868,12 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-28 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-36 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-forest-dark">Prix et intitulés</h1>
-          <p className="mt-2 text-bark-muted">
-            {baseline.length} articles. L’intitulé est le nom affiché au client. Pour les piquets,
-            les longueurs et leurs diamètres se règlent au-dessus du tableau. L’ordre des photos
-            se change au même endroit. Les clôtures équestres, en bas de page, règlent les essences,
-            les traitements, les poteaux, les lisses, les rangs, les longueurs et leurs photos. La description,
-            une ligne par information, apparaît sous « Informations sur cette gamme ». Les prix
-            sont HTVA. La publication met le site à jour en une à deux minutes.
+          <h1 className="font-display text-3xl font-semibold text-forest-dark">Administration</h1>
+          <p className="mt-2 max-w-2xl text-bark-muted">
+            Choisissez Catalogue, Pose ou Matériel. La publication met le site à jour en une à deux minutes.
           </p>
         </div>
         <SecondaryButton type="button" onClick={onLogout}>
@@ -665,42 +895,183 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         </p>
       )}
 
-      <div className="mt-6">
-        <label htmlFor="admin-search" className="mb-1.5 block text-sm font-medium text-forest-dark">
-          Rechercher un article
-        </label>
-        <input
-          id="admin-search"
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Nom ou référence"
-          className={fieldClass}
-        />
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Sections du site">
+        {(
+          [
+            ["catalogue", "Catalogue"],
+            ["pose", "Pose"],
+            ["materiel", "Matériel"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={area === id}
+            className={cn(
+              "min-h-11 rounded-full px-4 text-sm font-semibold",
+              area === id ? "bg-forest-dark text-white" : "border border-sand-300 bg-white text-forest-dark",
+            )}
+            onClick={() => setArea(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
-      <div className="mt-8 space-y-10">
-        {groups.length === 0 && <p className="text-bark-muted">Aucun article ne correspond.</p>}
-        {groups.map((group) => (
+      {area === "catalogue" && (
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Rubriques">
+        {(
+          [
+            ["prix", "Prix"],
+            ["photos", "Photos"],
+            ["equestre", "Clôtures équestres"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={section === id}
+            className={cn(
+              "min-h-11 rounded-full px-4 text-sm font-medium",
+              section === id ? "bg-forest text-white" : "border border-sand-300 bg-white text-forest-dark",
+            )}
+            onClick={() => setSection(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      )}
+
+      {area === "catalogue" && section !== "equestre" && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
+          <div>
+            <label htmlFor="admin-search" className="mb-1.5 block text-sm font-medium text-forest-dark">
+              Rechercher
+            </label>
+            <input
+              id="admin-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Gamme, article ou référence"
+              className={fieldClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="admin-category" className="mb-1.5 block text-sm font-medium text-forest-dark">
+              Gamme
+            </label>
+            <select
+              id="admin-category"
+              value={activeCategory?.categoryId ?? ""}
+              onChange={(event) => setCategoryId(event.target.value)}
+              className={fieldClass}
+            >
+              {categoryOptions.map((group) => (
+                <option key={group.categoryId} value={group.categoryId}>
+                  {group.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-8">
+        {area === "pose" ? (
+          <PageCopyEditor
+            intro="Modifiez les noms et les descriptions de la page Pose, et les choix du devis pose. Le client voit ces textes sur le site et dans sa demande."
+            groups={[
+              {
+                id: "poseProjects",
+                title: "Domaines d'intervention",
+                hint: "Les cartes de la page Pose.",
+                items: pages.poseProjects,
+              },
+              {
+                id: "poseActivities",
+                title: "Services complémentaires",
+                hint: "Les autres activités affichées sous les réalisations.",
+                items: pages.poseActivities,
+              },
+              {
+                id: "poseFences",
+                title: "Choix du devis pose",
+                hint: "Le nom et l'aide proposés quand le client décrit son projet.",
+                items: pages.poseFences,
+              },
+            ]}
+            onChange={updatePages}
+          />
+        ) : area === "materiel" ? (
+          <PageCopyEditor
+            intro="Modifiez le nom et la description de chaque machine. Ces textes s'affichent sur la page Matériel."
+            groups={[
+              {
+                id: "materiel",
+                title: "Machines",
+                hint: "Une fiche par engin ou service.",
+                items: pages.materiel,
+              },
+            ]}
+            onChange={updatePages}
+          />
+        ) : section === "equestre" ? (
+          <EquestreAdmin
+            model={equestre}
+            onChange={(next) => {
+              setPublished(false);
+              setError(null);
+              setEquestre(next);
+            }}
+          />
+        ) : !activeCategory ? (
+          <p className="text-bark-muted">Aucun article ne correspond.</p>
+        ) : section === "photos" ? (
+          <PhotoGalleryEditor
+            galleries={data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId)}
+            photos={Object.fromEntries(data.galleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
+            onMove={moveImage}
+            onRemove={removePhoto}
+            onAdd={addPhoto}
+          />
+        ) : (
           <CategoryTable
-            key={group.categoryId}
-            title={group.title}
-            categoryId={group.categoryId}
-            rows={group.rows}
-            description={descriptionDrafts[group.categoryId] ?? ""}
-            descriptionError={descriptionEvaluations.get(group.categoryId)?.error ?? null}
+            title={activeCategory.title}
+            categoryId={activeCategory.categoryId}
+            rows={activeCategory.rows}
+            description={descriptionDrafts[activeCategory.categoryId] ?? ""}
+            descriptionError={descriptionEvaluations.get(activeCategory.categoryId)?.error ?? null}
             onDescriptionChange={(value) => {
               setPublished(false);
               setError(null);
-              setDescriptionDrafts((current) => ({ ...current, [group.categoryId]: value }));
+              setDescriptionDrafts((current) => ({ ...current, [activeCategory.categoryId]: value }));
             }}
             drafts={drafts}
             dirtyIds={new Set(changes.map((entry) => entry.row.id))}
             errors={evaluations}
             onChange={updateDraft}
+            onDenomination={onDenomination}
+            onDimension={onDimension}
+            dimensionErrors={dimensionErrors}
+            structuredPieces={dimensions}
+            onCarton={(row, value) => updateDraft(row.id, { carton: value })}
+            onStructuredQuantity={(productId, value) => {
+              for (const article of dimensions) {
+                for (const length of article.lengths) {
+                  const diameter = length.diameters.find((item) => item.productId === productId);
+                  if (!diameter) continue;
+                  onPiecesInput(article.categoryId, article.article, length.key, diameter.key, value);
+                  return;
+                }
+              }
+            }}
             dimensionEditor={
               <DimensionEditor
-                articles={dimensions.filter((item) => item.categoryId === group.categoryId)}
+                articles={dimensions.filter((item) => item.categoryId === activeCategory.categoryId)}
                 onLengthInput={onLengthInput}
                 onDiameterInput={onDiameterInput}
                 onPiecesInput={onPiecesInput}
@@ -710,35 +1081,9 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 onRemoveLength={onRemoveLength}
               />
             }
-            imageEditor={
-              <ImageOrderEditor
-                galleries={data.galleries.filter(
-                  (gallery) =>
-                    gallery.categoryId === group.categoryId &&
-                    !equestre.essences.some((essence) =>
-                      essence.posts.some((post) => post.categoryId === gallery.categoryId) ||
-                      essence.rails.some((rail) => rail.categoryId === gallery.categoryId),
-                    ),
-                )}
-                orders={imageOrders}
-                onMove={moveImage}
-              />
-            }
           />
-        ))}
+        )}
       </div>
-
-      <EquestreAdmin
-        model={equestre}
-        galleries={data.galleries}
-        imageOrders={imageOrders}
-        onChange={(next) => {
-          setPublished(false);
-          setError(null);
-          setEquestre(next);
-        }}
-        onMoveImage={moveImage}
-      />
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-300 bg-sand/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
@@ -768,10 +1113,16 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             </Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-bark-muted">
               {data.canPublish
-                ? "Le site public prendra ces longueurs, intitulés, descriptions, prix et clôtures équestres après le prochain déploiement."
+                ? "Le site, les pages Pose et Matériel et les devis reprendront ces textes, dimensions, quantités et prix après le prochain déploiement."
                 : "La publication n’est pas encore configurée. Ces modifications ne seront pas enregistrées."}
             </Dialog.Description>
             <ul className="mt-4 space-y-3">
+              {pagesDirty && (
+                <li className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Pose et matériel</p>
+                  <p className="text-bark-muted">Noms ou descriptions modifiés</p>
+                </li>
+              )}
               {equestreDirty && (
                 <li className="rounded-lg bg-white px-3 py-2 text-sm">
                   <p className="font-medium text-forest-dark">Clôtures équestres</p>
@@ -811,6 +1162,30 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                     {change.label !== row.label && (
                       <>
                         {row.label} → {change.label}
+                        <br />
+                      </>
+                    )}
+                    {change.reference != null && change.reference !== row.reference && (
+                      <>
+                        Dimension : {row.reference || "—"} → {change.reference}
+                        <br />
+                      </>
+                    )}
+                    {change.piecesPerPalette != null && (
+                      <>
+                        Palette : {row.piecesPerPalette} → {change.piecesPerPalette} pièces
+                        <br />
+                      </>
+                    )}
+                    {change.quantitePack != null && (
+                      <>
+                        Sachet : {row.quantitePack} → {change.quantitePack} pièces
+                        <br />
+                      </>
+                    )}
+                    {change.quantiteCarton != null && (
+                      <>
+                        Carton : {row.quantiteCarton} → {change.quantiteCarton} pièces
                         <br />
                       </>
                     )}
@@ -856,6 +1231,12 @@ function CategoryTable({
   dirtyIds,
   errors,
   onChange,
+  onDenomination,
+  onDimension,
+  dimensionErrors,
+  structuredPieces,
+  onCarton,
+  onStructuredQuantity,
   dimensionEditor,
   imageEditor,
 }: {
@@ -867,8 +1248,14 @@ function CategoryTable({
   onDescriptionChange: (value: string) => void;
   drafts: Record<string, PriceDraft>;
   dirtyIds: Set<string>;
-  errors: Map<string, { labelError: string | null; unitError: string | null; truckError: string | null }>;
+  errors: Map<string, { error: string | null; labelError: string | null; unitError: string | null; truckError: string | null }>;
   onChange: (id: string, patch: Partial<PriceDraft>) => void;
+  onDenomination: (row: AdminRow, value: string) => void;
+  onDimension: (row: AdminRow, value: string) => void;
+  dimensionErrors: Record<string, string | null>;
+  structuredPieces: ArticleDimensionDraft[];
+  onCarton: (row: AdminRow, value: string) => void;
+  onStructuredQuantity: (productId: string, value: string) => void;
   dimensionEditor?: ReactNode;
   imageEditor?: ReactNode;
 }) {
@@ -894,14 +1281,17 @@ function CategoryTable({
       </div>
       {imageEditor}
       {dimensionEditor}
+      <p className="mt-4 text-sm text-bark-muted">
+        Pour chaque article : la dénomination, la dimension et la quantité se retrouvent sur le devis PDF.
+        Indiquez aussi le prix HTVA, ou Sur demande si vous ne le connaissez pas encore.
+      </p>
       <div className="mt-3 overflow-x-auto rounded-xl border border-sand-300 bg-white">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">Intitulés et prix de {title}</caption>
           <thead className="bg-sand-200/70 text-forest-dark">
             <tr>
-              <th className="px-3 py-2 font-medium">Intitulé</th>
-              <th className="px-3 py-2 font-medium">Prix unitaire HTVA</th>
-              <th className="px-3 py-2 font-medium">Sur demande</th>
+              <th className="px-3 py-2 font-medium">Article</th>
+              <th className="px-3 py-2 font-medium">Prix HTVA</th>
               {showTruck && <th className="px-3 py-2 font-medium">Prix camion HTVA</th>}
               <th className="px-3 py-2 font-medium">Prix client</th>
             </tr>
@@ -911,79 +1301,136 @@ function CategoryTable({
               const draft = drafts[row.id] ?? initialDraft(row);
               const fieldErrors = errors.get(row.id);
               const onRequest = draft.mode !== "amount";
+              const dimension = draft.dimension ?? row.reference;
+              const name = denominationOf(draft.label, dimension);
+              const located = structuredPieces
+                .flatMap((article) => article.lengths)
+                .flatMap((length) => length.diameters.map((diameter) => ({ length, diameter })))
+                .find((item) => item.diameter.productId === row.id);
+              const numericPalette = row.piecesPerPalette != null && /^\d+$/.test(row.piecesPerPalette.trim());
+              const numericPack = row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim());
+              const quantityLabel = located || numericPalette
+                ? "Pièces par palette"
+                : numericPack
+                  ? "Pièces par sachet"
+                  : null;
+              const quantityValue = located
+                ? located.diameter.pieces
+                : (draft.quantity ?? row.piecesPerPalette ?? row.quantitePack ?? "");
+              const dimensionError = dimensionErrors[row.id] || located?.diameter.error || located?.length.error;
               return (
                 <tr
                   key={row.id}
                   className={cn("border-t border-sand-300", dirtyIds.has(row.id) && "bg-terracotta/10")}
                 >
-                  <td className="min-w-56 px-3 py-3 align-top">
-                    <label className="sr-only" htmlFor={`label-${row.id}`}>
-                      Intitulé de {row.reference || row.label}
+                  <td className="min-w-64 px-3 py-3 align-top">
+                    <label className="block text-xs font-medium text-forest-dark" htmlFor={`label-${row.id}`}>
+                      Dénomination
+                      <input
+                        id={`label-${row.id}`}
+                        autoComplete="off"
+                        value={name.text}
+                        onChange={(event) => onDenomination(row, event.target.value)}
+                        className={cn(fieldClass, "mt-1 min-w-56", fieldErrors?.labelError && "border-terracotta")}
+                      />
                     </label>
-                    <input
-                      id={`label-${row.id}`}
-                      autoComplete="off"
-                      value={draft.label}
-                      onChange={(event) => onChange(row.id, { label: event.target.value })}
-                      className={cn(fieldClass, "min-w-56", fieldErrors?.labelError && "border-terracotta")}
-                    />
-                    <p className="mt-1 text-bark-muted">{row.reference}</p>
                     {fieldErrors?.labelError && (
                       <p className="mt-1 text-xs text-terracotta">{fieldErrors.labelError}</p>
                     )}
-                  </td>
-                  <td className="px-3 py-3 align-top">
-                    <label className="sr-only" htmlFor={`price-${row.id}`}>
-                      Prix unitaire de {row.label}
+                    <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`dimension-${row.id}`}>
+                      Dimension
+                      <input
+                        id={`dimension-${row.id}`}
+                        autoComplete="off"
+                        value={dimension}
+                        onChange={(event) => onDimension(row, event.target.value)}
+                        className={cn(fieldClass, "mt-1", dimensionError && "border-terracotta")}
+                      />
                     </label>
-                    <input
-                      id={`price-${row.id}`}
-                      inputMode="decimal"
-                      autoComplete="off"
-                      disabled={onRequest}
-                      value={draft.amount}
-                      onChange={(event) => onChange(row.id, { amount: event.target.value, mode: "amount" })}
-                      className={cn(fieldClass, fieldErrors?.unitError && "border-terracotta")}
-                    />
-                    {fieldErrors?.unitError && (
-                      <p className="mt-1 text-xs text-terracotta">{fieldErrors.unitError}</p>
+                    {dimensionError && <p className="mt-1 text-xs text-terracotta">{dimensionError}</p>}
+                    {quantityLabel && located && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`qty-${row.id}`}>
+                        {quantityLabel}
+                        <input
+                          id={`qty-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={quantityValue}
+                          onChange={(event) => onStructuredQuantity(row.id, event.target.value)}
+                          className={fieldClass + " mt-1"}
+                        />
+                      </label>
+                    )}
+                    {quantityLabel && !located && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`qty-${row.id}`}>
+                        {quantityLabel}
+                        <input
+                          id={`qty-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={quantityValue}
+                          onChange={(event) => onChange(row.id, { quantity: event.target.value })}
+                          className={cn(fieldClass, "mt-1", fieldErrors?.error && "border-terracotta")}
+                        />
+                      </label>
+                    )}
+                    {row.quantiteCarton != null && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`carton-${row.id}`}>
+                        Pièces par carton
+                        <input
+                          id={`carton-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={draft.carton ?? row.quantiteCarton}
+                          onChange={(event) => onCarton(row, event.target.value)}
+                          className={fieldClass + " mt-1"}
+                        />
+                      </label>
                     )}
                   </td>
                   <td className="px-3 py-3 align-top">
-                    <label className="flex min-h-11 items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={onRequest}
-                        onChange={(event) =>
-                          onChange(
-                            row.id,
-                            event.target.checked
-                              ? { mode: draft.mode === "À convenir" ? "À convenir" : "Sur demande" }
-                              : { mode: "amount" },
-                          )
-                        }
-                      />
-                      <span>Sur demande</span>
+                    <label className="sr-only" htmlFor={`price-mode-${row.id}`}>
+                      Type de prix de {row.label}
                     </label>
-                    {onRequest && (
-                      <label className="mt-2 block text-xs text-bark-muted">
-                        Libellé
-                        <select
-                          value={draft.mode}
-                          onChange={(event) =>
-                            onChange(row.id, { mode: event.target.value as PriceLabel })
-                          }
-                          className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm text-bark"
-                        >
-                          <option value="Sur demande">Sur demande</option>
-                          <option value="À convenir">À convenir</option>
-                        </select>
-                      </label>
+                    <select
+                      id={`price-mode-${row.id}`}
+                      value={onRequest ? draft.mode : "amount"}
+                      onChange={(event) =>
+                        onChange(row.id, {
+                          mode: event.target.value === "amount" ? "amount" : (event.target.value as PriceLabel),
+                        })
+                      }
+                      className={fieldClass}
+                    >
+                      <option value="amount">Indiquer un prix</option>
+                      <option value="Sur demande">Sur demande</option>
+                      <option value="À convenir">À convenir</option>
+                    </select>
+                    {onRequest ? (
+                      <p className="mt-2 text-xs text-bark-muted">Le client verra « {draft.mode} ».</p>
+                    ) : (
+                      <>
+                        <label className="sr-only" htmlFor={`price-${row.id}`}>
+                          Prix unitaire de {row.label}
+                        </label>
+                        <input
+                          id={`price-${row.id}`}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={draft.amount}
+                          onChange={(event) => onChange(row.id, { amount: event.target.value, mode: "amount" })}
+                          placeholder="5,29"
+                          className={cn(fieldClass, "mt-2", fieldErrors?.unitError && "border-terracotta")}
+                        />
+                        {fieldErrors?.unitError && (
+                          <p className="mt-1 text-xs text-terracotta">{fieldErrors.unitError}</p>
+                        )}
+                      </>
                     )}
                   </td>
                   {showTruck && (
                     <td className="px-3 py-3 align-top">
-                      {row.truckEnabled ? (
+                      {row.truckEnabled && !onRequest ? (
                         <>
                           <label className="sr-only" htmlFor={`truck-${row.id}`}>
                             Prix camion de {row.label}
@@ -1005,7 +1452,7 @@ function CategoryTable({
                       )}
                     </td>
                   )}
-                  <td className="px-3 py-3 align-top text-forest-dark">{previewCustomer(row, draft)}</td>
+                  <td className="px-3 py-3 align-top text-forest-dark">{previewCustomer(row, draft, quantityValue)}</td>
                 </tr>
               );
             })}

@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "4mb",
+    },
+  },
   // @react-pdf/renderer is a Node-only dependency used inside the
   // /api/devis-materiaux route handler. Keep it external from the bundle.
   serverExternalPackages: ["@react-pdf/renderer"],

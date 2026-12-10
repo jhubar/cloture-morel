@@ -1,4 +1,5 @@
 import type { MaterialsQuote, QuoteLine } from "@/lib/quote";
+import { quoteLineDimension, quoteLineHeading } from "@/lib/quote-line";
 
 /**
  * Rendu HTML du tableau des lignes de devis pour les e-mails.
@@ -39,6 +40,8 @@ function quantityLabel(line: QuoteLine): string {
 function conditionnementLabel(line: QuoteLine): string {
   const parts: string[] = [];
   if (line.category) parts.push(line.category);
+  const dimension = quoteLineDimension(line);
+  if (dimension) parts.push(dimension);
   if (line.piecesPerPalette) {
     parts.push(`palette de ${line.piecesPerPalette} pièces`);
   } else if (line.piecesPerPack) {
@@ -53,7 +56,7 @@ const TH =
   "padding:6px;border-bottom:2px solid #e3ddd2;text-align:left;font-size:12px;color:#5b6b61;text-transform:uppercase;letter-spacing:.03em;";
 
 function lineRow(line: QuoteLine): string {
-  const title = htmlEscape(line.label || line.reference);
+  const title = htmlEscape(quoteLineHeading(line));
   const sub = htmlEscape(conditionnementLabel(line));
   const unitPrice =
     line.unitPrice !== null ? eur(line.unitPrice) : "Sur demande";

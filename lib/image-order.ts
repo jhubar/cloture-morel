@@ -1,12 +1,36 @@
 import orderData from "@/data/image-order.json";
 
+export interface ImageAsset {
+  src: string;
+  alt: string;
+}
+
+export interface ImageLibrary {
+  galleries: Record<string, string[]>;
+  added: Record<string, ImageAsset[]>;
+  removed: Record<string, string[]>;
+}
+
+export const EMPTY_IMAGE_LIBRARY: ImageLibrary = { galleries: {}, added: {}, removed: {} };
+
+const ADMIN_UPLOAD_SRC = /^\/images\/admin\/[a-z0-9][a-z0-9/_-]{0,160}\.(?:jpe?g|png|webp)$/;
+
+export function isAdminUploadSrc(src: string): boolean {
+  return ADMIN_UPLOAD_SRC.test(src) && !src.includes("..");
+}
+
 export interface ImageOrderFile {
   galleries: Record<string, string[]>;
+  added?: Record<string, ImageAsset[]>;
+  removed?: Record<string, string[]>;
 }
 
 export function savedImageOrder(): Record<string, string[]> {
-  const galleries = (orderData as ImageOrderFile).galleries;
-  return galleries && typeof galleries === "object" ? galleries : {};
+  return savedImageLibrary().galleries;
+}
+
+export function savedImageLibrary(): ImageLibrary {
+  return normalizeLibrary(orderData as ImageOrderFile);
 }
 
 /** Réordonne les photos. Une photo absente de l'ordre enregistré reste à la fin. */
@@ -33,21 +57,89 @@ export function sameImageOrder(left: string[], right: string[]): boolean {
   return left.length === right.length && left.every((src, index) => src === right[index]);
 }
 
+function stringRecord(value: unknown): Record<string, string[]> {
+  if (!value || typeof value !== "object") return {};
+  const record: Record<string, string[]> = {};
+  for (const [id, srcs] of Object.entries(value)) {
+    if (!Array.isArray(srcs) || srcs.some((src) => typeof src !== "string" || !src)) continue;
+    record[id] = srcs;
+  }
+  return record;
+}
+
+function assetRecord(value: unknown): Record<string, ImageAsset[]> {
+  if (!value || typeof value !== "object") return {};
+  const record: Record<string, ImageAsset[]> = {};
+  for (const [id, images] of Object.entries(value)) {
+    if (!Array.isArray(images)) continue;
+    const assets = images.flatMap((image) => {
+      if (!image || typeof image !== "object") return [];
+      const src = (image as { src?: unknown }).src;
+      const alt = (image as { alt?: unknown }).alt;
+      if (typeof src !== "string" || !isAdminUploadSrc(src)) return [];
+      if (typeof alt !== "string" || !alt.trim()) return [];
+      return [{ src, alt: alt.trim() }];
+    });
+    if (assets.length > 0) record[id] = assets;
+  }
+  return record;
+}
+
+export function normalizeLibrary(file: Partial<ImageOrderFile> | null | undefined): ImageLibrary {
+  return {
+    galleries: stringRecord(file?.galleries),
+    added: assetRecord(file?.added),
+    removed: stringRecord(file?.removed),
+  };
+}
+
 export function parseImageOrder(json: string): Record<string, string[]> {
-  const parsed = JSON.parse(json) as { galleries?: unknown };
-  if (!parsed || typeof parsed !== "object" || !parsed.galleries || typeof parsed.galleries !== "object") {
-    return {};
+  return parseImageLibrary(json).galleries;
+}
+
+export function parseImageLibrary(json: string): ImageLibrary {
+  const parsed = JSON.parse(json) as ImageOrderFile;
+  if (!parsed || typeof parsed !== "object") return { ...EMPTY_IMAGE_LIBRARY };
+  return normalizeLibrary(parsed);
+}
+
+function sortedStringRecord(record: Record<string, string[]>): Record<string, string[]> {
+  const ordered: Record<string, string[]> = {};
+  for (const id of Object.keys(record).sort()) ordered[id] = record[id];
+  return ordered;
+}
+
+export function serializeImageLibrary(library: ImageLibrary): string {
+  const body: ImageOrderFile = { galleries: sortedStringRecord(library.galleries) };
+  if (Object.keys(library.added).length > 0) {
+    const added: Record<string, ImageAsset[]> = {};
+    for (const id of Object.keys(library.added).sort()) added[id] = library.added[id];
+    body.added = added;
   }
-  const galleries: Record<string, string[]> = {};
-  for (const [id, srcs] of Object.entries(parsed.galleries)) {
-    if (!Array.isArray(srcs) || srcs.some((src) => typeof src !== "string")) continue;
-    galleries[id] = srcs;
+  if (Object.keys(library.removed).length > 0) {
+    body.removed = sortedStringRecord(library.removed);
   }
-  return galleries;
+  return `${JSON.stringify(body, null, 2)}\n`;
 }
 
 export function serializeImageOrder(galleries: Record<string, string[]>): string {
-  const ordered: Record<string, string[]> = {};
-  for (const id of Object.keys(galleries).sort()) ordered[id] = galleries[id];
-  return `${JSON.stringify({ galleries: ordered }, null, 2)}\n`;
+  return serializeImageLibrary({ galleries, added: {}, removed: {} });
+}
+
+/** Galerie visible : photos du code, plus les ajouts, sans les photos retirées. */
+export function composeGallery<T extends { src: string | null; alt: string }>(
+  canonical: T[],
+  library: ImageLibrary,
+  galleryId: string,
+): T[] {
+  const removed = new Set(library.removed[galleryId] ?? []);
+  const canonicalSrcs = new Set(canonical.flatMap((slot) => (slot.src ? [slot.src] : [])));
+  const added = (library.added[galleryId] ?? [])
+    .filter((image) => isAdminUploadSrc(image.src) && !removed.has(image.src) && !canonicalSrcs.has(image.src))
+    .map((image) => ({ src: image.src, alt: image.alt, hint: "" }) as unknown as T);
+  const pool = [
+    ...canonical.filter((slot) => slot.src && !removed.has(slot.src)),
+    ...added,
+  ];
+  return orderImages(pool, library.galleries[galleryId]);
 }

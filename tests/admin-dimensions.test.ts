@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { applyCatalogPatch, normalizeDiametre, normalizeLongueur } from "@/lib/admin/dimensions";
+import { applyCatalogPatch, normalizeDiametre, normalizeLongueur, readDimensionDrafts, relocateProductDimension } from "@/lib/admin/dimensions";
 import { publishPricesSchema } from "@/lib/validation";
 import type { Catalog } from "@/lib/types";
 
@@ -161,6 +161,33 @@ describe("longueurs et diamètres", () => {
         { categoryId: "piquets", article: "Piquets", combinations: [] },
       ]),
     ).toThrow(/longueur/i);
+  });
+
+  it("déplace une seule dimension sans entraîner l'autre diamètre", () => {
+    const drafts = readDimensionDrafts([
+      {
+        id: "a",
+        categoryId: "piquets",
+        article: "Piquets",
+        reference: "160 cm diamètre 8/10 cm",
+        piecesPerPalette: "100",
+      },
+      {
+        id: "b",
+        categoryId: "piquets",
+        article: "Piquets",
+        reference: "160 cm diamètre 10/12 cm",
+        piecesPerPalette: "70",
+      },
+    ]);
+    const next = relocateProductDimension(drafts, "a", "180 cm", "8/10 cm");
+    const pairs = next.flatMap((article) =>
+      article.lengths.flatMap((length) =>
+        length.diameters.map((diameter) => `${diameter.productId}:${length.committed}:${diameter.committed}`),
+      ),
+    );
+    expect(pairs).toContain("a:180 cm:8/10 cm");
+    expect(pairs).toContain("b:160 cm:10/12 cm");
   });
 
   it("accepte une publication qui ne contient que des dimensions", () => {

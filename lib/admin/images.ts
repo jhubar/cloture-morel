@@ -1,33 +1,80 @@
 import { galleryCanonicalSrcs } from "@/lib/assets";
 import { PricePatchError } from "@/lib/admin/prices";
-import { sameImageOrder } from "@/lib/image-order";
+import {
+  isAdminUploadSrc,
+  sameImageOrder,
+  type ImageAsset,
+  type ImageLibrary,
+} from "@/lib/image-order";
 
 export interface ImageOrderChange {
   id: string;
   srcs: string[];
+  added?: ImageAsset[];
 }
 
-/** Enregistre l'ordre demandé. Un ordre identique au code retire la surcharge. */
-export function applyImageOrders(
-  current: Record<string, string[]>,
-  changes: ImageOrderChange[],
-): Record<string, string[]> {
-  const next = { ...current };
+/** Enregistre l'ordre, les photos ajoutées et les photos retirées. */
+export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChange[]): ImageLibrary {
+  const next: ImageLibrary = {
+    galleries: { ...current.galleries },
+    added: { ...current.added },
+    removed: { ...current.removed },
+  };
   const seen = new Set<string>();
+
   for (const change of changes) {
     if (seen.has(change.id)) throw new PricePatchError("La même galerie est modifiée deux fois.");
     seen.add(change.id);
     const canonical = galleryCanonicalSrcs(change.id);
-    if (!canonical || canonical.length < 2) throw new PricePatchError("Galerie inconnue.");
-    const unique = new Set(change.srcs);
-    const allowed = new Set(canonical);
-    const samePhotos =
-      unique.size === canonical.length &&
-      change.srcs.length === canonical.length &&
-      change.srcs.every((src) => allowed.has(src));
-    if (!samePhotos) throw new PricePatchError("L'ordre des photos est invalide.");
-    if (sameImageOrder(canonical, change.srcs)) delete next[change.id];
-    else next[change.id] = change.srcs;
+    if (!canonical) throw new PricePatchError("Galerie inconnue.");
+    if (change.srcs.length < 1) throw new PricePatchError("Gardez au moins une photo.");
+    if (new Set(change.srcs).size !== change.srcs.length) {
+      throw new PricePatchError("La même photo est indiquée deux fois.");
+    }
+
+    const added = change.added ?? [];
+    const addedBySrc = new Map(added.map((image) => [image.src, image.alt.trim()]));
+    if (addedBySrc.size !== added.length) throw new PricePatchError("La même photo est ajoutée deux fois.");
+
+    const canonicalSet = new Set(canonical);
+    for (const src of change.srcs) {
+      if (canonicalSet.has(src)) continue;
+      const alt = addedBySrc.get(src);
+      if (!isAdminUploadSrc(src) || !alt || alt.length > 120) {
+        throw new PricePatchError("Cette photo ne peut pas être ajoutée.");
+      }
+    }
+    for (const src of addedBySrc.keys()) {
+      if (!change.srcs.includes(src)) throw new PricePatchError("Photo ajoutée absente de la galerie.");
+    }
+
+    const removed = canonical.filter((src) => !change.srcs.includes(src));
+    const addedImages = change.srcs
+      .filter((src) => !canonicalSet.has(src))
+      .map((src) => ({ src, alt: addedBySrc.get(src) ?? "Photo" }));
+    const natural = [...canonical.filter((src) => !removed.includes(src)), ...addedImages.map((image) => image.src)];
+
+    if (removed.length === 0 && addedImages.length === 0 && sameImageOrder(canonical, change.srcs)) {
+      delete next.galleries[change.id];
+      delete next.added[change.id];
+      delete next.removed[change.id];
+      continue;
+    }
+
+    if (sameImageOrder(natural, change.srcs)) delete next.galleries[change.id];
+    else next.galleries[change.id] = change.srcs;
+    if (addedImages.length > 0) next.added[change.id] = addedImages;
+    else delete next.added[change.id];
+    if (removed.length > 0) next.removed[change.id] = removed;
+    else delete next.removed[change.id];
   }
+
   return next;
+}
+
+export function removedAdminUploads(before: ImageLibrary, after: ImageLibrary): string[] {
+  const kept = new Set(Object.values(after.added).flatMap((images) => images.map((image) => image.src)));
+  return Object.values(before.added)
+    .flatMap((images) => images.map((image) => image.src))
+    .filter((src) => isAdminUploadSrc(src) && !kept.has(src));
 }

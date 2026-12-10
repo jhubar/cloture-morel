@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { applyImageOrders } from "@/lib/admin/images";
 import { galleryCanonicalSrcs } from "@/lib/assets";
-import { orderImages, sameImageOrder } from "@/lib/image-order";
+import { composeGallery, EMPTY_IMAGE_LIBRARY, orderImages, sameImageOrder } from "@/lib/image-order";
 
 describe("ordre des photos", () => {
   it("place la photo choisie en premier et garde les autres ensuite", () => {
@@ -31,7 +31,32 @@ describe("ordre des photos", () => {
     expect(srcs).not.toBeNull();
     const reversed = [...(srcs ?? [])].reverse();
     expect(sameImageOrder(srcs ?? [], reversed)).toBe(false);
-    expect(applyImageOrders({}, [{ id, srcs: reversed }])[id]).toEqual(reversed);
-    expect(() => applyImageOrders({}, [{ id, srcs: [...reversed, "/extra.webp"] }])).toThrow(/invalide/i);
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs: reversed }]);
+    expect(library.galleries[id]).toEqual(reversed);
+    expect(() =>
+      applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs: [...reversed, "/extra.webp"] }]),
+    ).toThrow(/ajoutée/i);
+  });
+
+  it("retire une photo du code et ajoute une photo envoyée", () => {
+    const id = "piquets-en-robiniers-faux-acacia-ronds";
+    const srcs = galleryCanonicalSrcs(id) ?? [];
+    const uploaded = "/images/admin/piquets/photo.jpg";
+    const next = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      {
+        id,
+        srcs: [uploaded, ...srcs.slice(1)],
+        added: [{ src: uploaded, alt: "Nouveau piquet" }],
+      },
+    ]);
+    expect(next.removed[id]).toEqual([srcs[0]]);
+    expect(next.added[id]).toEqual([{ src: uploaded, alt: "Nouveau piquet" }]);
+    const visible = composeGallery(
+      srcs.map((src) => ({ src, alt: src })),
+      next,
+      id,
+    ).map((image) => image.src);
+    expect(visible[0]).toBe(uploaded);
+    expect(visible).not.toContain(srcs[0]);
   });
 });

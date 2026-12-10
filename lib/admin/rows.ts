@@ -1,5 +1,6 @@
 import type { AdminGallery } from "@/lib/assets";
 import type { EquestreAdminModel } from "@/lib/equestre-draft";
+import type { PageCopyModel } from "@/lib/page-copy";
 import type { Catalog, Price } from "@/lib/types";
 import { getProductPricing } from "@/lib/pricing";
 
@@ -38,6 +39,8 @@ export interface AdminEditorData {
   imageOrderSha: string;
   equestre: EquestreAdminModel;
   equestreSha: string;
+  pages: PageCopyModel;
+  pagesSha: string;
 }
 
 export function toAdminDescriptions(catalog: Catalog): AdminDescription[] {

@@ -96,6 +96,82 @@ function composedLabel(article: string, reference: string): string {
   return `${article} — ${reference}`;
 }
 
+/** Garde la dénomination et remplace l'ancienne dimension, dans l'intitulé comme sur le devis. */
+function labelWithReference(
+  label: string,
+  article: string,
+  previousReference: string,
+  reference: string,
+): string {
+  const current = label.trim();
+  const previous = composedLabel(article, previousReference);
+  if (current === previous || current === article) return composedLabel(article, reference);
+  if (previousReference && current.includes(previousReference)) {
+    return current.replace(previousReference, reference);
+  }
+  return current;
+}
+
+/**
+ * Déplace une seule dimension, sans entraîner les autres diamètres de la même longueur.
+ */
+export function relocateProductDimension(
+  articles: ArticleDimensionDraft[],
+  productId: string,
+  longueur: string,
+  diametre: string,
+): ArticleDimensionDraft[] {
+  const nextLongueur = normalizeLongueur(longueur);
+  const nextDiametre = normalizeDiametre(diametre);
+  return articles.map((article) => {
+    const owns = article.lengths.some((length) =>
+      length.diameters.some((diameter) => diameter.productId === productId),
+    );
+    if (!owns) return article;
+
+    let moved: DiameterDraft | null = null;
+    const stripped = article.lengths
+      .map((length) => ({
+        ...length,
+        diameters: length.diameters.filter((diameter) => {
+          if (diameter.productId !== productId) return true;
+          moved = {
+            ...diameter,
+            input: nextDiametre,
+            committed: nextDiametre,
+            error: null,
+          };
+          return false;
+        }),
+      }))
+      .filter((length) => length.diameters.length > 0);
+
+    if (!moved) return article;
+    const clash = stripped.some(
+      (length) =>
+        length.committed === nextLongueur &&
+        length.diameters.some((diameter) => diameter.committed === nextDiametre),
+    );
+    if (clash) {
+      throw new PricePatchError("Ce diamètre existe déjà pour cette longueur.");
+    }
+
+    const host = stripped.find((length) => length.committed === nextLongueur);
+    if (host) {
+      host.diameters.push(moved);
+    } else {
+      stripped.push({
+        key: `l-${productId}`,
+        input: nextLongueur,
+        committed: nextLongueur,
+        error: null,
+        diameters: [moved],
+      });
+    }
+    return sortArticle({ ...article, lengths: stripped });
+  });
+}
+
 function slugPart(value: string): string {
   return value
     .normalize("NFD")
@@ -325,15 +401,21 @@ export function rewriteDimensionRow(
     if (row.id !== productId) return row;
     const previousReference = row.reference.trim();
     const previousLabel = composedLabel(row.article, previousReference);
-    const nextLabel = composedLabel(row.article, reference);
+    const nextLabel = labelWithReference(row.label, row.article, previousReference, reference);
     const draft = drafts[row.id];
-    if (draft && (draft.label.trim() === row.label.trim() || draft.label.trim() === previousLabel)) {
-      draftsNext = { ...draftsNext, [row.id]: { ...draft, label: nextLabel } };
+    if (draft) {
+      const draftLabel = labelWithReference(draft.label, row.article, previousReference, reference);
+      if (draftLabel !== draft.label || (draft.dimension ?? row.reference) !== reference) {
+        draftsNext = {
+          ...draftsNext,
+          [row.id]: { ...draft, label: draftLabel, dimension: reference },
+        };
+      }
     }
     return {
       ...row,
       reference,
-      label: row.label.trim() === previousLabel ? nextLabel : row.label,
+      label: row.label.trim() === previousLabel ? composedLabel(row.article, reference) : nextLabel,
     };
   });
   return { rows: nextRows, drafts: draftsNext };
@@ -400,10 +482,13 @@ export function applyDimensionChanges(catalog: Catalog, changes: DimensionChange
         if (!managedIds.has(existing.id)) {
           throw new PricePatchError("Article inconnu.");
         }
-        const previousLabel = composedLabel(existing.article, existing.reference.trim());
-        if (existing.label.trim() === previousLabel) {
-          existing.label = composedLabel(existing.article, reference);
-        }
+        const previousReference = existing.reference.trim();
+        existing.label = labelWithReference(
+          existing.label,
+          existing.article,
+          previousReference,
+          reference,
+        );
         existing.reference = reference;
         applyPieces(existing, combination.pieces);
         nextManaged.push(existing);

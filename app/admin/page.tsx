@@ -9,7 +9,7 @@ import { ADMIN_COOKIE, isAdminConfigured, readSession } from "@/lib/admin/sessio
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Prix et intitulés",
+  title: "Administration",
   robots: {
     index: false,
     follow: false,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { renderQuoteLinesTable } from "@/lib/email-quote-html";
+import { quoteLineDimension, quoteLineHeading } from "@/lib/quote-line";
 import { buildMaterialsQuote } from "@/lib/quote";
 import type { MaterialsQuote, QuoteLine } from "@/lib/quote";
 
@@ -46,6 +47,26 @@ function quoteWith(lines: QuoteLine[]): MaterialsQuote {
 function squish(html: string): string {
   return html.replace(/\u00a0|\u202f/g, " ").replace(/\s+/g, " ");
 }
+
+describe("texte de ligne repris par le PDF", () => {
+  it("affiche la dénomination, puis la dimension si elle n'y figure pas", () => {
+    expect(
+      quoteLineHeading({
+        label: "Piquets en robiniers — 180 cm diamètre 8/10 cm",
+        reference: "180 cm diamètre 8/10 cm",
+      }),
+    ).toBe("Piquets en robiniers — 180 cm diamètre 8/10 cm");
+    expect(
+      quoteLineDimension({
+        label: "Piquets en robiniers — 180 cm diamètre 8/10 cm",
+        reference: "180 cm diamètre 8/10 cm",
+      }),
+    ).toBeNull();
+    expect(
+      quoteLineDimension({ label: "Poteau traité", reference: "12 x 12 cm" }),
+    ).toBe("12 x 12 cm");
+  });
+});
 
 describe("renderQuoteLinesTable — en-têtes", () => {
   it("affiche les 4 colonnes Article / Qté / P.U. / Total", () => {

@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { MaterialsQuote } from "@/lib/quote";
+import { quoteLineDimension, quoteLineHeading } from "@/lib/quote-line";
 import { formatEURForPdf } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -171,16 +172,21 @@ export function MaterialsQuotePdf({ quote }: { quote: MaterialsQuote }) {
         {quote.lines.map((line, i) => (
           <View key={i} style={styles.row} wrap={false}>
             <View style={styles.cReference}>
-              <Text>{line.reference}</Text>
+              <Text>{quoteLineHeading(line)}</Text>
               <Text style={styles.category}>
-                {line.category}
-                {line.piecesPerPalette
-                  ? ` · palette de ${line.piecesPerPalette} pièces`
-                  : line.piecesPerPack
-                    ? line.packUnit === "carton"
-                      ? ` · carton de ${line.piecesPerPack} pièces`
-                      : ` · sachet de ${line.piecesPerPack} pièces`
-                    : ""}
+                {[
+                  line.category,
+                  quoteLineDimension(line),
+                  line.piecesPerPalette
+                    ? `palette de ${line.piecesPerPalette} pièces`
+                    : line.piecesPerPack
+                      ? line.packUnit === "carton"
+                        ? `carton de ${line.piecesPerPack} pièces`
+                        : `sachet de ${line.piecesPerPack} pièces`
+                      : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </Text>
             </View>
             <Text style={styles.cQty}>

@@ -88,6 +88,23 @@ describe("applyPricePatch", () => {
     expect(next.generatedAt).not.toBe(catalog.generatedAt);
   });
 
+  it("met à jour la dimension, la dénomination et les pièces de la palette", () => {
+    const next = applyPricePatch(sampleCatalog(), [
+      {
+        productId: "piquet-a",
+        label: "Piquet robinier — 180 cm",
+        reference: "180 cm",
+        piecesPerPalette: 70,
+        prixUnitaireHTVA: 5.29,
+        prixCamionCompletHTVA: 4.9,
+      },
+    ]);
+    const product = next.categories[0].products[0];
+    expect(product.label).toBe("Piquet robinier — 180 cm");
+    expect(product.reference).toBe("180 cm");
+    expect(product.details?.nombre_par_palette).toBe("70");
+  });
+
   it("arrondit au centime", () => {
     const next = applyPricePatch(sampleCatalog(), [
       { productId: "piquet-a", label: "Piquet A", prixUnitaireHTVA: 5.296, prixCamionCompletHTVA: 4.904 },
@@ -199,6 +216,23 @@ describe("evaluateDraft", () => {
     expect(result.dirty).toBe(true);
     expect(result.change?.label).toBe("Piquet acacia");
     expect(result.change?.prixUnitaireHTVA).toBe(5.29);
+  });
+
+  it("retient une dimension et une quantité de palette", () => {
+    const result = evaluateDraft(
+      { ...row, reference: "160 cm", piecesPerPalette: "100" },
+      { label: "Piquet A", dimension: "180 cm", quantity: "70", mode: "amount", amount: "5,29", truck: "4,90" },
+    );
+    expect(result.change?.reference).toBe("180 cm");
+    expect(result.change?.piecesPerPalette).toBe(70);
+    expect(result.change?.label).toBe("Piquet A");
+  });
+
+  it("passe l'article en sur demande sans demander un nouveau prix camion", () => {
+    const result = evaluateDraft(row, { label: "Piquet A", mode: "Sur demande", amount: "", truck: "" });
+    expect(result.error).toBeNull();
+    expect(result.change?.prixUnitaireHTVA).toBe("Sur demande");
+    expect(result.change?.prixCamionCompletHTVA).toBe(4.9);
   });
 
   it("signale un prix invalide sans produire de changement", () => {

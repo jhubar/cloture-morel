@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ImageOrderEditor } from "@/components/admin/ImageOrderEditor";
-import type { AdminGallery } from "@/lib/assets";
 import { normalizeRailCount, normalizeRailLength, slugValue } from "@/lib/equestre-config";
 import type {
   EquestreAdminModel,
@@ -16,13 +14,10 @@ const fieldClass =
 
 interface EquestreAdminProps {
   model: EquestreAdminModel;
-  galleries: AdminGallery[];
-  imageOrders: Record<string, string[]>;
   onChange: (model: EquestreAdminModel) => void;
-  onMoveImage: (galleryId: string, index: number, direction: -1 | 1) => void;
 }
 
-export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveImage }: EquestreAdminProps) {
+export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
   const [error, setError] = useState<string | null>(null);
 
   function update(next: EquestreAdminModel) {
@@ -70,10 +65,10 @@ export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveI
           Le traitement apparaît sous l’essence dès qu’il est renseigné. Le nom d’une lisse est celui du
           bouton vu par le client : il se modifie, ou une nouvelle lisse s’ajoute avec son nom. Une
           essence ajoutée reprend les lisses du post and rail. Les longueurs sont celles des lisses.
-          Le client indique toujours la longueur totale de sa clôture. Un poteau, une lisse ou une
-          longueur ajoutés affichent un prix à confirmer. Les poteaux à mortaises conservent la
-          section et la hauteur prévues pour les mortaises, et leur nombre de rangs suit le nombre
-          de mortaises.
+          Le client indique toujours la longueur totale de sa clôture. Les photos de ces gammes se
+          règlent dans l’onglet Photos. Un poteau, une lisse ou une longueur ajoutés affichent un
+          prix à confirmer. Les poteaux à mortaises conservent la section et la hauteur prévues
+          pour les mortaises, et leur nombre de rangs suit le nombre de mortaises.
         </p>
       </div>
       {error && <p className="text-sm text-terracotta">{error}</p>}
@@ -126,7 +121,6 @@ export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveI
           />
 
           {essence.posts.map((post) => {
-            const photos = galleries.filter((gallery) => gallery.categoryId === post.categoryId);
             return (
               <div key={post.key} className="space-y-3 rounded-lg bg-sand p-3">
                 <div className="flex flex-wrap items-end gap-3">
@@ -171,13 +165,6 @@ export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveI
                   onRemove={(value) => removeAxis(post, "hauteurs", value)}
                   onAdd={(value) => addAxis(post, "hauteurs", value)}
                 />
-                {photos.length > 0 ? (
-                  <ImageOrderEditor galleries={photos} orders={imageOrders} onMove={onMoveImage} />
-                ) : (
-                  <p className="text-xs text-bark-muted">
-                    Les photos de ce poteau se règlent avec les fichiers déjà présents sur le site.
-                  </p>
-                )}
               </div>
             );
           })}
@@ -239,7 +226,6 @@ export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveI
           </div>
 
           {essence.rails.map((rail) => {
-            const photos = galleries.filter((gallery) => gallery.categoryId === rail.categoryId);
             return (
               <div key={rail.key} className="space-y-3 rounded-lg bg-sand p-3">
                 <div className="flex flex-wrap items-end gap-3">
@@ -292,9 +278,6 @@ export function EquestreAdmin({ model, galleries, imageOrders, onChange, onMoveI
                     return true;
                   }}
                 />
-                {photos.length > 0 && (
-                  <ImageOrderEditor galleries={photos} orders={imageOrders} onMove={onMoveImage} />
-                )}
               </div>
             );
           })}

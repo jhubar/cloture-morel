@@ -13,7 +13,8 @@ import {
   verifyAdminPassword,
 } from "@/lib/admin/session";
 import { applyCatalogPatch } from "@/lib/admin/dimensions";
-import { applyImageOrders } from "@/lib/admin/images";
+import { applyImageOrders, removedAdminUploads } from "@/lib/admin/images";
+import { isAdminUploadSrc } from "@/lib/image-order";
 import { modelToFile } from "@/lib/admin/equestre-model";
 import { EquestreConfigError } from "@/lib/equestre-config";
 import { PricePatchError } from "@/lib/admin/prices";
@@ -24,14 +25,18 @@ import {
   readRemoteCatalog,
   readRemoteImageOrder,
   readRemoteEquestre,
+  writeRemoteBinary,
   writeRemoteCatalog,
   writeRemoteImageOrder,
   writeRemoteEquestre,
+  readRemotePages,
+  writeRemotePages,
+  deleteRemoteBinary,
 } from "@/lib/admin/github-catalog";
 import { publishPricesSchema } from "@/lib/validation";
 
 export type AdminActionResult =
-  | { ok: true; sha?: string; imageOrderSha?: string; equestreSha?: string }
+  | { ok: true; sha?: string; imageOrderSha?: string; equestreSha?: string; pagesSha?: string }
   | { ok: false; message: string };
 
 function cookieOptions() {
@@ -107,6 +112,7 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
       parsed.data.changes.length > 0 || descriptions.length > 0 || dimensions.length > 0;
     const hasImages = imageOrders.length > 0;
     const hasEquestre = parsed.data.equestre != null;
+    const hasPages = parsed.data.pages != null;
 
     let sha = parsed.data.baseSha;
     let preparedCatalog: { sha: string; catalog: Awaited<ReturnType<typeof readRemoteCatalog>>["catalog"]; count: number } | null = null;
@@ -126,7 +132,12 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
     }
 
     let imageOrderSha = parsed.data.imageOrderSha ?? "";
-    let preparedImages: { sha: string | null; galleries: Record<string, string[]> } | null = null;
+    let preparedImages: {
+      sha: string | null;
+      library: ReturnType<typeof applyImageOrders>;
+      uploads: { src: string; content: string }[];
+      removed: string[];
+    } | null = null;
     if (hasImages) {
       const remoteImages = await readRemoteImageOrder();
       if ((remoteImages.sha ?? "") !== (parsed.data.imageOrderSha ?? "")) {
@@ -135,9 +146,27 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
           message: "Les photos ont été modifiées entre-temps, recharge la page.",
         };
       }
+      const uploads = (parsed.data.uploads ?? []).map((upload) => ({
+        src: upload.src,
+        content: upload.content.replace(/\s/g, ""),
+      }));
+      if (uploads.some((upload) => !isAdminUploadSrc(upload.src))) {
+        return { ok: false, message: "Cette photo ne peut pas être ajoutée." };
+      }
+      const library = applyImageOrders(remoteImages.library, imageOrders);
+      const known = new Set(
+        Object.values(remoteImages.library.added).flatMap((images) => images.map((image) => image.src)),
+      );
+      const uploaded = new Set(uploads.map((upload) => upload.src));
+      const missing = Object.values(library.added)
+        .flat()
+        .some((image) => !known.has(image.src) && !uploaded.has(image.src));
+      if (missing) return { ok: false, message: "Une photo à ajouter est manquante." };
       preparedImages = {
         sha: remoteImages.sha,
-        galleries: applyImageOrders(remoteImages.galleries, imageOrders),
+        library,
+        uploads: uploads.filter((upload) => !known.has(upload.src)),
+        removed: removedAdminUploads(remoteImages.library, library),
       };
     }
 
@@ -165,11 +194,17 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
       });
     }
     if (preparedImages) {
+      for (const upload of preparedImages.uploads) {
+        await writeRemoteBinary(`public${upload.src}`, upload.content, "Photo ajoutée au catalogue");
+      }
       imageOrderSha = await writeRemoteImageOrder({
         sha: preparedImages.sha,
-        galleries: preparedImages.galleries,
-        message: `Photos : ${imageOrders.length} galerie${imageOrders.length > 1 ? "s" : ""} réordonnée${imageOrders.length > 1 ? "s" : ""}`,
+        library: preparedImages.library,
+        message: `Photos : ${imageOrders.length} galerie${imageOrders.length > 1 ? "s" : ""} mise${imageOrders.length > 1 ? "s" : ""} à jour`,
       });
+      for (const src of preparedImages.removed) {
+        await deleteRemoteBinary(`public${src}`, "Photo retirée du catalogue");
+      }
     }
     if (preparedEquestre) {
       equestreSha = await writeRemoteEquestre({
@@ -178,8 +213,23 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
         message: "Clôtures équestres : essences et poteaux mis à jour",
       });
     }
+    let pagesSha = parsed.data.pagesSha ?? "";
+    if (hasPages && parsed.data.pages) {
+      const remotePages = await readRemotePages();
+      if ((remotePages.sha ?? "") !== (parsed.data.pagesSha ?? "")) {
+        return {
+          ok: false,
+          message: "Les pages Pose et Matériel ont été modifiées entre-temps, recharge la page.",
+        };
+      }
+      pagesSha = await writeRemotePages({
+        sha: remotePages.sha,
+        file: parsed.data.pages,
+        message: "Pages Pose et Matériel : textes mis à jour",
+      });
+    }
 
-    return { ok: true, sha, imageOrderSha, equestreSha };
+    return { ok: true, sha, imageOrderSha, equestreSha, pagesSha };
   } catch (error) {
     if (error instanceof CatalogConflictError) {
       return { ok: false, message: error.message };

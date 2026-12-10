@@ -4,7 +4,7 @@
  * L'ordre affiché peut être surchargé par data/image-order.json (page admin).
  */
 
-import { orderImages, savedImageOrder } from "@/lib/image-order";
+import { composeGallery, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -570,13 +570,17 @@ function isCatalogRecapOrTechnicalImage(src: string | null): boolean {
 /** Retourne la galerie d'images d'une catégorie (produit uniquement, sans récap). */
 export function getCategoryImages(categoryId: string): ImageSlot[] {
   const images = (categoryImages[categoryId] ?? []).filter(
-    (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
+    (slot) => slot.src && !isCatalogRecapOrTechnicalImage(slot.src),
   );
-  return orderImages(images, savedImageOrder()[categoryId]);
+  return composeGallery(images, savedImageLibrary(), categoryId);
 }
 
 function orderedSelectionGallery(categoryId: string, label: string, images: ImageSlot[]): ImageSlot[] {
-  return orderImages(images, savedImageOrder()[`${categoryId}::${label}`]);
+  return composeGallery(
+    images.filter((slot) => slot.src),
+    savedImageLibrary(),
+    `${categoryId}::${label}`,
+  );
 }
 
 /**
@@ -642,9 +646,7 @@ export function galleryCanonicalSrcs(galleryId: string): string[] | null {
 }
 
 /** Galeries que le client voit, dans l'ordre enregistré. */
-export function listAdminGalleries(
-  order: Record<string, string[]> = savedImageOrder(),
-): AdminGallery[] {
+export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()): AdminGallery[] {
   const categoryIds = new Set([
     ...Object.keys(categoryImages),
     ...Object.keys(categoryImagesBySelectionKey),
@@ -655,8 +657,9 @@ export function listAdminGalleries(
     const config = categoryImagesBySelectionKey[categoryId];
     if (config) {
       for (const [label, slots] of Object.entries(config.galleries)) {
-        const images = visibleSlots(orderImages(slots, order[`${categoryId}::${label}`]));
-        if (images.length < 2) continue;
+        const canonical = visibleSlots(slots);
+        const images = composeGallery(canonical, library, `${categoryId}::${label}`);
+        if (canonical.length === 0 && images.length === 0) continue;
         galleries.push({
           id: `${categoryId}::${label}`,
           categoryId,
@@ -668,15 +671,13 @@ export function listAdminGalleries(
       continue;
     }
 
-    const images = visibleSlots(
-      orderImages(
-        (categoryImages[categoryId] ?? []).filter(
-          (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
-        ),
-        order[categoryId],
+    const canonical = visibleSlots(
+      (categoryImages[categoryId] ?? []).filter(
+        (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
       ),
     );
-    if (images.length < 2) continue;
+    const images = composeGallery(canonical, library, categoryId);
+    if (canonical.length === 0 && images.length === 0) continue;
     galleries.push({
       id: categoryId,
       categoryId,

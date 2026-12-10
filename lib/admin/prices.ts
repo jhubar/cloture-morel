@@ -43,8 +43,16 @@ export function parseBelgianAmount(raw: string): number | null {
 
 export interface PriceChange {
   productId: string;
-  /** Intitulé affiché au client (devis, panier, fiche). */
+  /** Dénomination affichée au client, sur le site et sur le devis PDF. */
   label: string;
+  /** Dimension ou référence. Absente si elle ne change pas. */
+  reference?: string;
+  /** Pièces par palette. Présent seulement si l'article en a déjà. */
+  piecesPerPalette?: number;
+  /** Pièces par sachet. Présent seulement si l'article en a déjà. */
+  quantitePack?: number;
+  /** Pièces par carton. Présent seulement si l'article en a déjà. */
+  quantiteCarton?: number;
   prixUnitaireHTVA: number | PriceLabel;
   /** Présent seulement pour les articles qui ont déjà un prix camion. */
   prixCamionCompletHTVA?: number;
@@ -184,6 +192,25 @@ export function applyPricePatch(
       throw new PricePatchError("Le prix camion est requis pour cet article.");
     }
 
+    if (change.reference != null) applyReference(product, change.reference);
+    applyStoredCount(
+      product,
+      "nombre_par_palette",
+      change.piecesPerPalette,
+      "Cet article n'est pas vendu à la palette.",
+    );
+    applyStoredCount(
+      product,
+      "quantite_pack",
+      change.quantitePack,
+      "Cet article n'est pas vendu au sachet.",
+    );
+    applyStoredCount(
+      product,
+      "quantite_carton",
+      change.quantiteCarton,
+      "Cet article n'est pas vendu au carton.",
+    );
     applyLabel(product, change.label);
     product.prixUnitaireHTVA = normalizeUnitPrice(change.prixUnitaireHTVA);
     if (hasTruck && change.prixCamionCompletHTVA != null) {
@@ -228,9 +255,60 @@ export function formatBelgianAmount(amount: number): string {
 
 export interface PriceDraft {
   label: string;
+  /** Dimension affichée sur le devis. Absente : on conserve la référence d'origine. */
+  dimension?: string;
+  /** Pièces par palette ou par sachet. Absente : on conserve la quantité d'origine. */
+  quantity?: string;
+  /** Pièces par carton, pour les articles qui en ont un. */
+  carton?: string;
   mode: "amount" | PriceLabel;
   amount: string;
   truck: string;
+}
+
+export function normalizeProductReference(value: string): string {
+  const reference = value.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+  if (reference.length > MAX_LABEL_LENGTH) {
+    throw new PricePatchError("La dimension est trop longue.");
+  }
+  return reference;
+}
+
+function isPieceCount(value: string | null | undefined): boolean {
+  return value != null && /^\d+$/.test(value.trim());
+}
+
+function parsePieceCount(raw: string): number {
+  const value = Number(raw.trim());
+  if (!/^\d+$/.test(raw.trim()) || value < 1 || value > 500) {
+    throw new PricePatchError("Indiquez un nombre de pièces entre 1 et 500.");
+  }
+  return value;
+}
+
+function applyReference(product: Product, raw: string): void {
+  const next = normalizeProductReference(raw);
+  const previous = product.reference?.trim() ?? "";
+  if (previous && next && previous !== next && product.label.includes(previous)) {
+    product.label = product.label.replace(previous, next);
+  }
+  product.reference = next;
+}
+
+function applyStoredCount(
+  product: Product,
+  key: "nombre_par_palette" | "quantite_pack" | "quantite_carton",
+  count: number | undefined,
+  refused: string,
+): void {
+  if (count == null) return;
+  if (!product.details || product.details[key] == null) {
+    throw new PricePatchError(refused);
+  }
+  product.details[key] = String(count);
+  if (key === "nombre_par_palette" && product.details.nombre_par_palette_camion != null) {
+    product.details.nombre_par_palette_camion = String(count);
+  }
 }
 
 export interface DraftEvaluation {
@@ -254,6 +332,10 @@ export function evaluateDraft(
   row: {
     id: string;
     label: string;
+    reference?: string;
+    piecesPerPalette?: string | null;
+    quantitePack?: string | null;
+    quantiteCarton?: string | null;
     prixUnitaireHTVA: Price;
     truckEnabled: boolean;
     prixCamionCompletHTVA: number | null;
@@ -285,17 +367,48 @@ export function evaluateDraft(
   let nextTruck: number | undefined;
   let truckError: string | null = null;
   if (row.truckEnabled) {
-    const parsed = parseBelgianAmount(draft.truck);
-    if (parsed == null) truckError = "Prix camion invalide.";
-    else nextTruck = parsed;
+    if (draft.mode === "amount") {
+      const parsed = parseBelgianAmount(draft.truck);
+      if (parsed == null) truckError = "Prix camion invalide.";
+      else nextTruck = parsed;
+    } else if (row.prixCamionCompletHTVA != null) {
+      nextTruck = row.prixCamionCompletHTVA;
+    }
   }
 
-  const error = labelError ?? unitError ?? truckError;
+  let nextReference: string | undefined;
+  let referenceError: string | null = null;
+  if (draft.dimension != null) {
+    try {
+      nextReference = normalizeProductReference(draft.dimension);
+    } catch (error) {
+      referenceError = error instanceof PricePatchError ? error.message : "Dimension invalide.";
+    }
+  }
+
+  let nextPieces: number | undefined;
+  let nextPack: number | undefined;
+  let nextCarton: number | undefined;
+  let quantityError: string | null = null;
+  try {
+    if (draft.quantity != null && isPieceCount(row.piecesPerPalette)) nextPieces = parsePieceCount(draft.quantity);
+    else if (draft.quantity != null && isPieceCount(row.quantitePack)) nextPack = parsePieceCount(draft.quantity);
+    if (draft.carton != null && row.quantiteCarton != null) nextCarton = parsePieceCount(draft.carton);
+  } catch (error) {
+    quantityError = error instanceof PricePatchError ? error.message : "Nombre de pièces invalide.";
+  }
+
+  const error = labelError ?? unitError ?? truckError ?? referenceError ?? quantityError;
   const labelDirty = nextLabel != null && nextLabel !== row.label.trim();
+  const referenceDirty = nextReference != null && nextReference !== (row.reference ?? "").trim();
+  const piecesDirty = nextPieces != null && String(nextPieces) !== row.piecesPerPalette;
+  const packDirty = nextPack != null && String(nextPack) !== row.quantitePack;
+  const cartonDirty = nextCarton != null && String(nextCarton) !== row.quantiteCarton;
   const unitDirty = nextUnit != null && !samePrice(row.prixUnitaireHTVA, nextUnit);
   const truckDirty =
     row.truckEnabled && nextTruck != null && !samePrice(row.prixCamionCompletHTVA, nextTruck);
-  const dirty = error != null || labelDirty || unitDirty || truckDirty;
+  const dirty =
+    error != null || labelDirty || referenceDirty || piecesDirty || packDirty || cartonDirty || unitDirty || truckDirty;
 
   if (error || nextLabel == null || nextUnit == null || !dirty) {
     return { change: null, dirty, error, labelError, unitError, truckError };
@@ -306,6 +419,10 @@ export function evaluateDraft(
       productId: row.id,
       label: nextLabel,
       prixUnitaireHTVA: nextUnit,
+      ...(referenceDirty && nextReference != null ? { reference: nextReference } : {}),
+      ...(piecesDirty && nextPieces != null ? { piecesPerPalette: nextPieces } : {}),
+      ...(packDirty && nextPack != null ? { quantitePack: nextPack } : {}),
+      ...(cartonDirty && nextCarton != null ? { quantiteCarton: nextCarton } : {}),
       ...(row.truckEnabled && nextTruck != null ? { prixCamionCompletHTVA: nextTruck } : {}),
     },
     dirty: true,

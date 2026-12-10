@@ -1,3 +1,4 @@
+import { applyFenceCopy } from "@/lib/page-copy";
 import {
   DoorOpen,
   EyeOff,
@@ -130,7 +131,11 @@ export const FENCE_TYPES: FenceType[] = [
 const FENCE_TYPE_BY_ID = new Map(FENCE_TYPES.map((t) => [t.id, t]));
 
 export function getFenceType(id: string): FenceType | undefined {
-  return FENCE_TYPE_BY_ID.get(id);
+  const type = FENCE_TYPE_BY_ID.get(id);
+  if (!type) return undefined;
+  const copy = applyFenceCopy(id, type.label, type.helper);
+  if (copy.label === type.label && copy.helper === type.helper) return type;
+  return { ...type, label: copy.label, helper: copy.helper };
 }
 
 export function getMeasureLabel(kind: MeasureKind): string {

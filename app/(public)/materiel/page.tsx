@@ -25,6 +25,7 @@ import {
   materielAtelierImages,
   materielBacsCortenImages,
 } from "@/lib/assets";
+import { getMaterielMachines } from "@/lib/page-copy";
 
 export const metadata: Metadata = {
   title: "Notre matériel",
@@ -267,7 +268,11 @@ export default function MaterielPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-16">
-          {categories.map(({ id, icon: Icon, title, description, items, images, groups }, index) => (
+          {categories.map(({ id, icon: Icon, title, description, items, images, groups }, index) => {
+            const copy = getMaterielMachines().find((machine) => machine.id === id);
+            const machineTitle = copy?.title ?? title;
+            const machineText = copy?.text ?? description;
+            return (
             <section key={id} aria-labelledby={`materiel-${id}`}>
               <div className="grid items-center gap-8 lg:grid-cols-2">
                 <div className={index % 2 === 1 ? "lg:order-2" : ""}>
@@ -279,10 +284,10 @@ export default function MaterielPage() {
                       id={`materiel-${id}`}
                       className="font-display text-xl font-semibold text-forest-dark"
                     >
-                      {title}
+                      {machineTitle}
                     </h2>
                   </div>
-                  <p className="mt-4 text-bark-muted">{description}</p>
+                  <p className="mt-4 text-bark-muted">{machineText}</p>
                   <ul className="mt-4 space-y-2">
                     {items.map(({ name, detail }) => (
                       <li key={name} className="flex items-start gap-2 text-sm">
@@ -361,7 +366,8 @@ export default function MaterielPage() {
                 <hr className="mt-16 border-sand-200" />
               )}
             </section>
-          ))}
+          );
+          })}
         </div>
 
         <div className="mt-16 rounded-card border border-terracotta/20 bg-terracotta/5 p-6 sm:p-8">

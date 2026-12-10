@@ -5,19 +5,28 @@ import { listAdminGalleries } from "@/lib/assets";
 import { buildEquestreAdmin } from "@/lib/admin/equestre-model";
 import { readEquestreFile } from "@/lib/equestre-config";
 import type { Catalog } from "@/lib/types";
-import { MissingGitHubConfigError, readRemoteCatalog, readRemoteEquestre, readRemoteImageOrder } from "@/lib/admin/github-catalog";
-import { savedImageOrder } from "@/lib/image-order";
+import { MissingGitHubConfigError, readRemoteCatalog, readRemoteEquestre, readRemoteImageOrder, readRemotePages } from "@/lib/admin/github-catalog";
+import { FENCE_TYPES } from "@/lib/fence-types";
+import { buildPageCopyModel, pageCopyModel, type CopyItem } from "@/lib/page-copy";
+import { savedImageLibrary } from "@/lib/image-order";
 import { toAdminDescriptions, toAdminRows, type AdminEditorData } from "@/lib/admin/rows";
 
 export type AdminEditorLoad =
   | { ok: true; data: AdminEditorData }
   | { ok: false; message: string };
 
+const fenceDefaults: CopyItem[] = FENCE_TYPES.map((type) => ({
+  id: type.id,
+  title: type.label,
+  text: type.helper,
+}));
+
 export async function loadAdminEditor(): Promise<AdminEditorLoad> {
   try {
     const remote = await readRemoteCatalog();
     const imageOrder = await readRemoteImageOrder();
     const equestre = await readRemoteEquestre();
+    const pages = await readRemotePages();
     return {
       ok: true,
       data: {
@@ -26,10 +35,12 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
         notice: null,
         rows: toAdminRows(remote.catalog),
         descriptions: toAdminDescriptions(remote.catalog),
-        galleries: listAdminGalleries(imageOrder.galleries),
+        galleries: listAdminGalleries(imageOrder.library),
         imageOrderSha: imageOrder.sha ?? "",
         equestre: buildEquestreAdmin(equestre.file),
         equestreSha: equestre.sha ?? "",
+        pages: pageCopyModel(pages.file, fenceDefaults),
+        pagesSha: pages.sha ?? "",
       },
     };
   } catch (error) {
@@ -43,10 +54,12 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
             "La publication n’est pas encore configurée. Les prix affichés sont ceux du site actuel, sans enregistrement possible.",
           rows: toAdminRows(catalogData as Catalog),
           descriptions: toAdminDescriptions(catalogData as Catalog),
-          galleries: listAdminGalleries(savedImageOrder()),
+          galleries: listAdminGalleries(savedImageLibrary()),
           imageOrderSha: "",
           equestre: buildEquestreAdmin(readEquestreFile()),
           equestreSha: "",
+          pages: buildPageCopyModel(fenceDefaults),
+          pagesSha: "",
         },
       };
     }
