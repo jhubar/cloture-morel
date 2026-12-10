@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { DimensionEditor } from "@/components/admin/DimensionEditor";
 import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
+import { MaterielAdmin } from "@/components/admin/MaterielAdmin";
 import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
 import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
@@ -38,8 +39,9 @@ import {
 } from "@/lib/admin/prices";
 import { sameImageOrder } from "@/lib/image-order";
 import { equestreModelError } from "@/lib/equestre-draft";
+import { galleryCanonicalSrcs, materielGalleryId } from "@/lib/assets";
 import { FENCE_TYPES } from "@/lib/fence-types";
-import { toPageCopyFile, type PageCopyModel } from "@/lib/page-copy";
+import { normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
 import { parsePiquetReference } from "@/lib/product-variants";
 import { formatEUR, formatPrice } from "@/lib/format";
@@ -208,16 +210,28 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     [savedDimensions, dimensions],
   );
   const dimensionError = dimensionDraftError(dimensions);
-  const imageEdits = useMemo(
-    () =>
-      data.galleries.flatMap((gallery) => {
-        const next = imageOrders[gallery.id];
-        const saved = savedImageOrders[gallery.id];
-        if (!next || !saved || sameImageOrder(next, saved)) return [];
-        return [{ id: gallery.id, categoryId: gallery.categoryId, label: gallery.label }];
-      }),
-    [data.galleries, imageOrders, savedImageOrders],
-  );
+  const imageEdits = useMemo(() => {
+    const known = data.galleries.flatMap((gallery) => {
+      const next = imageOrders[gallery.id];
+      const saved = savedImageOrders[gallery.id];
+      if (!next || !saved || sameImageOrder(next, saved)) return [];
+      return [{ id: gallery.id, categoryId: gallery.categoryId, label: gallery.label }];
+    });
+    const knownIds = new Set(data.galleries.map((gallery) => gallery.id));
+    const extraIds = new Set([
+      ...pages.materiel.map((machine) => materielGalleryId(machine.id)),
+      ...savedPages.materiel.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
+    ]);
+    const extras = [...extraIds].flatMap((id) => {
+      if (knownIds.has(id)) return [];
+      const fallback = galleryCanonicalSrcs(id) ?? [];
+      const next = imageOrders[id] ?? fallback;
+      const saved = savedImageOrders[id] ?? fallback;
+      if (sameImageOrder(next, saved)) return [];
+      return [{ id, categoryId: "page-materiel", label: "Photos" }];
+    });
+    return [...known, ...extras];
+  }, [data.galleries, imageOrders, pages.materiel, savedImageOrders, savedPages.materiel]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
   const equestreError = equestreModelError(equestre);
@@ -229,8 +243,22 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     (equestreDirty ? 1 : 0) +
     (pagesDirty ? 1 : 0);
   const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
+  const materielPriceError = pages.materiel.reduce<string | null>((found, machine) => {
+    if (found) return found;
+    try {
+      normalizeMaterielPrice(machine.price);
+      return null;
+    } catch (caught) {
+      return caught instanceof PricePatchError ? caught.message : "Le prix est invalide.";
+    }
+  }, null);
   const blocked =
-    hasInvalid || descriptionInvalid || Boolean(dimensionError) || Boolean(structuredDimensionError) || Boolean(equestreError);
+    hasInvalid ||
+    descriptionInvalid ||
+    Boolean(dimensionError) ||
+    Boolean(structuredDimensionError) ||
+    Boolean(equestreError) ||
+    Boolean(materielPriceError);
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -276,9 +304,26 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     }));
   }
 
+  function onMaterielChange(machines: MaterielMachine[], hidden: MaterielMachine[]) {
+    const removed = pages.materiel.filter(
+      (machine) => !machine.builtin && !machines.some((item) => item.id === machine.id),
+    );
+    if (removed.length > 0) {
+      setImageOrders((current) => {
+        const next = { ...current };
+        for (const machine of removed) next[materielGalleryId(machine.id)] = [];
+        return next;
+      });
+    }
+    setPublished(false);
+    setError(null);
+    setPages((current) => ({ ...current, materiel: machines, materielHidden: hidden }));
+  }
+
   function removePhoto(galleryId: string, src: string) {
-    const list = imageOrders[galleryId] ?? [];
-    if (list.length <= 1) {
+    const list = imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
+    const canBeEmpty = galleryId.includes("::materiel-");
+    if (list.length <= 1 && !canBeEmpty) {
       setError("Gardez au moins une photo.");
       return;
     }
@@ -1007,17 +1052,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             onChange={updatePages}
           />
         ) : area === "materiel" ? (
-          <PageCopyEditor
-            intro="Modifiez le nom et la description de chaque machine. Ces textes s'affichent sur la page Matériel."
-            groups={[
-              {
-                id: "materiel",
-                title: "Machines",
-                hint: "Une fiche par engin ou service.",
-                items: pages.materiel,
-              },
-            ]}
-            onChange={updatePages}
+          <MaterielAdmin
+            machines={pages.materiel}
+            hidden={pages.materielHidden}
+            photosFor={(machineId) => photosFor(materielGalleryId(machineId))}
+            onChange={onMaterielChange}
+            onAddPhoto={addPhoto}
+            onMovePhoto={moveImage}
+            onRemovePhoto={removePhoto}
           />
         ) : section === "equestre" ? (
           <EquestreAdmin
@@ -1089,7 +1131,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-forest-dark">
             {blocked
-              ? equestreError ?? "Corrigez les champs en rouge avant de publier."
+              ? materielPriceError ?? equestreError ?? "Corrigez les champs en rouge avant de publier."
               : modificationCount === 0
                 ? "Aucune modification"
                 : `${modificationCount} modification${modificationCount > 1 ? "s" : ""}`}

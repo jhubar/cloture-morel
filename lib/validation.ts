@@ -167,14 +167,45 @@ const pageCopyFieldSchema = z
   })
   .strict();
 
+const materielPriceSchema = z
+  .string()
+  .trim()
+  .max(40)
+  .refine((value) => value === "Sur demande" || value === "À convenir" || /^\d+\.\d{2}$/.test(value), {
+    message: "Prix invalide.",
+  });
+
+const materielFieldSchema = z
+  .object({
+    title: z.string().trim().min(1).max(180).optional(),
+    text: z.string().trim().min(1).max(1200).optional(),
+    price: materielPriceSchema.optional(),
+  })
+  .strict();
+
 const pageCopyGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), pageCopyFieldSchema);
+const materielGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), materielFieldSchema);
 
 export const pageCopySchema = z
   .object({
     poseProjects: pageCopyGroupSchema.optional(),
     poseActivities: pageCopyGroupSchema.optional(),
     poseFences: pageCopyGroupSchema.optional(),
-    materiel: pageCopyGroupSchema.optional(),
+    materiel: materielGroupSchema.optional(),
+    materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(20).optional(),
+    materielExtra: z
+      .array(
+        z
+          .object({
+            id: z.string().trim().regex(/^materiel-[a-z0-9-]{2,60}$/),
+            title: z.string().trim().min(1).max(180),
+            text: z.string().trim().min(1).max(1200),
+            price: materielPriceSchema.optional(),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
   })
   .strict();
 
@@ -189,7 +220,7 @@ export const publishPricesSchema = z
         z
           .object({
             id: z.string().trim().min(1).max(200),
-            srcs: z.array(z.string().trim().min(1).max(300)).min(1).max(40),
+            srcs: z.array(z.string().trim().min(1).max(300)).max(40),
             added: z
               .array(
                 z

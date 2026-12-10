@@ -49,6 +49,37 @@ describe("textes Pose et Matériel", () => {
     expect(POSE_PROJECTS[0]?.title).toBe("Grillage agricole & forestier");
   });
 
+  it("retire un matériel d'origine, ajoute une fiche et un prix", () => {
+    const model = pageCopyModel({}, fences);
+    const atelier = model.materiel.find((item) => item.id === "atelier");
+    expect(atelier).toBeTruthy();
+    const next = {
+      ...model,
+      materiel: [
+        ...model.materiel.filter((item) => item.id !== "atelier"),
+        {
+          id: "materiel-broyeur",
+          title: "Broyeur forestier",
+          text: "Broyage des branches sur le chantier.",
+          price: "180",
+          builtin: false,
+        },
+      ],
+      materielHidden: atelier ? [atelier] : [],
+    };
+    expect(toPageCopyFile(next, fences)).toEqual({
+      materielHidden: ["atelier"],
+      materielExtra: [
+        {
+          id: "materiel-broyeur",
+          title: "Broyeur forestier",
+          text: "Broyage des branches sur le chantier.",
+          price: "180.00",
+        },
+      ],
+    });
+  });
+
   it("accepte une publication qui ne touche que les pages", () => {
     const parsed = publishPricesSchema.safeParse({
       baseSha: "abc",

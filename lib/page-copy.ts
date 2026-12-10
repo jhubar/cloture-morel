@@ -1,5 +1,6 @@
 import pagesData from "@/data/pages.json";
-import { PricePatchError } from "@/lib/admin/prices";
+import { isPriceLabel, parseBelgianAmount, PricePatchError } from "@/lib/admin/prices";
+import { formatEUR } from "@/lib/format";
 
 /** Un texte modifiable : dénomination + description. */
 export interface CopyItem {
@@ -8,16 +9,34 @@ export interface CopyItem {
   text: string;
 }
 
+/** Une fiche de la page Matériel. `price` vide : aucun prix affiché. */
+export interface MaterielMachine {
+  id: string;
+  title: string;
+  text: string;
+  price: string;
+  builtin: boolean;
+}
+
 export interface PageCopyModel {
   poseProjects: CopyItem[];
   poseActivities: CopyItem[];
   poseFences: CopyItem[];
-  materiel: CopyItem[];
+  materiel: MaterielMachine[];
+  materielHidden: MaterielMachine[];
 }
 
 interface CopyOverride {
   title?: string;
   text?: string;
+  price?: string;
+}
+
+export interface MaterielExtra {
+  id: string;
+  title: string;
+  text: string;
+  price?: string;
 }
 
 export interface PageCopyFile {
@@ -25,6 +44,8 @@ export interface PageCopyFile {
   poseActivities?: Record<string, CopyOverride>;
   poseFences?: Record<string, CopyOverride>;
   materiel?: Record<string, CopyOverride>;
+  materielHidden?: string[];
+  materielExtra?: MaterielExtra[];
 }
 
 export const POSE_PROJECTS: CopyItem[] = [
@@ -162,11 +183,38 @@ function cleanOverride(value: unknown): CopyOverride | null {
   const record = value as Record<string, unknown>;
   const title = typeof record.title === "string" ? record.title.trim() : "";
   const text = typeof record.text === "string" ? record.text.trim() : "";
-  if (!title && !text) return null;
+  let price = "";
+  if (typeof record.price === "string") {
+    try {
+      price = normalizeMaterielPrice(record.price);
+    } catch {
+      price = "";
+    }
+  }
+  if (!title && !text && !price) return null;
   return {
     ...(title ? { title } : {}),
     ...(text ? { text } : {}),
+    ...(price ? { price } : {}),
   };
+}
+
+/** Montant « 150 » ou « 150,00 », ou un libellé fermé. Chaîne vide si aucun prix. */
+export function normalizeMaterielPrice(raw: string): string {
+  const value = raw.trim();
+  if (!value) return "";
+  if (isPriceLabel(value)) return value;
+  const amount = parseBelgianAmount(value);
+  if (amount == null) throw new PricePatchError("Écrivez un prix comme 150 ou 150,00.");
+  return amount.toFixed(2);
+}
+
+export function formatMaterielPrice(price: string): string {
+  if (!price) return "";
+  if (isPriceLabel(price)) return price;
+  const amount = Number(price);
+  if (!Number.isFinite(amount)) return price;
+  return `${formatEUR(amount)} HTVA`;
 }
 
 function cleanGroup(value: unknown, allowed?: Set<string>): Record<string, CopyOverride> | undefined {
@@ -181,6 +229,37 @@ function cleanGroup(value: unknown, allowed?: Set<string>): Record<string, CopyO
   return Object.keys(group).length > 0 ? group : undefined;
 }
 
+function cleanHidden(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids = value.filter((id): id is string => typeof id === "string" && KNOWN.materiel.has(id));
+  return ids.length > 0 ? [...new Set(ids)] : undefined;
+}
+
+function cleanExtra(value: unknown): MaterielExtra[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const extras: MaterielExtra[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as Record<string, unknown>;
+    const id = typeof record.id === "string" ? record.id.trim() : "";
+    const title = typeof record.title === "string" ? record.title.trim() : "";
+    const text = typeof record.text === "string" ? record.text.trim() : "";
+    if (!/^materiel-[a-z0-9-]{2,60}$/.test(id) || !title || title.length > 180 || !text || text.length > 1200) {
+      continue;
+    }
+    let price = "";
+    if (typeof record.price === "string") {
+      try {
+        price = normalizeMaterielPrice(record.price);
+      } catch {
+        price = "";
+      }
+    }
+    extras.push({ id, title, text, ...(price ? { price } : {}) });
+  }
+  return extras.length > 0 ? extras.slice(0, 20) : undefined;
+}
+
 export function parsePageCopy(raw: unknown): PageCopyFile {
   const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const file: PageCopyFile = {};
@@ -188,10 +267,14 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   const poseActivities = cleanGroup(source.poseActivities, KNOWN.poseActivities);
   const poseFences = cleanGroup(source.poseFences);
   const materiel = cleanGroup(source.materiel, KNOWN.materiel);
+  const materielHidden = cleanHidden(source.materielHidden);
+  const materielExtra = cleanExtra(source.materielExtra);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
   if (materiel) file.materiel = materiel;
+  if (materielHidden) file.materielHidden = materielHidden;
+  if (materielExtra) file.materielExtra = materielExtra;
   return file;
 }
 
@@ -218,8 +301,34 @@ export function getPoseActivities(): CopyItem[] {
   return merge(POSE_ACTIVITIES, readPageCopy().poseActivities);
 }
 
-export function getMaterielMachines(): CopyItem[] {
-  return merge(MATERIEL_MACHINES, readPageCopy().materiel);
+function machineFromBase(base: CopyItem, override?: CopyOverride): MaterielMachine {
+  return {
+    id: base.id,
+    title: override?.title || base.title,
+    text: override?.text || base.text,
+    price: override?.price || "",
+    builtin: true,
+  };
+}
+
+export function splitMateriel(file: PageCopyFile): { materiel: MaterielMachine[]; materielHidden: MaterielMachine[] } {
+  const hidden = new Set(file.materielHidden ?? []);
+  const builtins = MATERIEL_MACHINES.map((base) => machineFromBase(base, file.materiel?.[base.id]));
+  const extras = (file.materielExtra ?? []).map((extra) => ({
+    id: extra.id,
+    title: extra.title,
+    text: extra.text,
+    price: extra.price || "",
+    builtin: false,
+  }));
+  return {
+    materiel: [...builtins.filter((machine) => !hidden.has(machine.id)), ...extras],
+    materielHidden: builtins.filter((machine) => hidden.has(machine.id)),
+  };
+}
+
+export function getMaterielMachines(): MaterielMachine[] {
+  return splitMateriel(readPageCopy()).materiel;
 }
 
 export function pageCopyModel(file: PageCopyFile, fences: CopyItem[]): PageCopyModel {
@@ -227,7 +336,7 @@ export function pageCopyModel(file: PageCopyFile, fences: CopyItem[]): PageCopyM
     poseProjects: merge(POSE_PROJECTS, file.poseProjects),
     poseActivities: merge(POSE_ACTIVITIES, file.poseActivities),
     poseFences: merge(fences, file.poseFences),
-    materiel: merge(MATERIEL_MACHINES, file.materiel),
+    ...splitMateriel(file),
   };
 }
 
@@ -261,18 +370,55 @@ function diffGroup(current: CopyItem[], defaults: CopyItem[]): Record<string, Co
   return Object.keys(group).length > 0 ? group : undefined;
 }
 
+function diffMateriel(model: PageCopyModel): Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra"> {
+  const file: Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra"> = {};
+  const overrides: Record<string, CopyOverride> = {};
+  const builtins = [
+    ...model.materiel.filter((machine) => machine.builtin),
+    ...model.materielHidden,
+  ];
+  for (const machine of builtins) {
+    const base = MATERIEL_MACHINES.find((item) => item.id === machine.id);
+    if (!base) throw new PricePatchError("Élément inconnu.");
+    const title = machine.title.trim();
+    const text = machine.text.trim();
+    const price = normalizeMaterielPrice(machine.price);
+    if (!title || title.length > 180) throw new PricePatchError("La dénomination est invalide.");
+    if (!text || text.length > 1200) throw new PricePatchError("La description est invalide.");
+    const override: CopyOverride = {
+      ...(title !== base.title ? { title } : {}),
+      ...(text !== base.text ? { text } : {}),
+      ...(price ? { price } : {}),
+    };
+    if (Object.keys(override).length > 0) overrides[machine.id] = override;
+  }
+  const extras: MaterielExtra[] = [];
+  for (const machine of model.materiel.filter((item) => !item.builtin)) {
+    const title = machine.title.trim();
+    const text = machine.text.trim();
+    const price = normalizeMaterielPrice(machine.price);
+    if (!/^materiel-[a-z0-9-]{2,60}$/.test(machine.id)) throw new PricePatchError("Élément inconnu.");
+    if (!title || title.length > 180) throw new PricePatchError("La dénomination est invalide.");
+    if (!text || text.length > 1200) throw new PricePatchError("La description est invalide.");
+    extras.push({ id: machine.id, title, text, ...(price ? { price } : {}) });
+  }
+  const hidden = model.materielHidden.map((machine) => machine.id).filter((id) => KNOWN.materiel.has(id));
+  if (Object.keys(overrides).length > 0) file.materiel = overrides;
+  if (hidden.length > 0) file.materielHidden = hidden;
+  if (extras.length > 0) file.materielExtra = extras;
+  return file;
+}
+
 /** Ne garde que les textes réellement différents du site d'origine. */
 export function toPageCopyFile(model: PageCopyModel, fences: CopyItem[]): PageCopyFile {
   const file: PageCopyFile = {};
   const poseProjects = diffGroup(model.poseProjects, POSE_PROJECTS);
   const poseActivities = diffGroup(model.poseActivities, POSE_ACTIVITIES);
   const poseFences = diffGroup(model.poseFences, fences);
-  const materiel = diffGroup(model.materiel, MATERIEL_MACHINES);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
-  if (materiel) file.materiel = materiel;
-  return file;
+  return { ...file, ...diffMateriel(model) };
 }
 
 export function serializePageCopy(file: PageCopyFile): string {

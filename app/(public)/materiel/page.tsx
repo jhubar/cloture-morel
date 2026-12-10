@@ -25,7 +25,9 @@ import {
   materielAtelierImages,
   materielBacsCortenImages,
 } from "@/lib/assets";
-import { getMaterielMachines } from "@/lib/page-copy";
+import { materielCanonicalImages, materielGalleryId } from "@/lib/assets";
+import { composeGallery, savedImageLibrary } from "@/lib/image-order";
+import { formatMaterielPrice, getMaterielMachines } from "@/lib/page-copy";
 
 export const metadata: Metadata = {
   title: "Notre matériel",
@@ -247,6 +249,16 @@ const categories: {
 ];
 
 export default function MaterielPage() {
+  const machines = getMaterielMachines();
+  const byId = new Map(machines.map((machine) => [machine.id, machine]));
+  const library = savedImageLibrary();
+  const visible = categories.filter((category) => byId.has(category.id));
+  const extras = machines.filter((machine) => !machine.builtin);
+  const imagesFor = (id: string): LightboxImage[] =>
+    composeGallery(materielCanonicalImages(id), library, materielGalleryId(id)).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+
   return (
     <>
       <div className="border-b border-sand-300 bg-terracotta/5">
@@ -268,10 +280,12 @@ export default function MaterielPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-16">
-          {categories.map(({ id, icon: Icon, title, description, items, images, groups }, index) => {
-            const copy = getMaterielMachines().find((machine) => machine.id === id);
-            const machineTitle = copy?.title ?? title;
-            const machineText = copy?.text ?? description;
+          {visible.map(({ id, icon: Icon, items, groups }, index) => {
+            const copy = byId.get(id);
+            const machineTitle = copy?.title ?? "";
+            const machineText = copy?.text ?? "";
+            const images = imagesFor(id);
+            const price = copy?.price ? formatMaterielPrice(copy.price) : "";
             return (
             <section key={id} aria-labelledby={`materiel-${id}`}>
               <div className="grid items-center gap-8 lg:grid-cols-2">
@@ -288,6 +302,7 @@ export default function MaterielPage() {
                     </h2>
                   </div>
                   <p className="mt-4 text-bark-muted">{machineText}</p>
+                  {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
                   <ul className="mt-4 space-y-2">
                     {items.map(({ name, detail }) => (
                       <li key={name} className="flex items-start gap-2 text-sm">
@@ -362,11 +377,41 @@ export default function MaterielPage() {
                 </div>
               )}
 
-              {index < categories.length - 1 && (
+              {index < visible.length + extras.length - 1 && (
                 <hr className="mt-16 border-sand-200" />
               )}
             </section>
           );
+          })}
+          {extras.map((machine, index) => {
+            const images = imagesFor(machine.id);
+            const price = machine.price ? formatMaterielPrice(machine.price) : "";
+            return (
+              <section key={machine.id} aria-labelledby={`materiel-${machine.id}`}>
+                <div className="grid items-center gap-8 lg:grid-cols-2">
+                  <div>
+                    <h2 id={`materiel-${machine.id}`} className="font-display text-xl font-semibold text-forest-dark">
+                      {machine.title}
+                    </h2>
+                    <p className="mt-4 text-bark-muted">{machine.text}</p>
+                    {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
+                  </div>
+                  <div>
+                    {images.length > 0 ? (
+                      <MachineGallery
+                        images={images}
+                        className="aspect-[4/3] w-full rounded-card border border-sand-300 shadow-card"
+                      />
+                    ) : (
+                      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card border border-dashed border-sand-300 bg-sand-200/40 text-sm text-bark-muted">
+                        Photos à venir
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {index < extras.length - 1 && <hr className="mt-16 border-sand-200" />}
+              </section>
+            );
           })}
         </div>
 

@@ -27,7 +27,13 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     seen.add(change.id);
     const canonical = galleryCanonicalSrcs(change.id);
     if (!canonical) throw new PricePatchError("Galerie inconnue.");
-    if (change.srcs.length < 1) throw new PricePatchError("Gardez au moins une photo.");
+    if (change.srcs.length < 1) {
+      if (canonical.length > 0) throw new PricePatchError("Gardez au moins une photo.");
+      delete next.galleries[change.id];
+      delete next.added[change.id];
+      delete next.removed[change.id];
+      continue;
+    }
     if (new Set(change.srcs).size !== change.srcs.length) {
       throw new PricePatchError("La même photo est indiquée deux fois.");
     }

@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin/session";
 import { applyCatalogPatch } from "@/lib/admin/dimensions";
 import { applyImageOrders, removedAdminUploads } from "@/lib/admin/images";
+import { assertJpegPhoto } from "@/lib/admin/jpeg";
 import { isAdminUploadSrc } from "@/lib/image-order";
 import { modelToFile } from "@/lib/admin/equestre-model";
 import { EquestreConfigError } from "@/lib/equestre-config";
@@ -150,9 +151,10 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
         src: upload.src,
         content: upload.content.replace(/\s/g, ""),
       }));
-      if (uploads.some((upload) => !isAdminUploadSrc(upload.src))) {
+      if (uploads.some((upload) => !isAdminUploadSrc(upload.src) || !upload.src.endsWith(".jpg"))) {
         return { ok: false, message: "Cette photo ne peut pas être ajoutée." };
       }
+      for (const upload of uploads) assertJpegPhoto(upload.content);
       const library = applyImageOrders(remoteImages.library, imageOrders);
       const known = new Set(
         Object.values(remoteImages.library.added).flatMap((images) => images.map((image) => image.src)),

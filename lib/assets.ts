@@ -630,6 +630,9 @@ function coverIndexFor(categoryId: string, count: number): number {
 
 /** Photos dans l'ordre du code, sans la surcharge d'ordre. */
 export function galleryCanonicalSrcs(galleryId: string): string[] | null {
+  if (galleryId.startsWith("materiel::")) {
+    return materielCanonicalSrcs(galleryId.slice("materiel::".length));
+  }
   const separator = galleryId.indexOf("::");
   if (separator === -1) {
     const images = (categoryImages[galleryId] ?? []).filter(
@@ -683,6 +686,42 @@ export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()):
       categoryId,
       label: "Photos",
       coverIndex: coverIndexFor(categoryId, images.length),
+      images,
+    });
+  }
+
+  for (const machineId of MATERIEL_MACHINE_IDS) {
+    const id = `materiel::${machineId}`;
+    const canonical = materielCanonicalImages(machineId);
+    const images = composeGallery(canonical, library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    if (canonical.length === 0 && images.length === 0) continue;
+    galleries.push({
+      id,
+      categoryId: "page-materiel",
+      label: "Photos",
+      coverIndex: 0,
+      images,
+    });
+  }
+
+  const extraGalleryIds = new Set<string>();
+  for (const record of [library.added, library.galleries, library.removed]) {
+    for (const id of Object.keys(record)) {
+      if (id.startsWith("materiel::materiel-")) extraGalleryIds.add(id);
+    }
+  }
+  for (const id of extraGalleryIds) {
+    const images = composeGallery<{ src: string | null; alt: string }>([], library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    if (images.length === 0) continue;
+    galleries.push({
+      id,
+      categoryId: "page-materiel",
+      label: "Photos",
+      coverIndex: 0,
       images,
     });
   }
@@ -871,3 +910,51 @@ export const materielBacsCortenImages: ImageSlot[] = seq(
   "Bac en acier corten",
   [1, 2],
 );
+
+const MATERIEL_MACHINE_IDS = [
+  "autoporteur",
+  "pelle-foresterie",
+  "enfonce-pieux-hydraulique",
+  "derouleuses",
+  "stockade",
+  "transport",
+  "preparation-chantier",
+  "deneigement",
+  "location",
+  "atelier",
+] as const;
+
+function visibleMachineImages(slots: ImageSlot[], extra: ImageSlot[] = []): { src: string; alt: string }[] {
+  return [...slots, ...extra].flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+}
+
+/** Photos d'origine d'une fiche Matériel. Une fiche ajoutée n'en a pas. */
+export function materielCanonicalImages(machineId: string): { src: string; alt: string }[] {
+  const stockadeExtra: ImageSlot[] = [
+    { src: `${MAT}/outils-et-accessoires/stockade/consommables/1.webp`, alt: "Consommables Stockade — vue 1", hint: "" },
+    { src: `${MAT}/outils-et-accessoires/stockade/consommables/2.webp`, alt: "Consommables Stockade — vue 2", hint: "" },
+  ];
+  const table: Record<string, ImageSlot[]> = {
+    autoporteur: materielAutoporteurImages,
+    "pelle-foresterie": materielPelleForesterieImages,
+    "enfonce-pieux-hydraulique": materielEnfoncePieuxHydrauliqueImages,
+    derouleuses: materielDerouleuseImages,
+    stockade: [...materielStockadeImages, ...stockadeExtra],
+    transport: materielTransportImages,
+    "preparation-chantier": materielPreparationChantierImages,
+    deneigement: materielDeneigementImages,
+    location: materielEnfonceusesImages,
+    atelier: materielAtelierImages,
+  };
+  return visibleMachineImages(table[machineId] ?? []);
+}
+
+export function materielGalleryId(machineId: string): string {
+  return `materiel::${machineId}`;
+}
+
+function materielCanonicalSrcs(machineId: string): string[] | null {
+  if (/^materiel-[a-z0-9-]{2,60}$/.test(machineId)) return [];
+  if (!MATERIEL_MACHINE_IDS.includes(machineId as (typeof MATERIEL_MACHINE_IDS)[number])) return null;
+  return materielCanonicalImages(machineId).map((image) => image.src);
+}
