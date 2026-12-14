@@ -12,9 +12,10 @@ interface PhotoGalleryEditorProps {
   onMove: (galleryId: string, index: number, direction: -1 | 1) => void;
   onRemove: (galleryId: string, src: string) => void;
   onAdd: (galleryId: string, file: File) => void;
+  onAlt: (galleryId: string, src: string, alt: string) => void;
 }
 
-export function PhotoGalleryEditor({ galleries, photos, onMove, onRemove, onAdd }: PhotoGalleryEditorProps) {
+export function PhotoGalleryEditor({ galleries, photos, onMove, onRemove, onAdd, onAlt }: PhotoGalleryEditorProps) {
   if (galleries.length === 0) {
     return <p className="text-bark-muted">Cette gamme n’a pas de photos à régler.</p>;
   }
@@ -48,7 +49,14 @@ export function PhotoGalleryEditor({ galleries, photos, onMove, onRemove, onAdd 
                           </span>
                         )}
                       </div>
-                      <p className="mt-2 truncate text-xs text-bark-muted">{image.alt}</p>
+                      <label className="mt-2 block text-xs font-medium text-forest-dark">
+                        Légende
+                        <input
+                          value={image.alt}
+                          onChange={(event) => onAlt(gallery.id, image.src, event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm text-bark"
+                        />
+                      </label>
                       <div className="mt-2 flex gap-1">
                         <button
                           type="button"

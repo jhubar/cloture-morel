@@ -1,6 +1,8 @@
 import pagesData from "@/data/pages.json";
 import { isPriceLabel, parseBelgianAmount, PricePatchError } from "@/lib/admin/prices";
 import { formatEUR } from "@/lib/format";
+import { poseJourneyModel, toPoseJourneyFile, type PoseJourneyFile, type PoseJourneyModel, parsePoseJourney } from "@/lib/pose-journey";
+import { parsePdfDocuments, pdfDocumentsModel, toPdfDocumentsFile, type PdfDocumentsFile, type PdfDocumentsModel } from "@/lib/pdf-documents";
 
 /** Un texte modifiable : dénomination + description. */
 export interface CopyItem {
@@ -24,6 +26,8 @@ export interface PageCopyModel {
   poseFences: CopyItem[];
   materiel: MaterielMachine[];
   materielHidden: MaterielMachine[];
+  poseJourney: PoseJourneyModel;
+  pdfDocuments: PdfDocumentsModel;
 }
 
 interface CopyOverride {
@@ -46,6 +50,10 @@ export interface PageCopyFile {
   materiel?: Record<string, CopyOverride>;
   materielHidden?: string[];
   materielExtra?: MaterielExtra[];
+  /** Ordre d'affichage. Absent quand il reste celui d'origine. */
+  materielOrder?: string[];
+  poseJourney?: PoseJourneyFile;
+  pdfDocuments?: PdfDocumentsFile;
 }
 
 export const POSE_PROJECTS: CopyItem[] = [
@@ -260,6 +268,18 @@ function cleanExtra(value: unknown): MaterielExtra[] | undefined {
   return extras.length > 0 ? extras.slice(0, 20) : undefined;
 }
 
+function cleanOrder(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of value) {
+    if (typeof raw !== "string" || !/^[a-z0-9-]{2,80}$/.test(raw) || seen.has(raw)) continue;
+    seen.add(raw);
+    ids.push(raw);
+  }
+  return ids.length > 0 ? ids.slice(0, 40) : undefined;
+}
+
 export function parsePageCopy(raw: unknown): PageCopyFile {
   const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const file: PageCopyFile = {};
@@ -269,12 +289,18 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   const materiel = cleanGroup(source.materiel, KNOWN.materiel);
   const materielHidden = cleanHidden(source.materielHidden);
   const materielExtra = cleanExtra(source.materielExtra);
+  const materielOrder = cleanOrder(source.materielOrder);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
   if (materiel) file.materiel = materiel;
   if (materielHidden) file.materielHidden = materielHidden;
   if (materielExtra) file.materielExtra = materielExtra;
+  if (materielOrder) file.materielOrder = materielOrder;
+  const poseJourney = parsePoseJourney(source.poseJourney);
+  if (Object.keys(poseJourney).length > 0) file.poseJourney = poseJourney;
+  const pdfDocuments = parsePdfDocuments(source.pdfDocuments);
+  if (Object.keys(pdfDocuments).length > 0) file.pdfDocuments = pdfDocuments;
   return file;
 }
 
@@ -321,8 +347,21 @@ export function splitMateriel(file: PageCopyFile): { materiel: MaterielMachine[]
     price: extra.price || "",
     builtin: false,
   }));
+  const visible = [...builtins.filter((machine) => !hidden.has(machine.id)), ...extras];
+  const byId = new Map(visible.map((machine) => [machine.id, machine]));
+  const ordered: MaterielMachine[] = [];
+  const placed = new Set<string>();
+  for (const id of file.materielOrder ?? []) {
+    const machine = byId.get(id);
+    if (!machine || placed.has(id)) continue;
+    ordered.push(machine);
+    placed.add(id);
+  }
+  for (const machine of visible) {
+    if (!placed.has(machine.id)) ordered.push(machine);
+  }
   return {
-    materiel: [...builtins.filter((machine) => !hidden.has(machine.id)), ...extras],
+    materiel: ordered,
     materielHidden: builtins.filter((machine) => hidden.has(machine.id)),
   };
 }
@@ -337,6 +376,8 @@ export function pageCopyModel(file: PageCopyFile, fences: CopyItem[]): PageCopyM
     poseActivities: merge(POSE_ACTIVITIES, file.poseActivities),
     poseFences: merge(fences, file.poseFences),
     ...splitMateriel(file),
+    poseJourney: poseJourneyModel(file.poseJourney),
+    pdfDocuments: pdfDocumentsModel(file.pdfDocuments),
   };
 }
 
@@ -370,8 +411,14 @@ function diffGroup(current: CopyItem[], defaults: CopyItem[]): Record<string, Co
   return Object.keys(group).length > 0 ? group : undefined;
 }
 
-function diffMateriel(model: PageCopyModel): Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra"> {
-  const file: Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra"> = {};
+function sameIds(left: string[], right: string[]): boolean {
+  return left.length === right.length && left.every((id, index) => id === right[index]);
+}
+
+function diffMateriel(
+  model: PageCopyModel,
+): Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra" | "materielOrder"> {
+  const file: Pick<PageCopyFile, "materiel" | "materielHidden" | "materielExtra" | "materielOrder"> = {};
   const overrides: Record<string, CopyOverride> = {};
   const builtins = [
     ...model.materiel.filter((machine) => machine.builtin),
@@ -406,6 +453,13 @@ function diffMateriel(model: PageCopyModel): Pick<PageCopyFile, "materiel" | "ma
   if (Object.keys(overrides).length > 0) file.materiel = overrides;
   if (hidden.length > 0) file.materielHidden = hidden;
   if (extras.length > 0) file.materielExtra = extras;
+  const hiddenIds = new Set(hidden);
+  const defaultOrder = [
+    ...MATERIEL_MACHINES.map((machine) => machine.id).filter((id) => !hiddenIds.has(id)),
+    ...extras.map((machine) => machine.id),
+  ];
+  const visibleOrder = model.materiel.map((machine) => machine.id);
+  if (!sameIds(visibleOrder, defaultOrder)) file.materielOrder = visibleOrder;
   return file;
 }
 
@@ -418,6 +472,10 @@ export function toPageCopyFile(model: PageCopyModel, fences: CopyItem[]): PageCo
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
+  const poseJourney = model.poseJourney ? toPoseJourneyFile(model.poseJourney) : {};
+  if (Object.keys(poseJourney).length > 0) file.poseJourney = poseJourney;
+  const pdfDocuments = model.pdfDocuments ? toPdfDocumentsFile(model.pdfDocuments) : {};
+  if (Object.keys(pdfDocuments).length > 0) file.pdfDocuments = pdfDocuments;
   return { ...file, ...diffMateriel(model) };
 }
 

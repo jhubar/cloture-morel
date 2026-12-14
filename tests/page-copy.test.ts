@@ -80,6 +80,17 @@ describe("textes Pose et Matériel", () => {
     });
   });
 
+  it("enregistre un ordre différent de celui d'origine", () => {
+    const model = pageCopyModel({}, fences);
+    const [first, second, ...rest] = model.materiel;
+    expect(first && second).toBeTruthy();
+    const next = { ...model, materiel: [second!, first!, ...rest] };
+    expect(toPageCopyFile(next, fences).materielOrder?.[0]).toBe(second!.id);
+    expect(toPageCopyFile(next, fences).materielOrder?.[1]).toBe(first!.id);
+    const restored = pageCopyModel(toPageCopyFile(next, fences), fences);
+    expect(restored.materiel.map((machine) => machine.id)).toEqual(next.materiel.map((machine) => machine.id));
+  });
+
   it("accepte une publication qui ne touche que les pages", () => {
     const parsed = publishPricesSchema.safeParse({
       baseSha: "abc",

@@ -6,6 +6,7 @@ import {
   type PriceChange,
   type PriceDraft,
 } from "@/lib/admin/prices";
+import { applyArticleAdditions, applyArticleRemovals, type ArticleAddition, type ArticleRemoval } from "@/lib/admin/article-additions";
 import { parsePiquetReference } from "@/lib/product-variants";
 import type { Catalog, Product } from "@/lib/types";
 
@@ -527,20 +528,30 @@ export function applyDimensionChanges(catalog: Catalog, changes: DimensionChange
   }
 }
 
-/** Prix, descriptions et dimensions. Les dimensions sont appliquées avant les prix. */
+/** Prix, descriptions, dimensions et nouveaux articles. La structure est appliquée avant les prix. */
 export function applyCatalogPatch(
   catalog: Catalog,
   changes: PriceChange[],
   descriptions: DescriptionChange[] = [],
   dimensions: DimensionChange[] = [],
+  articles: ArticleAddition[] = [],
+  removals: ArticleRemoval[] = [],
 ): Catalog {
-  if (changes.length === 0 && descriptions.length === 0 && dimensions.length === 0) {
+  if (
+    changes.length === 0 &&
+    descriptions.length === 0 &&
+    dimensions.length === 0 &&
+    articles.length === 0 &&
+    removals.length === 0
+  ) {
     throw new PricePatchError("Aucune modification.");
   }
 
   const next = structuredClone(catalog);
-  if (dimensions.length > 0) {
-    applyDimensionChanges(next, dimensions);
+  if (dimensions.length > 0) applyDimensionChanges(next, dimensions);
+  if (articles.length > 0) applyArticleAdditions(next, articles);
+  if (removals.length > 0) applyArticleRemovals(next, removals);
+  if (articles.length > 0 || dimensions.length > 0 || removals.length > 0) {
     next.generatedAt = new Date().toISOString();
     next.source = "admin";
   }

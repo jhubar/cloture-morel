@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { getPoseJourney } from "@/lib/pose-journey";
 import { installationQuoteSchema } from "@/lib/validation";
 import { HoneypotField } from "@/components/forms/HoneypotField";
 import { readHoneypot, scrollToFirstFormError } from "@/lib/form-utils";
@@ -27,9 +28,12 @@ function validateStep(step: number, state: InstallationFormState): Record<string
     }
     if (state.projectLines.length === 0) {
       errors.projectLines = "Ajoutez au moins une clôture.";
-    } else if (state.projectLines.some((line) => !(line.amount > 0))) {
-      errors.projectLines =
-        "Indiquez une longueur ou une quantité pour chaque clôture.";
+    } else if (
+      state.projectLines.some(
+        (line) => !(line.amount > 0) || (line.asksHeight && !(line.height && line.height > 0)),
+      )
+    ) {
+      errors.projectLines = "Indiquez la longueur et la hauteur demandées pour chaque clôture.";
     }
   }
 
@@ -188,6 +192,7 @@ export function InstallationWizard() {
   }
 
   const currentStep = WIZARD_STEPS[step - 1];
+  const stepLabel = getPoseJourney().steps[step - 1]?.label || currentStep.label;
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="relative space-y-6">
@@ -196,9 +201,10 @@ export function InstallationWizard() {
       {/* Progress bar */}
       <nav aria-label="Étapes du formulaire">
         <ol className="flex flex-wrap gap-2">
-          {WIZARD_STEPS.map(({ id, label }) => {
+          {WIZARD_STEPS.map(({ id, label }, index) => {
             const active = id === step;
             const done = id < step;
+            const shown = getPoseJourney().steps[index]?.label || label;
             return (
               <li key={id}>
                 <span
@@ -213,7 +219,7 @@ export function InstallationWizard() {
                   <span className="grid h-5 w-5 place-items-center rounded-full bg-black/10 text-[11px] font-bold">
                     {id}
                   </span>
-                  {label}
+                  {shown}
                 </span>
               </li>
             );
@@ -230,7 +236,7 @@ export function InstallationWizard() {
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <p className="text-xs text-bark-muted">
-            Étape {step} sur {WIZARD_STEPS.length} — {currentStep.label}
+            Étape {step} sur {WIZARD_STEPS.length} — {stepLabel}
           </p>
           <p className="text-xs text-bark-muted">
             ≈ 2 min · sans engagement · réponse rapide

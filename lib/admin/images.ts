@@ -11,6 +11,28 @@ export interface ImageOrderChange {
   id: string;
   srcs: string[];
   added?: ImageAsset[];
+  captions?: ImageAsset[];
+}
+
+function readCaptions(captions: ImageAsset[] | undefined, srcs: string[]): ImageAsset[] | null {
+  if (!captions) return null;
+  const allowed = new Set(srcs);
+  const seen = new Set<string>();
+  const next: ImageAsset[] = [];
+  for (const item of captions) {
+    const alt = item.alt.trim();
+    if (!allowed.has(item.src) || !alt || alt.length > 120 || seen.has(item.src)) {
+      throw new PricePatchError("Légende de photo invalide.");
+    }
+    seen.add(item.src);
+    next.push({ src: item.src, alt });
+  }
+  return next;
+}
+
+function sameCaptions(left: ImageAsset[] | undefined, right: ImageAsset[]): boolean {
+  const current = left ?? [];
+  return current.length === right.length && current.every((item, index) => item.src === right[index].src && item.alt === right[index].alt);
 }
 
 /** Enregistre l'ordre, les photos ajoutées et les photos retirées. */
@@ -19,6 +41,7 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     galleries: { ...current.galleries },
     added: { ...current.added },
     removed: { ...current.removed },
+    captions: { ...current.captions },
   };
   const seen = new Set<string>();
 
@@ -27,11 +50,19 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     seen.add(change.id);
     const canonical = galleryCanonicalSrcs(change.id);
     if (!canonical) throw new PricePatchError("Galerie inconnue.");
+    const captions = readCaptions(change.captions, change.srcs);
+    const storeCaptions = () => {
+      if (!captions) return;
+      if (captions.length > 0) next.captions[change.id] = captions;
+      else delete next.captions[change.id];
+    };
+
     if (change.srcs.length < 1) {
       if (canonical.length > 0) throw new PricePatchError("Gardez au moins une photo.");
       delete next.galleries[change.id];
       delete next.added[change.id];
       delete next.removed[change.id];
+      delete next.captions[change.id];
       continue;
     }
     if (new Set(change.srcs).size !== change.srcs.length) {
@@ -64,6 +95,7 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
       delete next.galleries[change.id];
       delete next.added[change.id];
       delete next.removed[change.id];
+      if (captions && !sameCaptions(current.captions[change.id], captions)) storeCaptions();
       continue;
     }
 
@@ -73,6 +105,7 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     else delete next.added[change.id];
     if (removed.length > 0) next.removed[change.id] = removed;
     else delete next.removed[change.id];
+    storeCaptions();
   }
 
   return next;

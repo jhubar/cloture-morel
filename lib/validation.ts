@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PRICE_LABELS } from "@/lib/admin/prices";
+import { AVAILABILITY_VALUES, PRICE_LABELS } from "@/lib/admin/prices";
 import { isValidBelgianVat } from "@/lib/vat";
 
 /**
@@ -43,13 +43,25 @@ export const materialsQuoteSchema = z.object({
 
 export type MaterialsQuoteInput = z.infer<typeof materialsQuoteSchema>;
 
-export const projectLineSchema = z.object({
-  fenceTypeId: z.string().min(1),
-  typeLabel: z.string().min(1),
-  measureKind: z.enum(["linear", "quantity"]),
-  amount: z.number().positive().max(100_000),
-  notes: z.string().trim().max(500).optional(),
-});
+export const projectLineSchema = z
+  .object({
+    fenceTypeId: z.string().min(1),
+    typeLabel: z.string().min(1),
+    measureKind: z.enum(["linear", "quantity"]),
+    amount: z.number().positive().max(100_000),
+    asksHeight: z.boolean().optional(),
+    height: z.number().positive().max(1000).optional(),
+    notes: z.string().trim().max(500).optional(),
+  })
+  .superRefine((line, context) => {
+    if (line.asksHeight && !(line.height && line.height > 0)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Indiquez la hauteur du grillage.",
+        path: ["height"],
+      });
+    }
+  });
 
 export type ProjectLineInput = z.infer<typeof projectLineSchema>;
 
@@ -75,11 +87,11 @@ export const installationQuoteSchema = z.object({
     .min(1, "Ajoutez au moins une clôture."),
   fenceRole: z.string().trim().optional(),
   // Site conditions
-  hasBarriers: z.enum(["oui", "non", ""]).optional(),
+  hasBarriers: z.string().trim().max(40).optional(),
   barriersDetails: z.string().trim().optional(),
-  siteAccess: z.enum(["facile", "difficile", "inconnu", ""]).optional(),
-  terrainCleared: z.enum(["oui", "non", "partiel", ""]).optional(),
-  slope: z.enum(["plat", "leger", "important", ""]).optional(),
+  siteAccess: z.string().trim().max(40).optional(),
+  terrainCleared: z.string().trim().max(40).optional(),
+  slope: z.string().trim().max(40).optional(),
   undergroundHazards: z.string().trim().max(1000).optional(),
   // Photos (base64 data) — at least one aerial view and one terrain photo
   photos: z
@@ -128,6 +140,7 @@ export const priceChangeSchema = z
     quantiteCarton: z.number().int().min(1).max(500).optional(),
     prixUnitaireHTVA: z.union([positivePriceSchema, priceLabelSchema]),
     prixCamionCompletHTVA: positivePriceSchema.optional(),
+    disponibilite: z.enum(AVAILABILITY_VALUES).nullable().optional(),
   })
   .strict();
 
@@ -160,6 +173,24 @@ export const descriptionChangeSchema = z
   })
   .strict();
 
+export const articleRemovalSchema = z
+  .object({
+    categoryId: z.string().trim().regex(/^[a-z0-9-]{3,80}$/),
+    productId: z.string().trim().min(1).max(160),
+  })
+  .strict();
+
+export const articleAdditionSchema = z
+  .object({
+    categoryId: z.string().trim().regex(/^[a-z0-9-]{3,80}$/),
+    article: z.string().trim().min(1).max(120),
+    reference: z.string().trim().min(1).max(160),
+    prixUnitaireHTVA: positivePriceSchema,
+    prixCamionCompletHTVA: positivePriceSchema.optional(),
+    metresParRlx: z.string().trim().min(1).max(40).optional(),
+  })
+  .strict();
+
 const pageCopyFieldSchema = z
   .object({
     title: z.string().trim().min(1).max(180).optional(),
@@ -186,6 +217,20 @@ const materielFieldSchema = z
 const pageCopyGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), pageCopyFieldSchema);
 const materielGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), materielFieldSchema);
 
+const pdfFieldSchema = z
+  .object({
+    id: z.string().trim().regex(/^[a-z0-9-]{2,40}$/),
+    label: z.string().trim().max(80).optional(),
+    enabled: z.boolean().optional(),
+  })
+  .strict();
+const pdfZoneSchema = z
+  .object({
+    id: z.string().trim().regex(/^[a-z0-9-]{2,40}$/),
+    fields: z.array(pdfFieldSchema).max(20),
+  })
+  .strict();
+
 export const pageCopySchema = z
   .object({
     poseProjects: pageCopyGroupSchema.optional(),
@@ -193,6 +238,15 @@ export const pageCopySchema = z
     poseFences: pageCopyGroupSchema.optional(),
     materiel: materielGroupSchema.optional(),
     materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(20).optional(),
+    materielOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
+    poseJourney: z.record(z.string().trim().max(40), z.unknown()).optional(),
+    pdfDocuments: z
+      .object({
+        catalogue: z.array(pdfZoneSchema).max(8).optional(),
+        pose: z.array(pdfZoneSchema).max(8).optional(),
+      })
+      .strict()
+      .optional(),
     materielExtra: z
       .array(
         z
@@ -215,6 +269,8 @@ export const publishPricesSchema = z
     changes: z.array(priceChangeSchema).max(200),
     descriptions: z.array(descriptionChangeSchema).max(40).optional(),
     dimensions: z.array(dimensionChangeSchema).max(20).optional(),
+    articles: z.array(articleAdditionSchema).max(20).optional(),
+    removals: z.array(articleRemovalSchema).max(200).optional(),
     imageOrders: z
       .array(
         z
@@ -231,6 +287,17 @@ export const publishPricesSchema = z
                   .strict(),
               )
               .max(20)
+              .optional(),
+            captions: z
+              .array(
+                z
+                  .object({
+                    src: z.string().trim().min(1).max(300),
+                    alt: z.string().trim().min(1).max(120),
+                  })
+                  .strict(),
+              )
+              .max(40)
               .optional(),
           })
           .strict(),
@@ -341,10 +408,38 @@ export const publishPricesSchema = z
         }
         categories.add(description.categoryId);
       }
+      const seenArticles = new Set<string>();
+      for (const item of value.articles ?? []) {
+        const fold = (text: string) => text.replace(/\s+/g, " ").trim().toLocaleLowerCase("fr");
+        const key = `${item.categoryId}:${fold(item.article)}:${fold(item.reference)}`;
+        if (seenArticles.has(key)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Cet article est ajouté deux fois.",
+            path: ["articles"],
+          });
+          return;
+        }
+        seenArticles.add(key);
+      }
+      const removedIds = new Set<string>();
+      for (const removal of value.removals ?? []) {
+        if (removedIds.has(removal.productId)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Le même article est retiré deux fois.",
+            path: ["removals"],
+          });
+          return;
+        }
+        removedIds.add(removal.productId);
+      }
       if (
         value.changes.length === 0 &&
         (value.descriptions?.length ?? 0) === 0 &&
         (value.dimensions?.length ?? 0) === 0 &&
+        (value.articles?.length ?? 0) === 0 &&
+        (value.removals?.length ?? 0) === 0 &&
         (value.imageOrders?.length ?? 0) === 0 &&
         value.equestre == null &&
         value.pages == null

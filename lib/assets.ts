@@ -4,7 +4,9 @@
  * L'ordre affiché peut être surchargé par data/image-order.json (page admin).
  */
 
+import { isEquestreOptionGallery } from "@/lib/equestre-photos";
 import { composeGallery, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
+import { isPoseFenceGallery, poseFenceCanonicalSrcs } from "@/lib/pose-journey";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -633,6 +635,8 @@ export function galleryCanonicalSrcs(galleryId: string): string[] | null {
   if (galleryId.startsWith("materiel::")) {
     return materielCanonicalSrcs(galleryId.slice("materiel::".length));
   }
+  if (isEquestreOptionGallery(galleryId)) return [];
+  if (isPoseFenceGallery(galleryId)) return poseFenceCanonicalSrcs(galleryId);
   const separator = galleryId.indexOf("::");
   if (separator === -1) {
     const images = (categoryImages[galleryId] ?? []).filter(
@@ -709,7 +713,7 @@ export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()):
   const extraGalleryIds = new Set<string>();
   for (const record of [library.added, library.galleries, library.removed]) {
     for (const id of Object.keys(record)) {
-      if (id.startsWith("materiel::materiel-")) extraGalleryIds.add(id);
+      if (id.startsWith("materiel::materiel-") || isEquestreOptionGallery(id) || isPoseFenceGallery(id)) extraGalleryIds.add(id);
     }
   }
   for (const id of extraGalleryIds) {
@@ -717,9 +721,11 @@ export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()):
       image.src ? [{ src: image.src, alt: image.alt }] : [],
     );
     if (images.length === 0) continue;
+    const equestre = isEquestreOptionGallery(id);
+    const pose = isPoseFenceGallery(id);
     galleries.push({
       id,
-      categoryId: "page-materiel",
+      categoryId: pose ? "page-pose" : equestre ? "page-equestre" : "page-materiel",
       label: "Photos",
       coverIndex: 0,
       images,

@@ -250,10 +250,8 @@ const categories: {
 
 export default function MaterielPage() {
   const machines = getMaterielMachines();
-  const byId = new Map(machines.map((machine) => [machine.id, machine]));
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
   const library = savedImageLibrary();
-  const visible = categories.filter((category) => byId.has(category.id));
-  const extras = machines.filter((machine) => !machine.builtin);
   const imagesFor = (id: string): LightboxImage[] =>
     composeGallery(materielCanonicalImages(id), library, materielGalleryId(id)).flatMap((image) =>
       image.src ? [{ src: image.src, alt: image.alt }] : [],
@@ -280,12 +278,42 @@ export default function MaterielPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-16">
-          {visible.map(({ id, icon: Icon, items, groups }, index) => {
-            const copy = byId.get(id);
-            const machineTitle = copy?.title ?? "";
-            const machineText = copy?.text ?? "";
-            const images = imagesFor(id);
-            const price = copy?.price ? formatMaterielPrice(copy.price) : "";
+          {machines.map((machine, index) => {
+            const category = categoryById.get(machine.id);
+            const images = imagesFor(machine.id);
+            const price = machine.price ? formatMaterielPrice(machine.price) : "";
+            const showRule = index < machines.length - 1;
+            if (!category) {
+              return (
+                <section key={machine.id} aria-labelledby={`materiel-${machine.id}`}>
+                  <div className="grid items-center gap-8 lg:grid-cols-2">
+                    <div className={index % 2 === 1 ? "lg:order-2" : ""}>
+                      <h2 id={`materiel-${machine.id}`} className="font-display text-xl font-semibold text-forest-dark">
+                        {machine.title}
+                      </h2>
+                      <p className="mt-4 text-bark-muted">{machine.text}</p>
+                      {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
+                    </div>
+                    <div className={index % 2 === 1 ? "lg:order-1" : ""}>
+                      {images.length > 0 ? (
+                        <MachineGallery
+                          images={images}
+                          className="aspect-[4/3] w-full rounded-card border border-sand-300 shadow-card"
+                        />
+                      ) : (
+                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card border border-dashed border-sand-300 bg-sand-200/40 text-sm text-bark-muted">
+                          Photos à venir
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {showRule && <hr className="mt-16 border-sand-200" />}
+                </section>
+              );
+            }
+            const { id, icon: Icon, items, groups } = category;
+            const machineTitle = machine.title;
+            const machineText = machine.text;
             return (
             <section key={id} aria-labelledby={`materiel-${id}`}>
               <div className="grid items-center gap-8 lg:grid-cols-2">
@@ -377,41 +405,9 @@ export default function MaterielPage() {
                 </div>
               )}
 
-              {index < visible.length + extras.length - 1 && (
-                <hr className="mt-16 border-sand-200" />
-              )}
+              {showRule && <hr className="mt-16 border-sand-200" />}
             </section>
           );
-          })}
-          {extras.map((machine, index) => {
-            const images = imagesFor(machine.id);
-            const price = machine.price ? formatMaterielPrice(machine.price) : "";
-            return (
-              <section key={machine.id} aria-labelledby={`materiel-${machine.id}`}>
-                <div className="grid items-center gap-8 lg:grid-cols-2">
-                  <div>
-                    <h2 id={`materiel-${machine.id}`} className="font-display text-xl font-semibold text-forest-dark">
-                      {machine.title}
-                    </h2>
-                    <p className="mt-4 text-bark-muted">{machine.text}</p>
-                    {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
-                  </div>
-                  <div>
-                    {images.length > 0 ? (
-                      <MachineGallery
-                        images={images}
-                        className="aspect-[4/3] w-full rounded-card border border-sand-300 shadow-card"
-                      />
-                    ) : (
-                      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card border border-dashed border-sand-300 bg-sand-200/40 text-sm text-bark-muted">
-                        Photos à venir
-                      </div>
-                    )}
-                  </div>
-                </div>
-                {index < extras.length - 1 && <hr className="mt-16 border-sand-200" />}
-              </section>
-            );
           })}
         </div>
 

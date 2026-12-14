@@ -4,6 +4,7 @@ import type { MaterialsQuote } from "@/lib/quote";
 import { renderQuoteLinesTable } from "@/lib/email-quote-html";
 import type { InstallationQuoteInput, ContactInput } from "@/lib/validation";
 import { formatLineAmount } from "@/lib/installation-project";
+import { poseBlocks } from "@/lib/pdf-documents";
 
 /**
  * Thin email layer over Resend.
@@ -221,6 +222,7 @@ export async function sendMaterialsQuoteEmails(
 
 export async function sendInstallationEmail(
   data: InstallationQuoteInput,
+  pdf?: Buffer,
 ): Promise<SendResult> {
   const resend = await getResend();
   const { from, admin } = getConfig();
@@ -230,23 +232,25 @@ export async function sendInstallationEmail(
     return { sent: false, warning: NOT_CONFIGURED };
   }
 
-  const slopeLabel: Record<string, string> = {
-    plat: "Terrain plat",
-    leger: "Legere pente",
-    important: "Denivele important",
-  };
-  const accessLabel: Record<string, string> = {
-    facile: "Oui, acces facile",
-    difficile: "Non, acces difficile",
-    inconnu: "Inconnu",
-  };
-  const clearedLabel: Record<string, string> = {
-    oui: "Oui, couloir disponible",
-    non: "Non, couloir a preparer",
-    partiel: "Partiellement",
-  };
-
-  const attachments = (data.photos ?? [])
+  const blocks = poseBlocks(data);
+  const blockHtml = blocks
+    .map((block) => {
+      const lines = block.lines.map((line) => row(line.label, line.value)).join("");
+      const table = block.columns.length
+        ? `<table style="font-size:13px;border-collapse:collapse;width:100%;margin-top:8px;"><thead><tr>${block.columns
+            .map((column) => `<th style="padding:6px 8px;text-align:left;background:#f1ece2;">${htmlEscape(column.label)}</th>`)
+            .join("")}</tr></thead><tbody>${block.rows
+            .map((cells) => `<tr>${cells.map((cell) => `<td style="padding:6px 8px;border-bottom:1px solid #e3ddd2;">${htmlEscape(cell || "—")}</td>`).join("")}</tr>`)
+            .join("")}</tbody></table>`
+        : "";
+      return `<table style="font-size:14px;border-collapse:collapse;width:100%;margin-top:12px;">${sectionRow(block.title)}${lines}</table>${table}`;
+    })
+    .join("");
+  const adminBody = blockHtml || projectLinesTable(data.projectLines);
+  const pdfAttachment = pdf
+    ? [{ filename: "devis-pose.pdf", content: pdf.toString("base64") }]
+    : [];
+  const photoAttachments = (data.photos ?? [])
     .map((p, i) => {
       const prefix = p.kind === "aerienne" ? "vue-aerienne" : "terrain";
       return {
@@ -255,37 +259,7 @@ export async function sendInstallationEmail(
       };
     })
     .filter((a) => a.content.length > 0);
-
-  const aerialCount = (data.photos ?? []).filter((p) => p.kind === "aerienne").length;
-  const terrainCount = (data.photos ?? []).filter((p) => p.kind === "terrain").length;
-
-  const adminBody = `
-    <table style="font-size:14px;border-collapse:collapse;width:100%;">
-      ${sectionRow("Coordonnees")}
-      ${row("Client", fullName)}
-      ${row("Societe", data.company)}
-      ${row("N TVA", data.vatNumber)}
-      ${row("E-mail", data.email)}
-      ${row("Telephone", data.phone)}
-      ${sectionRow("Projet")}
-      ${row("Adresse chantier", data.projectAddress)}
-      ${row("Role / usage", data.fenceRole)}
-      ${sectionRow("Lignes de cloture")}
-    </table>
-    ${projectLinesTable(data.projectLines)}
-    <table style="font-size:14px;border-collapse:collapse;width:100%;margin-top:12px;">
-      ${sectionRow("Etat du terrain")}
-      ${row("Barrieres existantes", data.hasBarriers === "oui" ? `Oui - ${data.barriersDetails ?? "non precise"}` : data.hasBarriers === "non" ? "Non" : "")}
-      ${row("Acces au chantier", data.siteAccess ? (accessLabel[data.siteAccess] ?? data.siteAccess) : "")}
-      ${row("Couloir 5-6 m degage", data.terrainCleared ? (clearedLabel[data.terrainCleared] ?? data.terrainCleared) : "")}
-      ${row("Denivele", data.slope ? (slopeLabel[data.slope] ?? data.slope) : "")}
-      ${row("Objets sensibles / sol", data.undergroundHazards)}
-      ${sectionRow("Calendrier")}
-      ${row("Delai souhaite", data.timing)}
-    </table>
-    ${data.message ? `<p style="background:#f1ece2;padding:10px;border-radius:6px;margin-top:12px;"><strong>Informations complementaires :</strong><br/>${htmlEscape(data.message)}</p>` : ""}
-    ${attachments.length > 0 ? `<p style="color:#5b6b61;font-size:13px;margin-top:8px;">${attachments.length} photo(s) jointe(s) : ${aerialCount} vue(s) aerienne(s), ${terrainCount} photo(s) terrain.</p>` : ""}
-  `;
+  const allAttachments = [...pdfAttachment, ...photoAttachments];
 
   try {
     const adminResult = await sendViaResend(resend, {
@@ -294,7 +268,7 @@ export async function sendInstallationEmail(
       replyTo: data.email,
       subject: `Nouvelle demande de pose - ${fullName}`,
       html: layout("Nouvelle demande de pose", adminBody),
-      ...(attachments.length > 0 ? { attachments } : {}),
+      ...(allAttachments.length > 0 ? { attachments: allAttachments } : {}),
     });
     if (!adminResult.sent) return adminResult;
 
@@ -313,9 +287,11 @@ export async function sendInstallationEmail(
          </table>
          ${projectLinesTable(data.projectLines)}
          <p style="color:#5b6b61;font-size:13px;margin-top:12px;">
+           Le détail de votre demande est dans le PDF joint.
            Vous pouvez repondre a cet e-mail pour joindre des photos supplementaires ou pour toute question.
          </p>`,
       ),
+      ...(pdfAttachment.length > 0 ? { attachments: pdfAttachment } : {}),
     });
   } catch (err) {
     console.error("[email] Failed to send installation email", err);

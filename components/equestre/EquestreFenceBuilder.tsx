@@ -30,6 +30,9 @@ import {
   type EssenceConfig,
   type PartOption,
 } from "@/lib/equestre-builder";
+import { equestrePostKey, equestreRailKey } from "@/lib/equestre-config";
+import { equestreOptionPhoto, type EquestreOptionPhoto } from "@/lib/equestre-photos";
+import { getCategoryImages } from "@/lib/assets";
 import {
   buildVariantSummary,
 } from "@/lib/installation-project";
@@ -137,6 +140,23 @@ function VariantPicker({
   );
 }
 
+function ChoicePhoto({ photo }: { photo: EquestreOptionPhoto }) {
+  return (
+    <figure className="w-full max-w-[18rem] overflow-hidden rounded-card border border-sand-300 bg-sand-50">
+      <div className="relative aspect-[4/3] w-full">
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, 288px"
+        />
+      </div>
+      <figcaption className="border-t border-sand-200 px-3 py-2 text-xs text-bark-muted">{photo.alt}</figcaption>
+    </figure>
+  );
+}
+
 const POST_POINTE = "Avec pointes";
 const MORTAISE_COUNT_OPTIONS = ["2", "3"];
 const MORTAISE_MODE_OPTIONS = ["Sans mortaise", "Avec mortaises"];
@@ -167,6 +187,7 @@ function PostConfigurator({
   headStyleRules,
   dimensionByMortiseCount,
   usesPiquetDimensions = false,
+  photoForHead,
 }: {
   category: Category;
   group: ProductGroup;
@@ -177,6 +198,7 @@ function PostConfigurator({
   headStyleRules?: { options: HeadStyleRule[] };
   dimensionByMortiseCount?: Record<string, string>;
   usesPiquetDimensions?: boolean;
+  photoForHead?: (label: string) => EquestreOptionPhoto | null;
 }) {
   const format = category.format;
   const variants = group.variants;
@@ -342,6 +364,9 @@ function PostConfigurator({
   const showMortaiseModePicker =
     !effectiveMortisePostsOnly && !requiresMortises && !sansMortaiseOnly;
 
+  const headLabel = headStyleOptions.length > 0 ? (selectedHeadStyle?.label ?? "") : (effectiveCore.tete ?? "");
+  const headPhoto = headLabel ? photoForHead?.(headLabel) : null;
+
   return (
     <div className="space-y-4">
       {headStyleOptions.length > 1 && (
@@ -433,6 +458,7 @@ function PostConfigurator({
           />
         )}
       </div>
+      {headPhoto?.src && <ChoicePhoto photo={headPhoto} />}
     </div>
   );
 }
@@ -517,10 +543,15 @@ export function EquestreFenceBuilder({
   const isMortise = mortiseCount !== null || forcesMortisePosts;
 
   const postPreviewImage = useMemo(() => {
-    if (!postOption) return undefined;
+    if (!postOption || !essence) return undefined;
+    const uploaded = equestreOptionPhoto(
+      "post",
+      equestrePostKey(essence.key, postOption.categoryId, postOption.group.article),
+    );
+    if (uploaded) return uploaded;
     if (isMortise && postOption.imageMortise?.src) return postOption.imageMortise;
-    return postOption.image;
-  }, [postOption, isMortise]);
+    return postOption.image?.src ? postOption.image : undefined;
+  }, [postOption, essence, isMortise]);
 
   // Reset rail when mortise mode changes (subset of rail options may differ).
   useEffect(() => {
@@ -549,6 +580,17 @@ export function EquestreFenceBuilder({
       ),
     [isMortise, forcesMortisePosts, effectiveRailOption],
   );
+
+  const railPreviewImage = useMemo(() => {
+    if (!effectiveRailOption || !essence) return null;
+    const uploaded = equestreOptionPhoto(
+      "rail",
+      equestreRailKey(essence.key, effectiveRailOption.categoryId, effectiveRailOption.group.article),
+    );
+    if (uploaded) return uploaded;
+    const fallback = getCategoryImages(effectiveRailOption.categoryId).find((image) => image.src);
+    return fallback?.src ? { src: fallback.src, alt: fallback.alt } : null;
+  }, [effectiveRailOption, essence]);
 
   const railCategory =
     effectiveRailOption && essence
@@ -665,8 +707,9 @@ export function EquestreFenceBuilder({
           Composez votre clôture équestre
         </h3>
         <p className="mt-1 text-sm text-bark-muted">
-          Choisissez le poteau, puis les lisses. Les quantités sont estimées à
-          partir de la longueur (espacement = longueur de la lisse).
+          Choisissez le poteau, puis les lisses. La photo de l’option choisie s’affiche à
+          chaque étape. Les quantités sont estimées à partir de la longueur (espacement =
+          longueur de la lisse).
         </p>
       </div>
 
@@ -768,37 +811,30 @@ export function EquestreFenceBuilder({
             ))}
           </div>
         )}
-        {postCategory && postOption && (
+        {postPreviewImage?.src && (
+          <ChoicePhoto photo={{ src: postPreviewImage.src, alt: postPreviewImage.alt }} />
+        )}
+        {postCategory && postOption && essence && (
           <PostConfigurator
             key={`post-${postOption.categoryId}-${postOption.group.article}`}
             category={postCategory}
             group={postOption.group}
             onResolve={handlePostResolve}
             mortaiseCountOptions={
-              postOption.mortaiseCountOptions ?? essence?.mortaiseCountOptions
+              postOption.mortaiseCountOptions ?? essence.mortaiseCountOptions
             }
-            mortisePostsOnly={essence?.mortisePostsOnly}
+            mortisePostsOnly={essence.mortisePostsOnly}
             mortisedConstraints={postOption.mortisedConstraints}
             headStyleRules={postOption.headStyleRules}
             dimensionByMortiseCount={postOption.dimensionByMortiseCount}
             usesPiquetDimensions={postOption.usesPiquetDimensions}
+            photoForHead={(label) =>
+              equestreOptionPhoto(
+                "tete",
+                `${equestrePostKey(essence.key, postOption.categoryId, postOption.group.article)}::${label}`,
+              )
+            }
           />
-        )}
-        {postPreviewImage?.src && (
-          <figure className="w-full max-w-[18rem] overflow-hidden rounded-card border border-sand-300 bg-sand-50">
-            <div className="relative aspect-[3/4] w-full">
-              <Image
-                src={postPreviewImage.src}
-                alt={postPreviewImage.alt}
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 100vw, 288px"
-              />
-            </div>
-            <figcaption className="border-t border-sand-200 px-3 py-2 text-xs text-bark-muted">
-              {postPreviewImage.alt}
-            </figcaption>
-          </figure>
         )}
         {postPriceTBD && (
           <p className="flex items-start gap-2 rounded-lg border border-onorder/30 bg-onorder/10 px-3 py-2 text-sm text-bark">
@@ -885,6 +921,9 @@ export function EquestreFenceBuilder({
           </>
         )}
 
+        {railPreviewImage?.src && (
+          <ChoicePhoto photo={{ src: railPreviewImage.src, alt: railPreviewImage.alt }} />
+        )}
         {railCategory && effectiveRailOption && (
           <VariantPicker
             key={`rail-${effectiveRailOption.categoryId}-${effectiveRailOption.group.article}-${isMortise || forcesMortisePosts ? "m" : "f"}`}

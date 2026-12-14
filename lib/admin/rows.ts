@@ -8,6 +8,9 @@ export interface AdminRow {
   id: string;
   categoryId: string;
   categoryTitle: string;
+  parentTitle: string | null;
+  format: string;
+  disponibilite: string | null;
   article: string;
   label: string;
   reference: string;
@@ -29,11 +32,19 @@ export interface AdminDescription {
   notes: string[];
 }
 
+export interface AdminCategoryOption {
+  id: string;
+  title: string;
+  parentTitle: string | null;
+  format: string;
+}
+
 export interface AdminEditorData {
   baseSha: string;
   canPublish: boolean;
   notice: string | null;
   rows: AdminRow[];
+  categories: AdminCategoryOption[];
   descriptions: AdminDescription[];
   galleries: AdminGallery[];
   imageOrderSha: string;
@@ -41,6 +52,15 @@ export interface AdminEditorData {
   equestreSha: string;
   pages: PageCopyModel;
   pagesSha: string;
+}
+
+export function toAdminCategories(catalog: Catalog): AdminCategoryOption[] {
+  return catalog.categories.map((category) => ({
+    id: category.id,
+    title: category.title,
+    parentTitle: category.parentTitle,
+    format: category.format,
+  }));
 }
 
 export function toAdminDescriptions(catalog: Catalog): AdminDescription[] {
@@ -59,6 +79,9 @@ export function toAdminRows(catalog: Catalog): AdminRow[] {
         id: product.id,
         categoryId: category.id,
         categoryTitle: category.title,
+        parentTitle: category.parentTitle,
+        format: category.format,
+        disponibilite: product.disponibilite,
         article: product.article,
         label: product.label,
         reference: product.reference ?? "",

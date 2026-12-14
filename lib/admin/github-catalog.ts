@@ -143,7 +143,7 @@ export async function readRemoteImageOrder(): Promise<RemoteImageOrder> {
   });
 
   if (response.status === 404) {
-    return { sha: null, library: { galleries: {}, added: {}, removed: {} } };
+    return { sha: null, library: { galleries: {}, added: {}, removed: {}, captions: {} } };
   }
   if (!response.ok) {
     throw new GitHubCatalogError(`Lecture des photos impossible (${response.status}).`);

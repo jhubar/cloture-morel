@@ -5,6 +5,21 @@ export const PRICE_LABELS = ["Sur demande", "À convenir"] as const;
 
 export type PriceLabel = (typeof PRICE_LABELS)[number];
 
+export const AVAILABILITY_VALUES = ["En stock", "Sur commande", "Masqué"] as const;
+
+export type AvailabilityValue = (typeof AVAILABILITY_VALUES)[number];
+
+export function normalizeAvailability(value: string | null | undefined): AvailabilityValue | null {
+  if (value == null || !value.trim()) return null;
+  if ((AVAILABILITY_VALUES as readonly string[]).includes(value)) return value as AvailabilityValue;
+  throw new PricePatchError("Disponibilité inconnue.");
+}
+
+function currentAvailability(value: string | null | undefined): AvailabilityValue | null {
+  if (value == null || !value.trim()) return null;
+  return (AVAILABILITY_VALUES as readonly string[]).includes(value) ? (value as AvailabilityValue) : null;
+}
+
 export const MAX_PRICE_EUR = 100_000;
 export const MAX_LABEL_LENGTH = 160;
 export const MAX_NOTE_LENGTH = 1000;
@@ -56,6 +71,8 @@ export interface PriceChange {
   prixUnitaireHTVA: number | PriceLabel;
   /** Présent seulement pour les articles qui ont déjà un prix camion. */
   prixCamionCompletHTVA?: number;
+  /** Présent seulement quand la disponibilité change. null retire l'indication. */
+  disponibilite?: AvailabilityValue | null;
 }
 
 /** Réduit les espaces et refuse un intitulé vide ou trop long. */
@@ -216,6 +233,9 @@ export function applyPricePatch(
     if (hasTruck && change.prixCamionCompletHTVA != null) {
       product.prixCamionCompletHTVA = normalizeUnitPrice(change.prixCamionCompletHTVA) as number;
     }
+    if (change.disponibilite !== undefined) {
+      product.disponibilite = normalizeAvailability(change.disponibilite);
+    }
   }
 
   const seenCategories = new Set<string>();
@@ -264,6 +284,8 @@ export interface PriceDraft {
   mode: "amount" | PriceLabel;
   amount: string;
   truck: string;
+  /** "" quand aucune disponibilité n'est affichée. */
+  availability?: string;
 }
 
 export function normalizeProductReference(value: string): string {
@@ -339,6 +361,7 @@ export function evaluateDraft(
     prixUnitaireHTVA: Price;
     truckEnabled: boolean;
     prixCamionCompletHTVA: number | null;
+    disponibilite?: string | null;
   },
   draft: PriceDraft,
 ): DraftEvaluation {
@@ -398,7 +421,6 @@ export function evaluateDraft(
     quantityError = error instanceof PricePatchError ? error.message : "Nombre de pièces invalide.";
   }
 
-  const error = labelError ?? unitError ?? truckError ?? referenceError ?? quantityError;
   const labelDirty = nextLabel != null && nextLabel !== row.label.trim();
   const referenceDirty = nextReference != null && nextReference !== (row.reference ?? "").trim();
   const piecesDirty = nextPieces != null && String(nextPieces) !== row.piecesPerPalette;
@@ -407,8 +429,28 @@ export function evaluateDraft(
   const unitDirty = nextUnit != null && !samePrice(row.prixUnitaireHTVA, nextUnit);
   const truckDirty =
     row.truckEnabled && nextTruck != null && !samePrice(row.prixCamionCompletHTVA, nextTruck);
+  let nextAvailability: AvailabilityValue | null | undefined;
+  let availabilityError: string | null = null;
+  const availabilityText = draft.availability ?? "";
+  try {
+    nextAvailability = normalizeAvailability(availabilityText);
+  } catch (error) {
+    availabilityError = error instanceof PricePatchError ? error.message : "Disponibilité inconnue.";
+  }
+  const availabilityDirty =
+    availabilityError == null && nextAvailability !== currentAvailability(row.disponibilite);
+  const error = labelError ?? unitError ?? truckError ?? referenceError ?? quantityError ?? availabilityError;
   const dirty =
-    error != null || labelDirty || referenceDirty || piecesDirty || packDirty || cartonDirty || unitDirty || truckDirty;
+    error != null ||
+    labelDirty ||
+    referenceDirty ||
+    piecesDirty ||
+    packDirty ||
+    cartonDirty ||
+    unitDirty ||
+    truckDirty ||
+    availabilityDirty ||
+    availabilityError != null;
 
   if (error || nextLabel == null || nextUnit == null || !dirty) {
     return { change: null, dirty, error, labelError, unitError, truckError };
@@ -424,6 +466,7 @@ export function evaluateDraft(
       ...(packDirty && nextPack != null ? { quantitePack: nextPack } : {}),
       ...(cartonDirty && nextCarton != null ? { quantiteCarton: nextCarton } : {}),
       ...(row.truckEnabled && nextTruck != null ? { prixCamionCompletHTVA: nextTruck } : {}),
+      ...(availabilityDirty ? { disponibilite: nextAvailability ?? null } : {}),
     },
     dirty: true,
     error: null,

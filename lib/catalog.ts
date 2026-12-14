@@ -21,8 +21,17 @@ export function getCategoryById(id: string): Category | undefined {
   return catalog.categories.find((c) => c.id === id);
 }
 
+/** Un article masqué reste dans le catalogue administré et sort du site et des devis. */
+export function isPublicProduct(product: Product): boolean {
+  return product.disponibilite !== "Masqué";
+}
+
+export function publicProducts(products: Product[]): Product[] {
+  return products.filter(isPublicProduct);
+}
+
 export function getAllProducts(): Product[] {
-  return catalog.categories.flatMap((c) => c.products);
+  return catalog.categories.flatMap((c) => publicProducts(c.products));
 }
 
 /** Fast id → { product, category } lookup, built once per module load. */

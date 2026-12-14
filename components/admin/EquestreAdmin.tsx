@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import { normalizeRailCount, normalizeRailLength, slugValue } from "@/lib/equestre-config";
+import { equestreHeadGalleryId, equestreOptionGalleryId } from "@/lib/equestre-photos";
 import type {
   EquestreAdminModel,
   EquestreEssenceDraft,
@@ -14,10 +16,14 @@ const fieldClass =
 
 interface EquestreAdminProps {
   model: EquestreAdminModel;
+  photosFor: (galleryId: string) => AdminPhoto[];
+  onAddPhoto: (galleryId: string, file: File) => void;
+  onRemovePhoto: (galleryId: string, src: string) => void;
+  onClearPhotos: (galleryIds: string[]) => void;
   onChange: (model: EquestreAdminModel) => void;
 }
 
-export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
+export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onClearPhotos, onChange }: EquestreAdminProps) {
   const [error, setError] = useState<string | null>(null);
 
   function update(next: EquestreAdminModel) {
@@ -62,13 +68,9 @@ export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
       <div>
         <h2 className="font-display text-xl font-semibold text-forest-dark">Clôtures équestres</h2>
         <p className="mt-1 text-sm text-bark-muted">
-          Le traitement apparaît sous l’essence dès qu’il est renseigné. Le nom d’une lisse est celui du
-          bouton vu par le client : il se modifie, ou une nouvelle lisse s’ajoute avec son nom. Une
-          essence ajoutée reprend les lisses du post and rail. Les longueurs sont celles des lisses.
-          Le client indique toujours la longueur totale de sa clôture. Les photos de ces gammes se
-          règlent dans l’onglet Photos. Un poteau, une lisse ou une longueur ajoutés affichent un
-          prix à confirmer. Les poteaux à mortaises conservent la section et la hauteur prévues
-          pour les mortaises, et leur nombre de rangs suit le nombre de mortaises.
+          Les choix se règlent ici. Le prix se règle dans Prix, sur chaque gamme. Ajoutez une photo
+          au type de poteau, à chaque tête et à chaque lisse : le client la voit dès qu’il choisit
+          cette option.
         </p>
       </div>
       {error && <p className="text-sm text-terracotta">{error}</p>}
@@ -135,22 +137,61 @@ export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
                   <button
                     type="button"
                     className="text-sm text-terracotta underline-offset-2 hover:underline"
-                    onClick={() =>
+                    onClick={() => {
+                      onClearPhotos([
+                        equestreOptionGalleryId("post", post.key),
+                        ...post.tetes.map((tete) => equestreHeadGalleryId(post.key, tete)),
+                      ]);
                       patchEssence(essence.key, {
                         posts: essence.posts.filter((item) => item.key !== post.key),
-                      })
-                    }
+                      });
+                    }}
                   >
                     Retirer ce poteau
                   </button>
                 </div>
-                <ValueList
-                  label="Têtes"
-                  values={post.tetes}
-                  addLabel="Ajouter la tête"
-                  onRemove={(value) => removeAxis(post, "tetes", value)}
-                  onAdd={(value) => addAxis(post, "tetes", value)}
+                <OptionPhoto
+                  galleryId={equestreOptionGalleryId("post", post.key)}
+                  photos={photosFor(equestreOptionGalleryId("post", post.key))}
+                  onAdd={onAddPhoto}
+                  onRemove={onRemovePhoto}
                 />
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-forest-dark">Têtes</p>
+                  <ul className="space-y-2">
+                    {post.tetes.map((tete) => {
+                      const galleryId = equestreHeadGalleryId(post.key, tete);
+                      return (
+                        <li key={tete} className="rounded-lg border border-sand-300 bg-white p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm text-forest-dark">{tete}</span>
+                            <button
+                              type="button"
+                              className="text-sm text-terracotta underline-offset-2 hover:underline"
+                              onClick={() => {
+                                if (post.tetes.length > 1) onClearPhotos([galleryId]);
+                                removeAxis(post, "tetes", tete);
+                              }}
+                            >
+                              Retirer
+                            </button>
+                          </div>
+                          <OptionPhoto
+                            galleryId={galleryId}
+                            photos={photosFor(galleryId)}
+                            onAdd={onAddPhoto}
+                            onRemove={onRemovePhoto}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <AddForm
+                    label="Ajouter la tête"
+                    placeholder="Têtes"
+                    onAdd={(value) => addAxis(post, "tetes", value)}
+                  />
+                </div>
                 <ValueList
                   label={post.sectionLabel === "Diamètre" ? "Diamètres" : "Sections"}
                   values={post.sections}
@@ -241,15 +282,22 @@ export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
                   <button
                     type="button"
                     className="text-sm text-terracotta underline-offset-2 hover:underline"
-                    onClick={() =>
+                    onClick={() => {
+                      onClearPhotos([equestreOptionGalleryId("rail", rail.key)]);
                       patchEssence(essence.key, {
                         rails: essence.rails.filter((item) => item.key !== rail.key),
-                      })
-                    }
+                      });
+                    }}
                   >
                     Retirer cette lisse
                   </button>
                 </div>
+                <OptionPhoto
+                  galleryId={equestreOptionGalleryId("rail", rail.key)}
+                  photos={photosFor(equestreOptionGalleryId("rail", rail.key))}
+                  onAdd={onAddPhoto}
+                  onRemove={onRemovePhoto}
+                />
                 <ValueList
                   label="Longueurs"
                   values={rail.lengths}
@@ -374,6 +422,55 @@ export function EquestreAdmin({ model, onChange }: EquestreAdminProps) {
     patchPost(essence.key, post.key, { [field]: [...post[field], value] });
     return true;
   }
+}
+
+function OptionPhoto({
+  galleryId,
+  photos,
+  onAdd,
+  onRemove,
+}: {
+  galleryId: string;
+  photos: AdminPhoto[];
+  onAdd: (galleryId: string, file: File) => void;
+  onRemove: (galleryId: string, src: string) => void;
+}) {
+  const photo = photos[0];
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-3">
+      {photo ? (
+        <img src={photo.preview || photo.src} alt={photo.alt} className="h-16 w-20 rounded-lg object-cover" />
+      ) : (
+        <div className="flex h-16 w-20 items-center justify-center rounded-lg border border-dashed border-sand-300 text-center text-[10px] text-bark-muted">
+          Photo
+        </div>
+      )}
+      <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-sand-300 bg-white px-3 text-sm font-medium text-forest-dark">
+        {photo ? "Remplacer" : "Ajouter une photo"}
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (!file) return;
+            if (photo) onRemove(galleryId, photo.src);
+            onAdd(galleryId, file);
+          }}
+        />
+      </label>
+      {photo && (
+        <button
+          type="button"
+          className="min-h-11 text-sm text-terracotta underline-offset-2 hover:underline"
+          onClick={() => onRemove(galleryId, photo.src)}
+        >
+          Retirer la photo
+        </button>
+      )}
+    </div>
+  );
 }
 
 function ValueList({

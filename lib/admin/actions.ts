@@ -108,9 +108,15 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
   try {
     const descriptions = parsed.data.descriptions ?? [];
     const dimensions = parsed.data.dimensions ?? [];
+    const articles = parsed.data.articles ?? [];
+    const removals = parsed.data.removals ?? [];
     const imageOrders = parsed.data.imageOrders ?? [];
     const hasCatalog =
-      parsed.data.changes.length > 0 || descriptions.length > 0 || dimensions.length > 0;
+      parsed.data.changes.length > 0 ||
+      descriptions.length > 0 ||
+      dimensions.length > 0 ||
+      articles.length > 0 ||
+      removals.length > 0;
     const hasImages = imageOrders.length > 0;
     const hasEquestre = parsed.data.equestre != null;
     const hasPages = parsed.data.pages != null;
@@ -127,8 +133,20 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
       }
       preparedCatalog = {
         sha: remote.sha,
-        catalog: applyCatalogPatch(remote.catalog, parsed.data.changes, descriptions, dimensions),
-        count: parsed.data.changes.length + descriptions.length + dimensions.length,
+        catalog: applyCatalogPatch(
+          remote.catalog,
+          parsed.data.changes,
+          descriptions,
+          dimensions,
+          articles,
+          removals,
+        ),
+        count:
+          parsed.data.changes.length +
+          descriptions.length +
+          dimensions.length +
+          articles.length +
+          removals.length,
       };
     }
 

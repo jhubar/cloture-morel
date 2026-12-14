@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { TAX_NOTE } from "@/lib/catalog";
+import { publicProducts, TAX_NOTE } from "@/lib/catalog";
 import { getFamilyById, getFamilyForCategory } from "@/lib/families";
 import { searchCatalog } from "@/lib/search";
 import { FamilyGrid } from "@/components/catalog/FamilyGrid";
@@ -157,7 +157,7 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
           const subCategories = activeFamily.categories.map((c) => ({
             id: c.id,
             title: c.title,
-            productCount: c.products.length,
+            productCount: publicProducts(c.products).length,
           }));
           const subFamilies = subFamilyGroups.map((group) => ({
             key: group.key,
@@ -165,7 +165,7 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
             items: group.categories.map((c) => ({
               id: c.id,
               title: c.title,
-              productCount: c.products.length,
+              productCount: publicProducts(c.products).length,
             })),
           }));
           return (
@@ -225,7 +225,7 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
                   return true;
                 });
                 const notes = group.categories.flatMap((c) => c.notes);
-                const allEmpty = group.categories.every((c) => c.products.length === 0);
+                const allEmpty = group.categories.every((c) => publicProducts(c.products).length === 0);
 
                 return (
                   <div key={group.key} className="space-y-6">
@@ -276,9 +276,9 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
                   )}
                   {group.categories.map((category) => {
                     const titleId = `category-${category.id}`;
-                    const products = category.products;
+                    const products = publicProducts(category.products);
                     const isEmpty = products.length === 0;
-                    const groups = groupCategoryProducts(category);
+                    const groups = groupCategoryProducts({ ...category, products });
                     const itemCount = supportsVariantGrouping(category.format)
                       ? groups.length
                       : products.length;

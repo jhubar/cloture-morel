@@ -9,9 +9,11 @@ export interface ImageLibrary {
   galleries: Record<string, string[]>;
   added: Record<string, ImageAsset[]>;
   removed: Record<string, string[]>;
+  /** Légendes choisies dans l'admin, par galerie. */
+  captions: Record<string, ImageAsset[]>;
 }
 
-export const EMPTY_IMAGE_LIBRARY: ImageLibrary = { galleries: {}, added: {}, removed: {} };
+export const EMPTY_IMAGE_LIBRARY: ImageLibrary = { galleries: {}, added: {}, removed: {}, captions: {} };
 
 const ADMIN_UPLOAD_SRC = /^\/images\/admin\/[a-z0-9][a-z0-9/_-]{0,160}\.(?:jpe?g|png|webp)$/;
 
@@ -23,6 +25,7 @@ export interface ImageOrderFile {
   galleries: Record<string, string[]>;
   added?: Record<string, ImageAsset[]>;
   removed?: Record<string, string[]>;
+  captions?: Record<string, ImageAsset[]>;
 }
 
 export function savedImageOrder(): Record<string, string[]> {
@@ -85,11 +88,30 @@ function assetRecord(value: unknown): Record<string, ImageAsset[]> {
   return record;
 }
 
+function captionRecord(value: unknown): Record<string, ImageAsset[]> {
+  if (!value || typeof value !== "object") return {};
+  const record: Record<string, ImageAsset[]> = {};
+  for (const [id, images] of Object.entries(value)) {
+    if (!Array.isArray(images)) continue;
+    const assets = images.flatMap((image) => {
+      if (!image || typeof image !== "object") return [];
+      const src = (image as { src?: unknown }).src;
+      const alt = (image as { alt?: unknown }).alt;
+      if (typeof src !== "string" || !src.startsWith("/") || src.includes("..")) return [];
+      if (typeof alt !== "string" || !alt.trim() || alt.trim().length > 120) return [];
+      return [{ src, alt: alt.trim() }];
+    });
+    if (assets.length > 0) record[id] = assets;
+  }
+  return record;
+}
+
 export function normalizeLibrary(file: Partial<ImageOrderFile> | null | undefined): ImageLibrary {
   return {
     galleries: stringRecord(file?.galleries),
     added: assetRecord(file?.added),
     removed: stringRecord(file?.removed),
+    captions: captionRecord(file?.captions),
   };
 }
 
@@ -119,11 +141,16 @@ export function serializeImageLibrary(library: ImageLibrary): string {
   if (Object.keys(library.removed).length > 0) {
     body.removed = sortedStringRecord(library.removed);
   }
+  if (Object.keys(library.captions).length > 0) {
+    const captions: Record<string, ImageAsset[]> = {};
+    for (const id of Object.keys(library.captions).sort()) captions[id] = library.captions[id];
+    body.captions = captions;
+  }
   return `${JSON.stringify(body, null, 2)}\n`;
 }
 
 export function serializeImageOrder(galleries: Record<string, string[]>): string {
-  return serializeImageLibrary({ galleries, added: {}, removed: {} });
+  return serializeImageLibrary({ galleries, added: {}, removed: {}, captions: {} });
 }
 
 /** Galerie visible : photos du code, plus les ajouts, sans les photos retirées. */
@@ -133,12 +160,18 @@ export function composeGallery<T extends { src: string | null; alt: string }>(
   galleryId: string,
 ): T[] {
   const removed = new Set(library.removed[galleryId] ?? []);
+  const captions = new Map((library.captions?.[galleryId] ?? []).map((image) => [image.src, image.alt]));
+  const withCaption = (slot: T): T => {
+    if (!slot.src) return slot;
+    const alt = captions.get(slot.src);
+    return alt ? { ...slot, alt } : slot;
+  };
   const canonicalSrcs = new Set(canonical.flatMap((slot) => (slot.src ? [slot.src] : [])));
   const added = (library.added[galleryId] ?? [])
     .filter((image) => isAdminUploadSrc(image.src) && !removed.has(image.src) && !canonicalSrcs.has(image.src))
-    .map((image) => ({ src: image.src, alt: image.alt, hint: "" }) as unknown as T);
+    .map((image) => withCaption({ src: image.src, alt: image.alt, hint: "" } as unknown as T));
   const pool = [
-    ...canonical.filter((slot) => slot.src && !removed.has(slot.src)),
+    ...canonical.filter((slot) => slot.src && !removed.has(slot.src)).map(withCaption),
     ...added,
   ];
   return orderImages(pool, library.galleries[galleryId]);

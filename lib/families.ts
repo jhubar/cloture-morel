@@ -9,7 +9,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { getCategoryTree } from "@/lib/catalog";
+import { getCategoryTree, publicProducts } from "@/lib/catalog";
 import type { CategoryNode } from "@/lib/types";
 
 /**
@@ -117,7 +117,7 @@ export function getFamilies(): Family[] {
   const families = getCategoryTree().map((node) => {
     const meta = FAMILY_META[node.id];
     const productCount = node.categories.reduce(
-      (sum, category) => sum + category.products.length,
+      (sum, category) => sum + publicProducts(category.products).length,
       0,
     );
     return {

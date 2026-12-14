@@ -36,6 +36,7 @@ export function MaterielAdmin({
   onAddPhoto,
   onMovePhoto,
   onRemovePhoto,
+  onAltPhoto,
 }: {
   machines: MaterielMachine[];
   hidden: MaterielMachine[];
@@ -44,6 +45,7 @@ export function MaterielAdmin({
   onAddPhoto: (galleryId: string, file: File) => void;
   onMovePhoto: (galleryId: string, index: number, direction: -1 | 1) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
+  onAltPhoto: (galleryId: string, src: string, alt: string) => void;
 }) {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -73,9 +75,17 @@ export function MaterielAdmin({
   }
 
   function restore(machine: MaterielMachine) {
-    const builtins = [...machines.filter((item) => item.builtin), machine];
-    const extras = machines.filter((item) => !item.builtin);
-    onChange([...builtins, ...extras], hidden.filter((item) => item.id !== machine.id));
+    onChange([...machines, machine], hidden.filter((item) => item.id !== machine.id));
+  }
+
+  function move(index: number, direction: -1 | 1) {
+    const target = index + direction;
+    if (target < 0 || target >= machines.length) return;
+    const next = [...machines];
+    const [machine] = next.splice(index, 1);
+    if (!machine) return;
+    next.splice(target, 0, machine);
+    onChange(next, hidden);
   }
 
   function add() {
@@ -101,10 +111,10 @@ export function MaterielAdmin({
   return (
     <div className="space-y-8">
       <p className="max-w-2xl text-sm text-bark-muted">
-        Ajoutez ou retirez un matériel, changez son nom, sa description, ses photos et, si vous le souhaitez, son prix.
-        Le prix vide n’apparaît pas sur le site.
+        Ajoutez ou retirez un matériel, changez son ordre, son nom, sa description, ses photos et, si vous le souhaitez, son prix.
+        Le premier de la liste apparaît en haut de la page. Le prix vide n’apparaît pas sur le site.
       </p>
-      {machines.map((machine) => {
+      {machines.map((machine, index) => {
         const galleryId = materielGalleryId(machine.id);
         const gallery: AdminGallery = {
           id: galleryId,
@@ -120,16 +130,36 @@ export function MaterielAdmin({
             : "none";
         return (
           <section key={machine.id} className="rounded-xl border border-sand-300 bg-white p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <h2 className="font-display text-xl font-semibold text-forest-dark">{machine.title}</h2>
-              <button
-                type="button"
-                className="min-h-11 shrink-0 rounded-lg border border-terracotta/40 px-3 text-sm font-medium text-terracotta disabled:opacity-40"
-                disabled={machines.length <= 1}
-                onClick={() => remove(machine)}
-              >
-                Retirer
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+                  disabled={index === 0}
+                  aria-label={`Monter ${machine.title}`}
+                  onClick={() => move(index, -1)}
+                >
+                  Monter
+                </button>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+                  disabled={index === machines.length - 1}
+                  aria-label={`Descendre ${machine.title}`}
+                  onClick={() => move(index, 1)}
+                >
+                  Descendre
+                </button>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg border border-terracotta/40 px-3 text-sm font-medium text-terracotta disabled:opacity-40"
+                  disabled={machines.length <= 1}
+                  onClick={() => remove(machine)}
+                >
+                  Retirer
+                </button>
+              </div>
             </div>
             <label className="mt-4 block text-sm font-medium text-forest-dark" htmlFor={`${machine.id}-title`}>
               Dénomination
@@ -197,6 +227,7 @@ export function MaterielAdmin({
                 onAdd={onAddPhoto}
                 onMove={onMovePhoto}
                 onRemove={onRemovePhoto}
+                onAlt={onAltPhoto}
               />
             </div>
           </section>

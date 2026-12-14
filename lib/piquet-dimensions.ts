@@ -1,4 +1,4 @@
-import { getCategoryById } from "@/lib/catalog";
+import { getCategoryById, publicProducts } from "@/lib/catalog";
 import { parsePiquetReference } from "@/lib/product-variants";
 import type { Product } from "@/lib/types";
 
@@ -29,13 +29,13 @@ export function listPiquetRoundCombinations(): ReadonlyArray<{
   dimension: string;
   section: string;
 }> {
-  const products =
-    getCategoryById("piquets-en-robiniers-faux-acacia-ronds")?.products ?? [];
-  const fromCatalog = products.flatMap((product) => {
+  const products = getCategoryById("piquets-en-robiniers-faux-acacia-ronds")?.products ?? [];
+  if (products.length === 0) return PIQUET_ROUND_COMBINATIONS;
+  const fromCatalog = publicProducts(products).flatMap((product) => {
     const parsed = parsePiquetReference(product.reference ?? "");
     return parsed ? [{ dimension: parsed.longueur, section: parsed.diametre }] : [];
   });
-  return fromCatalog.length > 0 ? fromCatalog : PIQUET_ROUND_COMBINATIONS;
+  return fromCatalog;
 }
 
 function piquetComboKeys(): Set<string> {

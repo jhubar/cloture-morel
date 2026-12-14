@@ -28,6 +28,9 @@ export interface ProjectLine {
   measureKind: MeasureKind;
   /** Linear metres (measureKind "linear") or unit count ("quantity"). */
   amount: number;
+  /** Hauteur en centimètres, demandée pour le grillage. */
+  asksHeight?: boolean;
+  height?: number;
   notes?: string;
 }
 
@@ -53,7 +56,8 @@ export function buildVariantSummary(
 
 export function formatLineAmount(line: ProjectLine): string {
   if (line.measureKind === "linear") {
-    return `${line.amount} m`;
+    const length = `${line.amount} m`;
+    return line.asksHeight && line.height && line.height > 0 ? `${line.height} cm × ${length}` : length;
   }
   return `${line.amount} unité${line.amount > 1 ? "s" : ""}`;
 }
@@ -75,7 +79,12 @@ export function computeTotalLinearMeters(lines: ProjectLine[]): number {
 export function areProjectLinesComplete(lines: ProjectLine[]): boolean {
   return (
     lines.length > 0 &&
-    lines.every((line) => Number.isFinite(line.amount) && line.amount > 0)
+    lines.every(
+      (line) =>
+        Number.isFinite(line.amount) &&
+        line.amount > 0 &&
+        (!line.asksHeight || (Number.isFinite(line.height) && (line.height ?? 0) > 0)),
+    )
   );
 }
 
@@ -87,6 +96,7 @@ export function createProjectLine(fenceTypeId: string): ProjectLine | null {
     fenceTypeId: type.id,
     typeLabel: type.label,
     measureKind: type.measureKind,
+    asksHeight: type.asksHeight === true && type.measureKind === "linear",
     amount: 0,
     notes: undefined,
   };

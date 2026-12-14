@@ -1,5 +1,5 @@
 import type { MaterialsQuote, QuoteLine } from "@/lib/quote";
-import { quoteLineDimension, quoteLineHeading } from "@/lib/quote-line";
+import { catalogueCell, getPdfDocuments, visibleFields } from "@/lib/pdf-documents";
 
 /**
  * Rendu HTML du tableau des lignes de devis pour les e-mails.
@@ -23,58 +23,24 @@ function htmlEscape(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
-/** Ex. "2 palettes", "3 unités", "1 sachet", "1 carton". */
-function quantityLabel(line: QuoteLine): string {
-  const plural = line.quantity > 1;
-  let unit = line.unitLabel;
-  if (plural) {
-    if (unit === "palette") unit = "palettes";
-    else if (unit === "sachet") unit = "sachets";
-    else if (unit === "carton") unit = "cartons";
-    else if (unit === "unité") unit = "unités";
-  }
-  return `${line.quantity} ${unit}`;
-}
-
-/** Sous-ligne : catégorie + conditionnement (palette/sachet/carton de N pièces). */
-function conditionnementLabel(line: QuoteLine): string {
-  const parts: string[] = [];
-  if (line.category) parts.push(line.category);
-  const dimension = quoteLineDimension(line);
-  if (dimension) parts.push(dimension);
-  if (line.piecesPerPalette) {
-    parts.push(`palette de ${line.piecesPerPalette} pièces`);
-  } else if (line.piecesPerPack) {
-    const kind = line.packUnit === "carton" ? "carton" : "sachet";
-    parts.push(`${kind} de ${line.piecesPerPack} pièces`);
-  }
-  return parts.join(" · ");
-}
-
 const TD = "padding:8px 6px;border-bottom:1px solid #e3ddd2;vertical-align:top;";
 const TH =
   "padding:6px;border-bottom:2px solid #e3ddd2;text-align:left;font-size:12px;color:#5b6b61;text-transform:uppercase;letter-spacing:.03em;";
 
-function lineRow(line: QuoteLine): string {
-  const title = htmlEscape(quoteLineHeading(line));
-  const sub = htmlEscape(conditionnementLabel(line));
-  const unitPrice =
-    line.unitPrice !== null ? eur(line.unitPrice) : "Sur demande";
-  const total = line.lineTotal !== null ? eur(line.lineTotal) : "Sur demande";
-  return `<tr>
-    <td style="${TD}">
-      <div style="font-weight:bold;color:#232b25;">${title}</div>
-      ${sub ? `<div style="font-size:12px;color:#5b6b61;">${sub}</div>` : ""}
-    </td>
-    <td style="${TD}white-space:nowrap;">${htmlEscape(quantityLabel(line))}</td>
-    <td style="${TD}text-align:right;white-space:nowrap;">${unitPrice}</td>
-    <td style="${TD}text-align:right;white-space:nowrap;font-weight:bold;">${total}</td>
-  </tr>`;
+function lineRow(line: QuoteLine, columns: { id: string; label: string }[]): string {
+  return `<tr>${columns
+    .map((column) => {
+      const align = column.id === "prix" || column.id === "total" ? "text-align:right;" : "";
+      const weight = column.id === "denomination" || column.id === "total" ? "font-weight:bold;" : "";
+      return `<td style="${TD}${align}${weight}white-space:nowrap;">${htmlEscape(catalogueCell(line, column.id, eur))}</td>`;
+    })
+    .join("")}</tr>`;
 }
 
 /** Tableau complet (en-têtes + lignes + total estimatif HTVA). */
 export function renderQuoteLinesTable(quote: MaterialsQuote): string {
-  const rows = quote.lines.map(lineRow).join("");
+  const columns = visibleFields(getPdfDocuments().catalogue, "lignes").map((field) => ({ id: field.id, label: field.label }));
+  const rows = quote.lines.map((line) => lineRow(line, columns)).join("");
   // Si toutes les lignes sont "sur demande", le total à 0,00 € serait trompeur.
   const totalDisplay =
     quote.totalHTVA === 0 && quote.hasOnRequest
@@ -84,21 +50,20 @@ export function renderQuoteLinesTable(quote: MaterialsQuote): string {
     quote.hasOnRequest && quote.totalHTVA > 0
       ? `<tr><td colspan="4" style="padding:4px 6px;font-size:12px;color:#5b6b61;">Certains articles sont sur demande et ne sont pas inclus dans ce total.</td></tr>`
       : "";
+  const totalLabel = visibleFields(getPdfDocuments().catalogue, "pied").find((field) => field.id === "total")?.label || "Total estimatif HTVA";
+  const showTotal = visibleFields(getPdfDocuments().catalogue, "pied").some((field) => field.id === "total");
   return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;">
     <thead>
       <tr>
-        <th style="${TH}">Article</th>
-        <th style="${TH}">Qté</th>
-        <th style="${TH}text-align:right;">P.U. HTVA</th>
-        <th style="${TH}text-align:right;">Total HTVA</th>
+        ${columns.map((column) => `<th style="${TH}${column.id === "prix" || column.id === "total" ? "text-align:right;" : ""}">${htmlEscape(column.label)}</th>`).join("")}
       </tr>
     </thead>
     <tbody>
       ${rows}
-      <tr>
-        <td colspan="3" style="padding:10px 6px;font-weight:bold;">Total estimatif HTVA</td>
+      ${showTotal ? `<tr>
+        <td colspan="${Math.max(columns.length - 1, 1)}" style="padding:10px 6px;font-weight:bold;">${htmlEscape(totalLabel)}</td>
         <td style="padding:10px 6px;text-align:right;font-weight:bold;color:#1e3d29;">${totalDisplay}</td>
-      </tr>
+      </tr>` : ""}
       ${onRequestNote}
     </tbody>
   </table>`;

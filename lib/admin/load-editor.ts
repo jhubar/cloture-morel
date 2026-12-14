@@ -9,7 +9,7 @@ import { MissingGitHubConfigError, readRemoteCatalog, readRemoteEquestre, readRe
 import { FENCE_TYPES } from "@/lib/fence-types";
 import { buildPageCopyModel, pageCopyModel, type CopyItem } from "@/lib/page-copy";
 import { savedImageLibrary } from "@/lib/image-order";
-import { toAdminDescriptions, toAdminRows, type AdminEditorData } from "@/lib/admin/rows";
+import { toAdminCategories, toAdminDescriptions, toAdminRows, type AdminEditorData } from "@/lib/admin/rows";
 
 export type AdminEditorLoad =
   | { ok: true; data: AdminEditorData }
@@ -34,6 +34,7 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
         canPublish: true,
         notice: null,
         rows: toAdminRows(remote.catalog),
+        categories: toAdminCategories(remote.catalog),
         descriptions: toAdminDescriptions(remote.catalog),
         galleries: listAdminGalleries(imageOrder.library),
         imageOrderSha: imageOrder.sha ?? "",
@@ -53,6 +54,7 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
           notice:
             "La publication n’est pas encore configurée. Les prix affichés sont ceux du site actuel, sans enregistrement possible.",
           rows: toAdminRows(catalogData as Catalog),
+          categories: toAdminCategories(catalogData as Catalog),
           descriptions: toAdminDescriptions(catalogData as Catalog),
           galleries: listAdminGalleries(savedImageLibrary()),
           imageOrderSha: "",

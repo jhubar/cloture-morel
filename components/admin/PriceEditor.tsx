@@ -3,13 +3,20 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
+import { ArticleAdder, type ArticleDraft } from "@/components/admin/ArticleAdder";
 import { DimensionEditor } from "@/components/admin/DimensionEditor";
 import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
+import { equestreOptionGalleryIds } from "@/lib/equestre-photos";
+import { poseFenceGalleryId, poseJourneyError } from "@/lib/pose-journey";
+import { pdfDocumentsError } from "@/lib/pdf-documents";
 import { MaterielAdmin } from "@/components/admin/MaterielAdmin";
 import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
+import { PdfLayoutAdmin } from "@/components/admin/PdfLayoutAdmin";
+import { PoseJourneyAdmin } from "@/components/admin/PoseJourneyAdmin";
 import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
 import { logout, publishPrices } from "@/lib/admin/actions";
+import { articleProductId, sameArticleIdentity } from "@/lib/admin/article-additions";
 import {
   createDimensionId,
   dimensionDraftError,
@@ -31,9 +38,11 @@ import {
   evaluateDescription,
   evaluateDraft,
   formatBelgianAmount,
+  AVAILABILITY_VALUES,
   isPriceLabel,
   parseBelgianAmount,
   PricePatchError,
+  roundCents,
   type PriceDraft,
   type PriceLabel,
 } from "@/lib/admin/prices";
@@ -70,6 +79,7 @@ function initialDraft(row: AdminRow): PriceDraft {
         : undefined) ??
       (row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim()) ? row.quantitePack : undefined),
     carton: row.quantiteCarton ?? undefined,
+    availability: row.disponibilite ?? "",
   };
   if (typeof row.prixUnitaireHTVA === "string" && isPriceLabel(row.prixUnitaireHTVA)) {
     return { ...identity, mode: row.prixUnitaireHTVA, amount: "", truck };
@@ -132,6 +142,15 @@ function previewCustomer(row: AdminRow, draft: PriceDraft, pieces?: string): str
 export function PriceEditor({ data }: { data: AdminEditorData }) {
   const router = useRouter();
   const [baseline, setBaseline] = useState(data.rows);
+  const [articles, setArticles] = useState<Array<ArticleDraft & { categoryId: string; categoryTitle: string }>>(
+    [],
+  );
+  const [removals, setRemovals] = useState<
+    Array<{ id: string; categoryId: string; categoryTitle: string; label: string }>
+  >([]);
+  const [savedPhotoAlts, setSavedPhotoAlts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
+  );
   const [dimensions, setDimensions] = useState(() => readDimensionDrafts(data.rows));
   const [savedDimensions, setSavedDimensions] = useState(() => readDimensionDrafts(data.rows));
   const [baseSha, setBaseSha] = useState(data.baseSha);
@@ -140,7 +159,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [savedEquestre, setSavedEquestre] = useState(data.equestre);
   const [equestreSha, setEquestreSha] = useState(data.equestreSha);
   const [area, setArea] = useState<"catalogue" | "pose" | "materiel">("catalogue");
-  const [section, setSection] = useState<"prix" | "photos" | "equestre">("prix");
+  const [section, setSection] = useState<"prix" | "equestre" | "pdf">("prix");
   const [pages, setPages] = useState(data.pages);
   const [savedPages, setSavedPages] = useState(data.pages);
   const [pagesSha, setPagesSha] = useState(data.pagesSha);
@@ -176,11 +195,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     [baseline, drafts],
   );
 
+  const removedIds = new Set(removals.map((item) => item.id));
   const changes = baseline.flatMap((row) => {
+    if (removedIds.has(row.id)) return [];
     const change = evaluations.get(row.id)?.change;
     return change ? [{ row, change }] : [];
   });
   const hasInvalid = baseline.some((row) => {
+    if (removedIds.has(row.id)) return false;
     const evaluation = evaluations.get(row.id);
     return Boolean(evaluation?.dirty && evaluation.error);
   });
@@ -211,27 +233,33 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   );
   const dimensionError = dimensionDraftError(dimensions);
   const imageEdits = useMemo(() => {
+    const captionDirty = (srcs: string[]) =>
+      srcs.some((src) => (photoAlts[src] ?? "") !== (savedPhotoAlts[src] ?? ""));
     const known = data.galleries.flatMap((gallery) => {
       const next = imageOrders[gallery.id];
       const saved = savedImageOrders[gallery.id];
-      if (!next || !saved || sameImageOrder(next, saved)) return [];
+      if (!next || !saved || (sameImageOrder(next, saved) && !captionDirty(next))) return [];
       return [{ id: gallery.id, categoryId: gallery.categoryId, label: gallery.label }];
     });
     const knownIds = new Set(data.galleries.map((gallery) => gallery.id));
     const extraIds = new Set([
       ...pages.materiel.map((machine) => materielGalleryId(machine.id)),
       ...savedPages.materiel.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
+      ...equestreOptionGalleryIds(equestre),
+      ...equestreOptionGalleryIds(savedEquestre),
+      ...[...pages.poseJourney.fences, ...pages.poseJourney.hiddenFences].map((fence) => poseFenceGalleryId(fence.id)),
+      ...[...savedPages.poseJourney.fences, ...savedPages.poseJourney.hiddenFences].map((fence) => poseFenceGalleryId(fence.id)),
     ]);
     const extras = [...extraIds].flatMap((id) => {
       if (knownIds.has(id)) return [];
       const fallback = galleryCanonicalSrcs(id) ?? [];
       const next = imageOrders[id] ?? fallback;
       const saved = savedImageOrders[id] ?? fallback;
-      if (sameImageOrder(next, saved)) return [];
+      if (sameImageOrder(next, saved) && !captionDirty(next)) return [];
       return [{ id, categoryId: "page-materiel", label: "Photos" }];
     });
     return [...known, ...extras];
-  }, [data.galleries, imageOrders, pages.materiel, savedImageOrders, savedPages.materiel]);
+  }, [data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
   const equestreError = equestreModelError(equestre);
@@ -240,6 +268,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     descriptionChanges.length +
     dimensionEdits.length +
     imageEdits.length +
+    articles.length +
+    removals.length +
     (equestreDirty ? 1 : 0) +
     (pagesDirty ? 1 : 0);
   const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
@@ -258,7 +288,9 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     Boolean(dimensionError) ||
     Boolean(structuredDimensionError) ||
     Boolean(equestreError) ||
-    Boolean(materielPriceError);
+    Boolean(materielPriceError) ||
+    Boolean(poseJourneyError(pages.poseJourney)) ||
+    Boolean(pdfDocumentsError(pages.pdfDocuments));
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -272,28 +304,33 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
 
   const groups = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const grouped = new Map<string, { categoryId: string; title: string; rows: AdminRow[] }>();
+    const grouped = new Map<
+      string,
+      { categoryId: string; title: string; format: string; parentTitle: string | null; rows: AdminRow[] }
+    >();
+    for (const category of data.categories) {
+      grouped.set(category.id, {
+        categoryId: category.id,
+        title: category.title,
+        format: category.format,
+        parentTitle: category.parentTitle,
+        rows: [],
+      });
+    }
     for (const row of baseline) {
       if (query) {
         const haystack = `${drafts[row.id]?.label ?? row.label} ${row.reference} ${row.categoryTitle}`.toLowerCase();
         if (!haystack.includes(query)) continue;
       }
-      const current = grouped.get(row.categoryId) ?? {
-        categoryId: row.categoryId,
-        title: row.categoryTitle,
-        rows: [],
-      };
+      const current = grouped.get(row.categoryId);
+      if (!current) continue;
       current.rows.push(row);
-      grouped.set(row.categoryId, current);
     }
-    return [...grouped.values()];
-  }, [baseline, drafts, search]);
+    const listed = [...grouped.values()];
+    return query ? listed.filter((group) => group.rows.length > 0) : listed;
+  }, [baseline, data.categories, drafts, search]);
 
-  const categoryOptions =
-    section === "photos"
-      ? groups.filter((group) => data.galleries.some((gallery) => gallery.categoryId === group.categoryId))
-      : groups;
-  const activeCategory = categoryOptions.find((group) => group.categoryId === categoryId) ?? categoryOptions[0];
+  const activeCategory = groups.find((group) => group.categoryId === categoryId) ?? groups[0];
 
   function updateDraft(id: string, patch: Partial<PriceDraft>) {
     setPublished(false);
@@ -322,7 +359,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
 
   function removePhoto(galleryId: string, src: string) {
     const list = imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
-    const canBeEmpty = galleryId.includes("::materiel-");
+    const canBeEmpty = galleryId.includes("::materiel-") || galleryId.startsWith("equestre-") || galleryId.startsWith("pose-fence-");
     if (list.length <= 1 && !canBeEmpty) {
       setError("Gardez au moins une photo.");
       return;
@@ -331,7 +368,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     setError(null);
     setImageOrders((current) => ({
       ...current,
-      [galleryId]: (current[galleryId] ?? []).filter((item) => item !== src),
+      [galleryId]: list.filter((item) => item !== src),
     }));
     setPhotoUploads((current) => {
       if (!current[src]) return current;
@@ -365,7 +402,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       setPublished(false);
       setImageOrders((current) => ({
         ...current,
-        [galleryId]: [...(current[galleryId] ?? []), src],
+        [galleryId]: [...(current[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []), src],
       }));
       setPhotoAlts((current) => ({ ...current, [src]: alt }));
       setPhotoPreviews((current) => ({ ...current, [src]: compressed.preview }));
@@ -378,11 +415,17 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   function photosFor(galleryId: string): AdminPhoto[] {
     const gallery = data.galleries.find((item) => item.id === galleryId);
     const known = new Map(gallery?.images.map((image) => [image.src, image.alt]) ?? []);
-    return (imageOrders[galleryId] ?? []).map((src) => ({
+    return (imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []).map((src) => ({
       src,
-      alt: photoAlts[src] || known.get(src) || "Photo",
+      alt: photoAlts[src] ?? known.get(src) ?? "Photo",
       preview: photoPreviews[src],
     }));
+  }
+
+  function setPhotoAlt(_galleryId: string, src: string, alt: string) {
+    setPublished(false);
+    setError(null);
+    setPhotoAlts((current) => ({ ...current, [src]: alt }));
   }
 
   function moveImage(galleryId: string, index: number, direction: -1 | 1) {
@@ -841,9 +884,22 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       changes: changes.map((entry) => entry.change),
       descriptions: descriptionChanges.map(({ categoryId, notes }) => ({ categoryId, notes })),
       dimensions: toDimensionChanges(savedDimensions, dimensions),
+      articles: articles.map((item) => ({
+        categoryId: item.categoryId,
+        article: item.article,
+        reference: item.reference,
+        prixUnitaireHTVA: item.prixUnitaireHTVA,
+        ...(item.prixCamionCompletHTVA != null ? { prixCamionCompletHTVA: item.prixCamionCompletHTVA } : {}),
+        ...(item.metres ? { metresParRlx: item.metres } : {}),
+      })),
+      removals: removals.map((item) => ({ categoryId: item.categoryId, productId: item.id })),
       imageOrders: imageEdits.map((edit) => ({
         id: edit.id,
         srcs: imageOrders[edit.id] ?? [],
+        captions: (imageOrders[edit.id] ?? []).flatMap((src) => {
+          const alt = (photoAlts[src] ?? "").trim();
+          return alt ? [{ src, alt }] : [];
+        }),
         added: (imageOrders[edit.id] ?? [])
           .filter((src) => src.startsWith("/images/admin/"))
           .map((src) => ({ src, alt: photoAlts[src] || "Photo" })),
@@ -868,10 +924,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     if (pagesDirty && result.pagesSha != null) setPagesSha(result.pagesSha);
     if (pagesDirty) setSavedPages(pages);
     setSavedImageOrders(imageOrders);
+    setSavedPhotoAlts(photoAlts);
     setPhotoUploads({});
     setPhotoPreviews({});
-    setBaseline((current) =>
-      current.map((row) => {
+    setBaseline((current) => {
+      const next = current.map((row) => {
         const change = changes.find((entry) => entry.row.id === row.id)?.change;
         if (!change) return row;
         return {
@@ -884,28 +941,68 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           quantiteCarton: change.quantiteCarton != null ? String(change.quantiteCarton) : row.quantiteCarton,
           prixUnitaireHTVA: change.prixUnitaireHTVA,
           prixCamionCompletHTVA: change.prixCamionCompletHTVA ?? row.prixCamionCompletHTVA,
+          disponibilite: change.disponibilite !== undefined ? change.disponibilite : row.disponibilite,
         };
-      }),
-    );
+      });
+      const ids = new Set(next.map((row) => row.id));
+      const added = articles.map((item) => {
+        const inCategory = next.filter((row) => row.categoryId === item.categoryId);
+        const sibling =
+          [...inCategory].reverse().find((row) => sameArticleIdentity(row.article, item.article)) ??
+          inCategory.at(-1);
+        const pieces = sibling?.piecesPerPalette ?? null;
+        const pieceCount = pieces && /^\d+$/.test(pieces.trim()) ? Number(pieces) : null;
+        const palette = pieceCount != null && pieceCount > 1;
+        const row: AdminRow = {
+          id: articleProductId(item.categoryId, item.article, item.reference, ids),
+          categoryId: item.categoryId,
+          categoryTitle: item.categoryTitle,
+          format: sibling?.format ?? "standard_note",
+          article: item.article,
+          label: `${item.article} — ${item.reference}`,
+          reference: item.reference,
+          prixUnitaireHTVA: item.prixUnitaireHTVA,
+          truckEnabled: Boolean(sibling?.truckEnabled),
+          prixCamionCompletHTVA: sibling?.truckEnabled ? item.prixCamionCompletHTVA ?? null : null,
+          piecesPerPalette: sibling?.piecesPerPalette ?? null,
+          quantitePack: sibling?.quantitePack ?? null,
+          quantiteCarton: sibling?.quantiteCarton ?? null,
+          customerUnitPrice:
+            palette && pieceCount != null ? roundCents(item.prixUnitaireHTVA * pieceCount) : item.prixUnitaireHTVA,
+          customerUnitLabel: palette ? "palette" : sibling?.customerUnitLabel || "unité",
+          parentTitle: sibling?.parentTitle ?? null,
+          disponibilite: sibling?.disponibilite ?? "En stock",
+        };
+        ids.add(row.id);
+        return row;
+      });
+      return [...next, ...added].filter((row) => !removedIds.has(row.id));
+    });
+    setArticles([]);
+    setRemovals([]);
     setDescriptions((current) =>
       current.map((item) => {
         const next = descriptionChanges.find((entry) => entry.categoryId === item.categoryId);
         return next ? { ...item, notes: next.notes } : item;
       }),
     );
-    const publishedDimensions = dimensions.map((article) => ({
-      ...article,
-      lengths: article.lengths.map((length) => ({
-        ...length,
-        error: null,
-        diameters: length.diameters.map((diameter) => ({
-          ...diameter,
-          isNew: false,
-          templateProductId: null,
+    const publishedDimensions = dimensions.flatMap((article) => {
+      const lengths = article.lengths
+        .map((length) => ({
+          ...length,
           error: null,
-        })),
-      })),
-    }));
+          diameters: length.diameters
+            .filter((diameter) => !removedIds.has(diameter.productId))
+            .map((diameter) => ({
+              ...diameter,
+              isNew: false,
+              templateProductId: null,
+              error: null,
+            })),
+        }))
+        .filter((length) => length.diameters.length > 0);
+      return lengths.length > 0 ? [{ ...article, lengths }] : [];
+    });
     setDimensions(publishedDimensions);
     setSavedDimensions(publishedDimensions);
     setConfirming(false);
@@ -969,8 +1066,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         {(
           [
             ["prix", "Prix"],
-            ["photos", "Photos"],
             ["equestre", "Clôtures équestres"],
+            ["pdf", "PDF du devis"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -990,7 +1087,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       </div>
       )}
 
-      {area === "catalogue" && section !== "equestre" && (
+      {area === "catalogue" && section === "prix" && (
         <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
           <div>
             <label htmlFor="admin-search" className="mb-1.5 block text-sm font-medium text-forest-dark">
@@ -1015,11 +1112,29 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               onChange={(event) => setCategoryId(event.target.value)}
               className={fieldClass}
             >
-              {categoryOptions.map((group) => (
-                <option key={group.categoryId} value={group.categoryId}>
-                  {group.title}
-                </option>
-              ))}
+              {(() => {
+                const families: { title: string; items: typeof groups }[] = [];
+                for (const group of groups) {
+                  const title = group.parentTitle || "Autres gammes";
+                  const family = families.find((item) => item.title === title);
+                  if (family) family.items.push(group);
+                  else families.push({ title, items: [group] });
+                }
+                families.sort((left, right) => {
+                  if (left.title === "Autres gammes") return 1;
+                  if (right.title === "Autres gammes") return -1;
+                  return 0;
+                });
+                return families.map((family) => (
+                  <optgroup key={family.title} label={family.title}>
+                    {family.items.map((group) => (
+                      <option key={group.categoryId} value={group.categoryId}>
+                        {group.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ));
+              })()}
             </select>
           </div>
         </div>
@@ -1027,8 +1142,19 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
 
       <div className="mt-8">
         {area === "pose" ? (
+          <>
+          <PdfLayoutAdmin
+            documentId="pose"
+            zones={pages.pdfDocuments.pose}
+            onChange={(pose) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, pose } }));
+            }}
+          />
+          <div className="mt-8">
           <PageCopyEditor
-            intro="Modifiez les noms et les descriptions de la page Pose, et les choix du devis pose. Le client voit ces textes sur le site et dans sa demande."
+            intro="Modifiez les cartes de la page Pose. Le parcours du devis se règle juste en dessous, étape par étape."
             groups={[
               {
                 id: "poseProjects",
@@ -1042,15 +1168,24 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 hint: "Les autres activités affichées sous les réalisations.",
                 items: pages.poseActivities,
               },
-              {
-                id: "poseFences",
-                title: "Choix du devis pose",
-                hint: "Le nom et l'aide proposés quand le client décrit son projet.",
-                items: pages.poseFences,
-              },
             ]}
             onChange={updatePages}
           />
+          <div className="mt-8">
+            <PoseJourneyAdmin
+              journey={pages.poseJourney}
+              photosFor={photosFor}
+              onAddPhoto={addPhoto}
+              onRemovePhoto={removePhoto}
+              onChange={(poseJourney) => {
+                setPublished(false);
+                setError(null);
+                setPages((current) => ({ ...current, poseJourney }));
+              }}
+            />
+          </div>
+          </div>
+          </>
         ) : area === "materiel" ? (
           <MaterielAdmin
             machines={pages.materiel}
@@ -1060,10 +1195,33 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             onAddPhoto={addPhoto}
             onMovePhoto={moveImage}
             onRemovePhoto={removePhoto}
+            onAltPhoto={setPhotoAlt}
+          />
+        ) : section === "pdf" ? (
+          <PdfLayoutAdmin
+            documentId="catalogue"
+            zones={pages.pdfDocuments.catalogue}
+            onChange={(catalogue) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, catalogue } }));
+            }}
           />
         ) : section === "equestre" ? (
           <EquestreAdmin
             model={equestre}
+            photosFor={photosFor}
+            onAddPhoto={addPhoto}
+            onRemovePhoto={removePhoto}
+            onClearPhotos={(galleryIds) => {
+              setPublished(false);
+              setError(null);
+              setImageOrders((current) => {
+                const next = { ...current };
+                for (const id of galleryIds) next[id] = [];
+                return next;
+              });
+            }}
             onChange={(next) => {
               setPublished(false);
               setError(null);
@@ -1072,19 +1230,30 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           />
         ) : !activeCategory ? (
           <p className="text-bark-muted">Aucun article ne correspond.</p>
-        ) : section === "photos" ? (
-          <PhotoGalleryEditor
-            galleries={data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId)}
-            photos={Object.fromEntries(data.galleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
-            onMove={moveImage}
-            onRemove={removePhoto}
-            onAdd={addPhoto}
-          />
         ) : (
           <CategoryTable
             title={activeCategory.title}
             categoryId={activeCategory.categoryId}
-            rows={activeCategory.rows}
+            rows={activeCategory.rows.filter((row) => !removedIds.has(row.id))}
+            pendingRemovals={removals.filter((item) => item.categoryId === activeCategory.categoryId)}
+            onRemoveRow={(row) => {
+              setPublished(false);
+              setError(null);
+              setRemovals((current) =>
+                current.some((item) => item.id === row.id)
+                  ? current
+                  : [
+                      ...current,
+                      {
+                        id: row.id,
+                        categoryId: row.categoryId,
+                        categoryTitle: row.categoryTitle,
+                        label: row.label,
+                      },
+                    ],
+              );
+            }}
+            onUndoRemoval={(id) => setRemovals((current) => current.filter((item) => item.id !== id))}
             description={descriptionDrafts[activeCategory.categoryId] ?? ""}
             descriptionError={descriptionEvaluations.get(activeCategory.categoryId)?.error ?? null}
             onDescriptionChange={(value) => {
@@ -1111,6 +1280,25 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 }
               }
             }}
+            imageEditor={(() => {
+              const galleries = data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId);
+              if (galleries.length === 0) return null;
+              return (
+                <div className="mt-6">
+                  <h3 className="font-display text-lg font-semibold text-forest-dark">Photos</h3>
+                  <div className="mt-3">
+                    <PhotoGalleryEditor
+                      galleries={galleries}
+                      photos={Object.fromEntries(galleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
+                      onMove={moveImage}
+                      onRemove={removePhoto}
+                      onAdd={addPhoto}
+                      onAlt={setPhotoAlt}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
             dimensionEditor={
               <DimensionEditor
                 articles={dimensions.filter((item) => item.categoryId === activeCategory.categoryId)}
@@ -1123,6 +1311,48 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 onRemoveLength={onRemoveLength}
               />
             }
+            addition={
+              dimensions.some(
+                (item) => item.categoryId === activeCategory.categoryId && item.lengths.length > 0,
+              )
+                ? undefined
+                : {
+              pending: articles.filter((item) => item.categoryId === activeCategory.categoryId),
+              taken: baseline
+                .filter((row) => row.categoryId === activeCategory.categoryId)
+                .map((row) => ({
+                  article: row.article,
+                  reference: drafts[row.id]?.dimension ?? row.reference,
+                })),
+              templates: baseline
+                .filter((row) => row.categoryId === activeCategory.categoryId)
+                .map((row) => ({ article: row.article, truckEnabled: row.truckEnabled })),
+              suggestedArticle: activeCategory.rows.at(-1)?.article ?? "",
+              referencePlaceholder: activeCategory.rows.at(-1)?.reference || "Référence",
+              rollLength: activeCategory.format === "grillage",
+              onAdd: (item) => {
+                setPublished(false);
+                setError(null);
+                setArticles((current) => [
+                  ...current,
+                  {
+                    ...item,
+                    categoryId: activeCategory.categoryId,
+                    categoryTitle: activeCategory.title,
+                  },
+                ]);
+              },
+              onRemove: (article, reference) => {
+                setArticles((current) =>
+                  current.filter(
+                    (item) =>
+                      item.categoryId !== activeCategory.categoryId ||
+                      !sameArticleIdentity(item.article, article) ||
+                      !sameArticleIdentity(item.reference, reference),
+                  ),
+                );
+              },
+            }}
           />
         )}
       </div>
@@ -1176,7 +1406,23 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                   <p className="font-medium text-forest-dark">
                     Photos{edit.label !== "Photos" ? ` — ${edit.label}` : ""}
                   </p>
-                  <p className="text-bark-muted">Ordre des photos modifié</p>
+                  <p className="text-bark-muted">Photos ou légendes modifiées</p>
+                </li>
+              ))}
+              {removals.map((item) => (
+                <li key={item.id} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Retrait — {item.categoryTitle}</p>
+                  <p className="text-bark-muted">{item.label}</p>
+                </li>
+              ))}
+              {articles.map((item) => (
+                <li key={`${item.categoryId}-${item.article}-${item.reference}`} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Nouvel article — {item.categoryTitle}</p>
+                  <p className="text-bark-muted">
+                    {item.article} — {item.reference} · {formatPrice(item.prixUnitaireHTVA)} HTVA
+                    {item.prixCamionCompletHTVA != null ? ` · camion ${formatPrice(item.prixCamionCompletHTVA)}` : ""}
+                    {item.metres ? ` · ${item.metres}` : ""}
+                  </p>
                 </li>
               ))}
               {dimensionEdits.map((edit) => (
@@ -1243,6 +1489,12 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                         {formatPrice(change.prixCamionCompletHTVA)}
                       </>
                     )}
+                    {change.disponibilite !== undefined && (
+                      <>
+                        <br />
+                        Disponibilité : {row.disponibilite || "Non indiqué"} → {change.disponibilite || "Non indiqué"}
+                      </>
+                    )}
                   </p>
                 </li>
               ))}
@@ -1266,6 +1518,9 @@ function CategoryTable({
   title,
   categoryId,
   rows,
+  pendingRemovals,
+  onRemoveRow,
+  onUndoRemoval,
   description,
   descriptionError,
   onDescriptionChange,
@@ -1280,11 +1535,15 @@ function CategoryTable({
   onCarton,
   onStructuredQuantity,
   dimensionEditor,
+  addition,
   imageEditor,
 }: {
   title: string;
   categoryId: string;
   rows: AdminRow[];
+  pendingRemovals: { id: string; label: string }[];
+  onRemoveRow: (row: AdminRow) => void;
+  onUndoRemoval: (id: string) => void;
   description: string;
   descriptionError: string | null;
   onDescriptionChange: (value: string) => void;
@@ -1299,6 +1558,16 @@ function CategoryTable({
   onCarton: (row: AdminRow, value: string) => void;
   onStructuredQuantity: (productId: string, value: string) => void;
   dimensionEditor?: ReactNode;
+  addition?: {
+    pending: ArticleDraft[];
+    taken: { article: string; reference: string }[];
+    templates: { article: string; truckEnabled: boolean }[];
+    suggestedArticle: string;
+    referencePlaceholder: string;
+    rollLength: boolean;
+    onAdd: (item: ArticleDraft) => void;
+    onRemove: (article: string, reference: string) => void;
+  };
   imageEditor?: ReactNode;
 }) {
   const showTruck = rows.some((row) => row.truckEnabled);
@@ -1321,11 +1590,36 @@ function CategoryTable({
         </p>
         {descriptionError && <p className="mt-1 text-xs text-terracotta">{descriptionError}</p>}
       </div>
+      {addition && (
+        <ArticleAdder
+          key={categoryId}
+          pending={addition.pending}
+          taken={addition.taken}
+          templates={addition.templates}
+          suggestedArticle={addition.suggestedArticle}
+          referencePlaceholder={addition.referencePlaceholder}
+          rollLength={addition.rollLength}
+          onAdd={addition.onAdd}
+          onRemove={addition.onRemove}
+        />
+      )}
+      {pendingRemovals.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {pendingRemovals.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+              <span className="text-forest-dark">{item.label} sera retiré du catalogue.</span>
+              <button type="button" onClick={() => onUndoRemoval(item.id)} className="text-sm font-medium text-forest hover:underline">
+                Annuler
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {imageEditor}
       {dimensionEditor}
       <p className="mt-4 text-sm text-bark-muted">
         Pour chaque article : la dénomination, la dimension et la quantité se retrouvent sur le devis PDF.
-        Indiquez aussi le prix HTVA, ou Sur demande si vous ne le connaissez pas encore.
+        Masqué le retire du site et des devis. Retirer du catalogue le supprime.
       </p>
       <div className="mt-3 overflow-x-auto rounded-xl border border-sand-300 bg-white">
         <table className="w-full min-w-[44rem] text-left text-sm">
@@ -1379,6 +1673,13 @@ function CategoryTable({
                     {fieldErrors?.labelError && (
                       <p className="mt-1 text-xs text-terracotta">{fieldErrors.labelError}</p>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => onRemoveRow(row)}
+                      className="mt-3 text-sm font-medium text-terracotta hover:underline"
+                    >
+                      Retirer du catalogue
+                    </button>
                     <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`dimension-${row.id}`}>
                       Dimension
                       <input
@@ -1469,6 +1770,22 @@ function CategoryTable({
                         )}
                       </>
                     )}
+                    <label className="mt-3 block text-xs font-medium text-forest-dark" htmlFor={`availability-${row.id}`}>
+                      Disponibilité
+                      <select
+                        id={`availability-${row.id}`}
+                        value={draft.availability ?? ""}
+                        onChange={(event) => onChange(row.id, { availability: event.target.value })}
+                        className={cn(fieldClass, "mt-1")}
+                      >
+                        <option value="">Non indiqué</option>
+                        {AVAILABILITY_VALUES.map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </td>
                   {showTruck && (
                     <td className="px-3 py-3 align-top">
