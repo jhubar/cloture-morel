@@ -2,6 +2,7 @@
 
 import { TextField } from "@/components/forms/FormField";
 import { ReviewSummary } from "@/components/forms/installation/ReviewSummary";
+import { getPoseJourney } from "@/lib/pose-journey";
 import type { InstallationFormState } from "@/components/forms/installation/types";
 
 interface StepContactProps {
@@ -22,8 +23,11 @@ export function StepContact({ state, errors, onChange }: StepContactProps) {
 
       <fieldset className="space-y-4">
         <legend className="text-sm font-semibold uppercase tracking-wider text-bark-muted">
-          Vos coordonnées
+          {getPoseJourney().steps.find((step) => step.id === "contact")?.label || "Vos coordonnées"}
         </legend>
+        <p className="text-sm text-bark-muted">
+          {getPoseJourney().contactIntro}
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Prénom"

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Info, Plus, Wand2, X } from "lucide-react";
 import {
-  FENCE_TYPES,
   getFenceType,
   getMeasureLabel,
   getMeasurePlaceholder,
@@ -12,6 +11,7 @@ import {
   createProjectLine,
   type ProjectLine,
 } from "@/lib/installation-project";
+import { getPoseJourney, poseFenceImage } from "@/lib/pose-journey";
 import { TextField } from "@/components/forms/FormField";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { FenceGuide } from "@/components/forms/installation/FenceGuide";
@@ -24,8 +24,12 @@ interface ProjectLineBuilderProps {
   error?: string;
 }
 
-const NON_ADVISORY = FENCE_TYPES.filter((t) => !t.advisory);
-const ADVISORY = FENCE_TYPES.filter((t) => t.advisory);
+function journeyFences() {
+  return getPoseJourney().fences.flatMap((fence) => {
+    const type = getFenceType(fence.id);
+    return type ? [type] : [];
+  });
+}
 
 export function ProjectLineBuilder({
   lines,
@@ -67,13 +71,16 @@ export function ProjectLineBuilder({
   };
 
   // Recommended-first ordering for the picker grid.
+  const types = journeyFences();
+  const nonAdvisory = types.filter((type) => !type.advisory);
+  const advisory = types.filter((type) => type.advisory);
   const safeRecommendedIds = Array.isArray(recommendedIds) ? recommendedIds : [];
   const recSet = new Set(safeRecommendedIds);
   const orderedTypes = [
     ...safeRecommendedIds
-      .map((id) => NON_ADVISORY.find((t) => t.id === id))
-      .filter((t): t is (typeof NON_ADVISORY)[number] => Boolean(t)),
-    ...NON_ADVISORY.filter((t) => !recSet.has(t.id)),
+      .map((id) => nonAdvisory.find((type) => type.id === id))
+      .filter((type): type is (typeof nonAdvisory)[number] => Boolean(type)),
+    ...nonAdvisory.filter((type) => !recSet.has(type.id)),
   ];
 
   const showGuide = lines.length === 0 && !pickerOpen;
@@ -98,9 +105,9 @@ export function ProjectLineBuilder({
                       {type?.image ? (
                         <ImageSlot
                           slot={{
-                            src: type.image,
-                            alt: type.imageAlt || line.typeLabel,
-                            hint: type.image,
+                        src: poseFenceImage(type.id, line.typeLabel).src,
+                        alt: type.imageAlt || line.typeLabel,
+                        hint: type.image ?? "",
                           }}
                           className="h-full w-full"
                           sizes="48px"
@@ -123,6 +130,25 @@ export function ProjectLineBuilder({
                   </button>
                 </div>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                  {line.asksHeight && (
+                    <TextField
+                      label="Hauteur (cm)"
+                      name={`line-height-${index}`}
+                      type="number"
+                      min={0}
+                      step="1"
+                      required
+                      placeholder="Ex. 100"
+                      value={line.height && line.height > 0 ? String(line.height) : ""}
+                      onChange={(e) => {
+                        const parsed = Number(e.target.value.replace(",", "."));
+                        updateLine(index, {
+                          height: Number.isFinite(parsed) && parsed > 0 ? parsed : 0,
+                        });
+                      }}
+                      error={line.height && line.height > 0 ? undefined : "Indiquez la hauteur du grillage."}
+                    />
+                  )}
                   <TextField
                     label={getMeasureLabel(line.measureKind)}
                     name={`line-amount-${index}`}
@@ -194,10 +220,9 @@ export function ProjectLineBuilder({
           <div className="mb-3 flex items-start gap-2 rounded-lg border border-sage/40 bg-sage-soft/30 px-3 py-2.5 text-xs leading-relaxed text-forest">
             <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
-              Choisissez le projet qui ressemble le plus au vôtre. Pas besoin de
-              connaître les poteaux, hauteurs ou barrières :{" "}
-              <strong className="font-semibold">Nicolas affine tout avec vous</strong>{" "}
-              ensuite. Une idée de la longueur suffit pour démarrer.
+              Choisissez le projet qui ressemble le plus au vôtre. Pour le grillage,
+              indiquez la hauteur et la longueur.{" "}
+              <strong className="font-semibold">Nicolas affine le reste avec vous</strong>.
             </p>
           </div>
 
@@ -220,7 +245,7 @@ export function ProjectLineBuilder({
                   <div className="relative aspect-[4/3] w-full overflow-hidden">
                     <ImageSlot
                       slot={{
-                        src: type.image,
+                        src: poseFenceImage(type.id, type.label).src,
                         alt: type.imageAlt || type.label,
                         hint: type.image ?? "",
                       }}
@@ -238,6 +263,11 @@ export function ProjectLineBuilder({
                     <span className="mt-1 block flex-1 text-xs text-bark-muted">
                       {type.forWhom}
                     </span>
+                    {getPoseJourney().fences.find((fence) => fence.id === type.id)?.materials && (
+                      <span className="mt-1 block text-xs text-forest-dark">
+                        Matériel : {getPoseJourney().fences.find((fence) => fence.id === type.id)?.materials}
+                      </span>
+                    )}
                     <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-terracotta transition-colors group-hover:text-terracotta-dark">
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       Choisir ce projet
@@ -249,7 +279,7 @@ export function ProjectLineBuilder({
           </div>
 
           {/* Guided fallback */}
-          {ADVISORY.map((type) => {
+          {advisory.map((type) => {
             const Icon = type.icon;
             return (
               <button

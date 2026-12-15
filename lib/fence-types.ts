@@ -1,3 +1,5 @@
+import { applyFenceCopy } from "@/lib/page-copy";
+import { getPoseJourney } from "@/lib/pose-journey";
 import {
   DoorOpen,
   EyeOff,
@@ -28,6 +30,8 @@ export interface FenceType {
   label: string;
   icon: LucideIcon;
   measureKind: MeasureKind;
+  /** Grillage : le client indique aussi la hauteur, en centimètres. */
+  asksHeight?: boolean;
   /** Short helper shown under the label to guide the choice. */
   helper: string;
   /** Representative photo (public path) to help the visitor recognise it. */
@@ -130,7 +134,30 @@ export const FENCE_TYPES: FenceType[] = [
 const FENCE_TYPE_BY_ID = new Map(FENCE_TYPES.map((t) => [t.id, t]));
 
 export function getFenceType(id: string): FenceType | undefined {
-  return FENCE_TYPE_BY_ID.get(id);
+  const journey = getPoseJourney();
+  const extra = [...journey.fences, ...journey.hiddenFences].find((fence) => fence.id === id && !fence.builtin);
+  if (extra) {
+    return {
+      id: extra.id,
+      label: extra.label,
+      icon: HelpCircle,
+      measureKind: extra.measureKind,
+      asksHeight: extra.asksHeight,
+      helper: extra.helper,
+      image: extra.image,
+      imageAlt: extra.label,
+      forWhom: extra.forWhom,
+    };
+  }
+  const type = FENCE_TYPE_BY_ID.get(id);
+  if (!type) return undefined;
+  const overlay = [...journey.fences, ...journey.hiddenFences].find((fence) => fence.id === id);
+  const copy = applyFenceCopy(id, overlay?.label || type.label, overlay?.helper || type.helper);
+  const forWhom = overlay?.forWhom || type.forWhom;
+  const asksHeight = overlay?.asksHeight === true && (overlay?.measureKind ?? type.measureKind) !== "quantity";
+  const measureKind = overlay?.measureKind ?? type.measureKind;
+  if (copy.label === type.label && copy.helper === type.helper && forWhom === type.forWhom && !asksHeight && measureKind === type.measureKind) return type;
+  return { ...type, label: copy.label, helper: copy.helper, forWhom, asksHeight, measureKind };
 }
 
 export function getMeasureLabel(kind: MeasureKind): string {

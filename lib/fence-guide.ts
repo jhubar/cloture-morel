@@ -1,3 +1,4 @@
+import { recommendPose } from "@/lib/pose-journey";
 import {
   Bird,
   DoorOpen,
@@ -171,17 +172,10 @@ export function recommendFenceTypes(
   goalId: string,
   animalId?: string,
 ): Recommendation {
-  if (goalId === "animaux") {
-    if (animalId && ANIMAL_RECOMMENDATIONS[animalId]) {
-      return ANIMAL_RECOMMENDATIONS[animalId];
-    }
-    return ANIMAL_RECOMMENDATIONS.autres;
-  }
-  return (
-    GOAL_RECOMMENDATIONS[goalId] ?? {
-      fenceTypeIds: [],
-      reason: "",
-      usageHint: "",
-    }
-  );
+  const recommendation = recommendPose(goalId, animalId);
+  return {
+    fenceTypeIds: recommendation.fenceTypeIds,
+    reason: recommendation.reason,
+    usageHint: recommendation.usageHint,
+  };
 }

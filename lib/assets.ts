@@ -1,7 +1,12 @@
 /**
  * Image slots — chemins vers les photos optimisées dans public/images/site/
  * Toutes les images ont été converties en WebP via doc/scripts/optimize_images.py
+ * L'ordre affiché peut être surchargé par data/image-order.json (page admin).
  */
+
+import { isEquestreOptionGallery } from "@/lib/equestre-photos";
+import { composeGallery, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
+import { isPoseFenceGallery, poseFenceCanonicalSrcs } from "@/lib/pose-journey";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -458,6 +463,26 @@ const categoryImagesBySelectionKey: Record<
         "Consommable Stockade",
         [1, 2],
       ),
+      "Clames 33 mm": seq(
+        `${MAT}/outils-et-accessoires/stockade/consommables`,
+        "Clames Stockade 33 mm",
+        [1, 2],
+      ),
+      "Clames 40 mm": seq(
+        `${MAT}/outils-et-accessoires/stockade/consommables`,
+        "Clames Stockade 40 mm",
+        [1, 2],
+      ),
+      "Cartouche de gaz": seq(
+        `${MAT}/outils-et-accessoires/stockade/consommables`,
+        "Cartouche de gaz Stockade",
+        [1, 2],
+      ),
+      "Carton de cartouches de gaz": seq(
+        `${MAT}/outils-et-accessoires/stockade/consommables`,
+        "Carton de cartouches de gaz Stockade",
+        [1, 2],
+      ),
       "Easy Petrol Post Driver 50 CC": seq(
         `${MAT}/outils-et-accessoires/enfonce-pieux-thermique/50-cc`,
         "Enfonce-pieux thermique 50 CC",
@@ -472,7 +497,7 @@ const categoryImagesBySelectionKey: Record<
       "Pour mini pelles et autres": seq(
         `${MAT}/outils-et-accessoires/derouleuses-de-grillage`,
         "Dérouleuse de grillage",
-        [1, 2, 3, 4, 5, 6, 7, 8],
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
       ),
       "Cloche de battage pour brise roche": seq(
         `${MAT}/outils-et-accessoires/cloche-pour-brise-roche`,
@@ -546,8 +571,17 @@ function isCatalogRecapOrTechnicalImage(src: string | null): boolean {
 
 /** Retourne la galerie d'images d'une catégorie (produit uniquement, sans récap). */
 export function getCategoryImages(categoryId: string): ImageSlot[] {
-  return (categoryImages[categoryId] ?? []).filter(
-    (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
+  const images = (categoryImages[categoryId] ?? []).filter(
+    (slot) => slot.src && !isCatalogRecapOrTechnicalImage(slot.src),
+  );
+  return composeGallery(images, savedImageLibrary(), categoryId);
+}
+
+function orderedSelectionGallery(categoryId: string, label: string, images: ImageSlot[]): ImageSlot[] {
+  return composeGallery(
+    images.filter((slot) => slot.src),
+    savedImageLibrary(),
+    `${categoryId}::${label}`,
   );
 }
 
@@ -565,14 +599,140 @@ export function getCategoryImagesForSelection(
   const keysToTry = config.lookupKeys ?? [config.axisKey];
   for (const key of keysToTry) {
     const value = selection[key]?.trim();
-    if (value && config.galleries[value]) return config.galleries[value];
+    if (value && config.galleries[value]) {
+      return orderedSelectionGallery(categoryId, value, config.galleries[value]);
+    }
   }
 
   const axisValue = selection[config.axisKey]?.trim();
-  if (axisValue && config.galleries[axisValue]) return config.galleries[axisValue];
+  if (axisValue && config.galleries[axisValue]) {
+    return orderedSelectionGallery(categoryId, axisValue, config.galleries[axisValue]);
+  }
 
-  const fallback = Object.values(config.galleries)[0];
-  return fallback ?? [];
+  const fallback = Object.entries(config.galleries)[0];
+  return fallback ? orderedSelectionGallery(categoryId, fallback[0], fallback[1]) : [];
+}
+
+export interface AdminGallery {
+  id: string;
+  categoryId: string;
+  label: string;
+  /** Index de la photo utilisée comme vignette. */
+  coverIndex: number;
+  images: { src: string; alt: string }[];
+}
+
+function visibleSlots(slots: ImageSlot[]): { src: string; alt: string }[] {
+  return slots.flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+}
+
+function coverIndexFor(categoryId: string, count: number): number {
+  return categoryGalleryFit[categoryId] === "contain" && count > 1 ? 1 : 0;
+}
+
+/** Photos dans l'ordre du code, sans la surcharge d'ordre. */
+export function galleryCanonicalSrcs(galleryId: string): string[] | null {
+  if (galleryId.startsWith("materiel::")) {
+    return materielCanonicalSrcs(galleryId.slice("materiel::".length));
+  }
+  if (isEquestreOptionGallery(galleryId)) return [];
+  if (isPoseFenceGallery(galleryId)) return poseFenceCanonicalSrcs(galleryId);
+  const separator = galleryId.indexOf("::");
+  if (separator === -1) {
+    const images = (categoryImages[galleryId] ?? []).filter(
+      (slot) => slot.src && !isCatalogRecapOrTechnicalImage(slot.src),
+    );
+    return images.length > 0 ? images.map((slot) => slot.src as string) : null;
+  }
+  const categoryId = galleryId.slice(0, separator);
+  const label = galleryId.slice(separator + 2);
+  const images = categoryImagesBySelectionKey[categoryId]?.galleries[label];
+  if (!images) return null;
+  const srcs = images.flatMap((slot) => (slot.src ? [slot.src] : []));
+  return srcs.length > 0 ? srcs : null;
+}
+
+/** Galeries que le client voit, dans l'ordre enregistré. */
+export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()): AdminGallery[] {
+  const categoryIds = new Set([
+    ...Object.keys(categoryImages),
+    ...Object.keys(categoryImagesBySelectionKey),
+  ]);
+  const galleries: AdminGallery[] = [];
+
+  for (const categoryId of categoryIds) {
+    const config = categoryImagesBySelectionKey[categoryId];
+    if (config) {
+      for (const [label, slots] of Object.entries(config.galleries)) {
+        const canonical = visibleSlots(slots);
+        const images = composeGallery(canonical, library, `${categoryId}::${label}`);
+        if (canonical.length === 0 && images.length === 0) continue;
+        galleries.push({
+          id: `${categoryId}::${label}`,
+          categoryId,
+          label,
+          coverIndex: coverIndexFor(categoryId, images.length),
+          images,
+        });
+      }
+      continue;
+    }
+
+    const canonical = visibleSlots(
+      (categoryImages[categoryId] ?? []).filter(
+        (slot) => !isCatalogRecapOrTechnicalImage(slot.src),
+      ),
+    );
+    const images = composeGallery(canonical, library, categoryId);
+    if (canonical.length === 0 && images.length === 0) continue;
+    galleries.push({
+      id: categoryId,
+      categoryId,
+      label: "Photos",
+      coverIndex: coverIndexFor(categoryId, images.length),
+      images,
+    });
+  }
+
+  for (const machineId of MATERIEL_MACHINE_IDS) {
+    const id = `materiel::${machineId}`;
+    const canonical = materielCanonicalImages(machineId);
+    const images = composeGallery(canonical, library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    if (canonical.length === 0 && images.length === 0) continue;
+    galleries.push({
+      id,
+      categoryId: "page-materiel",
+      label: "Photos",
+      coverIndex: 0,
+      images,
+    });
+  }
+
+  const extraGalleryIds = new Set<string>();
+  for (const record of [library.added, library.galleries, library.removed]) {
+    for (const id of Object.keys(record)) {
+      if (id.startsWith("materiel::materiel-") || isEquestreOptionGallery(id) || isPoseFenceGallery(id)) extraGalleryIds.add(id);
+    }
+  }
+  for (const id of extraGalleryIds) {
+    const images = composeGallery<{ src: string | null; alt: string }>([], library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    if (images.length === 0) continue;
+    const equestre = isEquestreOptionGallery(id);
+    const pose = isPoseFenceGallery(id);
+    galleries.push({
+      id,
+      categoryId: pose ? "page-pose" : equestre ? "page-equestre" : "page-materiel",
+      label: "Photos",
+      coverIndex: 0,
+      images,
+    });
+  }
+
+  return galleries;
 }
 
 /** Mode d'affichage de la vignette galerie (cover par défaut). */
@@ -719,7 +879,7 @@ export const materielStockadeImages: ImageSlot[] = seq(
 export const materielDerouleuseImages: ImageSlot[] = seq(
   `${OUTILS}/derouleuses-de-grillage`,
   "Dérouleuse de grillage",
-  [1, 2, 3, 4, 5, 6, 7, 8],
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 );
 
 /** Transport & logistique (Manitou, camions). */
@@ -749,3 +909,58 @@ export const materielAtelierImages: ImageSlot[] = seq(
   "Atelier de soudure",
   [1, 2, 3, 4, 5, 6, 7, 8],
 );
+
+/** Bacs en acier corten (atelier / ferronnerie). */
+export const materielBacsCortenImages: ImageSlot[] = seq(
+  `${OUTILS}/atelier-soudure/ferronnerie/bacs-corten`,
+  "Bac en acier corten",
+  [1, 2],
+);
+
+const MATERIEL_MACHINE_IDS = [
+  "autoporteur",
+  "pelle-foresterie",
+  "enfonce-pieux-hydraulique",
+  "derouleuses",
+  "stockade",
+  "transport",
+  "preparation-chantier",
+  "deneigement",
+  "location",
+  "atelier",
+] as const;
+
+function visibleMachineImages(slots: ImageSlot[], extra: ImageSlot[] = []): { src: string; alt: string }[] {
+  return [...slots, ...extra].flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+}
+
+/** Photos d'origine d'une fiche Matériel. Une fiche ajoutée n'en a pas. */
+export function materielCanonicalImages(machineId: string): { src: string; alt: string }[] {
+  const stockadeExtra: ImageSlot[] = [
+    { src: `${MAT}/outils-et-accessoires/stockade/consommables/1.webp`, alt: "Consommables Stockade — vue 1", hint: "" },
+    { src: `${MAT}/outils-et-accessoires/stockade/consommables/2.webp`, alt: "Consommables Stockade — vue 2", hint: "" },
+  ];
+  const table: Record<string, ImageSlot[]> = {
+    autoporteur: materielAutoporteurImages,
+    "pelle-foresterie": materielPelleForesterieImages,
+    "enfonce-pieux-hydraulique": materielEnfoncePieuxHydrauliqueImages,
+    derouleuses: materielDerouleuseImages,
+    stockade: [...materielStockadeImages, ...stockadeExtra],
+    transport: materielTransportImages,
+    "preparation-chantier": materielPreparationChantierImages,
+    deneigement: materielDeneigementImages,
+    location: materielEnfonceusesImages,
+    atelier: materielAtelierImages,
+  };
+  return visibleMachineImages(table[machineId] ?? []);
+}
+
+export function materielGalleryId(machineId: string): string {
+  return `materiel::${machineId}`;
+}
+
+function materielCanonicalSrcs(machineId: string): string[] | null {
+  if (/^materiel-[a-z0-9-]{2,60}$/.test(machineId)) return [];
+  if (!MATERIEL_MACHINE_IDS.includes(machineId as (typeof MATERIEL_MACHINE_IDS)[number])) return null;
+  return materielCanonicalImages(machineId).map((image) => image.src);
+}

@@ -4,18 +4,12 @@ import { useRef, useState } from "react";
 import { ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { SelectField, TextAreaField } from "@/components/forms/FormField";
 import { compressImage } from "@/components/forms/installation/photo-utils";
+import { getPoseJourney } from "@/lib/pose-journey";
 import type {
   InstallationFormState,
   PhotoFile,
   PhotoKind,
 } from "@/components/forms/installation/types";
-
-const timingOptions = [
-  { value: "Dès que possible", label: "Dès que possible" },
-  { value: "Dans les 3 mois", label: "Dans les 3 mois" },
-  { value: "Dans les 6 mois", label: "Dans les 6 mois" },
-  { value: "Pas de date précise", label: "Pas de date précise" },
-];
 
 const MAX_PHOTOS = 6;
 
@@ -161,23 +155,25 @@ export function StepPhotos({ state, errors, onChange }: StepPhotosProps) {
     onChange({ photos: state.photos.filter((p) => p !== photo) });
   };
 
+  const photos = getPoseJourney();
+  const photoStep = photos.steps.find((step) => step.id === "photos");
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <p className="text-sm font-semibold uppercase tracking-wider text-bark-muted">
-          Photos du projet
+          {photoStep?.label || "Photos du projet"}
         </p>
         <p className="text-xs text-bark-muted">
-          Une vue aérienne et des photos du terrain sont indispensables pour
-          établir un devis précis. Max&nbsp;{MAX_PHOTOS} photos, 15&nbsp;Mo
+          {photos.photoIntro || photoStep?.intro} Max&nbsp;{MAX_PHOTOS} photos, 15&nbsp;Mo
           chacune — compressées automatiquement.
         </p>
       </div>
 
       <PhotoZone
         kind="aerienne"
-        title="Vue aérienne"
-        description="Capture depuis Géoportail, Google Earth ou Google Maps, avec le tracé souhaité si possible."
+        title={photos.aerialTitle}
+        description={photos.aerialText}
         photos={aerialPhotos}
         totalCount={state.photos.length}
         error={errors.photosAerienne}
@@ -188,8 +184,8 @@ export function StepPhotos({ state, errors, onChange }: StepPhotosProps) {
 
       <PhotoZone
         kind="terrain"
-        title="Photos du terrain"
-        description="Vues du terrain sous plusieurs angles : limites, accès, végétation, dénivelé."
+        title={photos.terrainTitle}
+        description={photos.terrainText}
         photos={terrainPhotos}
         totalCount={state.photos.length}
         error={errors.photosTerrain}
@@ -208,7 +204,7 @@ export function StepPhotos({ state, errors, onChange }: StepPhotosProps) {
           label="Délai souhaité (optionnel)"
           name="timing"
           placeholder="Sélectionnez…"
-          options={timingOptions}
+          options={getPoseJourney().timingOptions.map((label) => ({ value: label, label }))}
           value={state.timing}
           onChange={(e) => onChange({ timing: e.target.value })}
           error={errors.timing}

@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { MaterialsQuote } from "@/lib/quote";
+import { catalogueCell, fieldEnabled, getPdfDocuments, visibleFields } from "@/lib/pdf-documents";
 import { formatEURForPdf } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -113,6 +114,28 @@ const styles = StyleSheet.create({
 export function MaterialsQuotePdf({ quote }: { quote: MaterialsQuote }) {
   const { customer } = quote;
   const fullName = `${customer.firstName} ${customer.lastName}`;
+  const layout = getPdfDocuments().catalogue;
+  const header = visibleFields(layout, "en-tete");
+  const buyer = visibleFields(layout, "demandeur");
+  const seller = visibleFields(layout, "fournisseur");
+  const columns = visibleFields(layout, "lignes");
+  const show = (zoneId: string, fieldId: string) => fieldEnabled(layout, zoneId, fieldId);
+  const title = header.find((field) => field.id === "titre")?.label || "DEMANDE DE DEVIS";
+  const buyerValue: Record<string, string> = {
+    nom: fullName,
+    societe: customer.company ?? "",
+    tva: customer.vatNumber ? `TVA : ${customer.vatNumber}` : "",
+    adresse: customer.address,
+    email: customer.email,
+    telephone: customer.phone,
+  };
+  const sellerValue: Record<string, string> = {
+    nom: site.name,
+    adresse: `${site.address.street}, ${site.address.city}`,
+    email: site.email,
+    telephone: site.phone,
+    tva: `TVA : ${site.vatNumber}`,
+  };
 
   return (
     <Document
@@ -121,117 +144,98 @@ export function MaterialsQuotePdf({ quote }: { quote: MaterialsQuote }) {
       subject="Demande de devis matériaux"
     >
       <Page size="A4" style={styles.page}>
-        {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.brand}>{site.name}</Text>
-            <Text style={styles.brandSub}>{site.tagline}</Text>
-            <Text style={styles.brandSub}>
-              {site.address.street}, {site.address.city}
-            </Text>
+            {show("en-tete", "marque") ? <Text style={styles.brand}>{site.name}</Text> : null}
+            {show("en-tete", "slogan") ? <Text style={styles.brandSub}>{site.tagline}</Text> : null}
+            {show("en-tete", "adresse") ? (
+              <Text style={styles.brandSub}>
+                {site.address.street}, {site.address.city}
+              </Text>
+            ) : null}
           </View>
           <View style={styles.docMeta}>
-            <Text style={styles.docTitle}>DEMANDE DE DEVIS</Text>
-            <Text style={styles.docRef}>Réf. {quote.reference}</Text>
-            <Text style={styles.docRef}>{quote.date}</Text>
+            {show("en-tete", "titre") ? <Text style={styles.docTitle}>{title}</Text> : null}
+            {show("en-tete", "reference") ? <Text style={styles.docRef}>Réf. {quote.reference}</Text> : null}
+            {show("en-tete", "date") ? <Text style={styles.docRef}>{quote.date}</Text> : null}
           </View>
         </View>
 
-        {/* Parties */}
         <View style={styles.twoCol}>
           <View style={styles.block}>
-            <Text style={styles.blockTitle}>Demandeur</Text>
-            <Text style={styles.line}>{fullName}</Text>
-            {customer.company ? <Text style={styles.line}>{customer.company}</Text> : null}
-            {customer.vatNumber ? (
-              <Text style={[styles.line, styles.muted]}>TVA : {customer.vatNumber}</Text>
-            ) : null}
-            <Text style={styles.line}>{customer.address}</Text>
-            <Text style={[styles.line, styles.muted]}>{customer.email}</Text>
-            <Text style={[styles.line, styles.muted]}>{customer.phone}</Text>
+            {buyer.length > 0 ? <Text style={styles.blockTitle}>Demandeur</Text> : null}
+            {buyer.map((field) =>
+              buyerValue[field.id] ? (
+                <Text key={field.id} style={styles.line}>
+                  {buyerValue[field.id]}
+                </Text>
+              ) : null,
+            )}
           </View>
           <View style={styles.block}>
-            <Text style={styles.blockTitle}>Fournisseur</Text>
-            <Text style={styles.line}>{site.name}</Text>
-            <Text style={styles.line}>{site.address.street}</Text>
-            <Text style={styles.line}>{site.address.city}</Text>
-            <Text style={[styles.line, styles.muted]}>{site.email}</Text>
-            <Text style={[styles.line, styles.muted]}>{site.phone}</Text>
-            <Text style={[styles.line, styles.muted]}>TVA : {site.vatNumber}</Text>
+            {seller.length > 0 ? <Text style={styles.blockTitle}>Fournisseur</Text> : null}
+            {seller.map((field) =>
+              sellerValue[field.id] ? (
+                <Text key={field.id} style={styles.line}>
+                  {sellerValue[field.id]}
+                </Text>
+              ) : null,
+            )}
           </View>
         </View>
 
-        {/* Table */}
-        <View style={styles.tableHead}>
-          <Text style={styles.cReference}>Référence</Text>
-          <Text style={styles.cQty}>Qté</Text>
-          <Text style={styles.cUnit}>P.U. HTVA</Text>
-          <Text style={styles.cTotal}>Total HTVA</Text>
-        </View>
+        {columns.length > 0 ? (
+          <View style={styles.tableHead}>
+            {columns.map((field) => (
+              <Text key={field.id} style={{ width: `${100 / columns.length}%`, textAlign: field.id === "denomination" || field.id === "gamme" || field.id === "dimension" || field.id === "conditionnement" ? "left" : "right" }}>
+                {field.label}
+              </Text>
+            ))}
+          </View>
+        ) : null}
         {quote.lines.map((line, i) => (
           <View key={i} style={styles.row} wrap={false}>
-            <View style={styles.cReference}>
-              <Text>{line.reference}</Text>
-              <Text style={styles.category}>
-                {line.category}
-                {line.piecesPerPalette
-                  ? ` · palette de ${line.piecesPerPalette} pièces`
-                  : line.piecesPerPack
-                    ? line.packUnit === "carton"
-                      ? ` · carton de ${line.piecesPerPack} pièces`
-                      : ` · sachet de ${line.piecesPerPack} pièces`
-                    : ""}
+            {columns.map((field) => (
+              <Text key={field.id} style={{ width: `${100 / columns.length}%`, textAlign: field.id === "denomination" || field.id === "gamme" || field.id === "dimension" || field.id === "conditionnement" ? "left" : "right" }}>
+                {catalogueCell(line, field.id, formatEURForPdf)}
               </Text>
-            </View>
-            <Text style={styles.cQty}>
-              {line.quantity}
-              {line.piecesPerPalette
-                ? " pal."
-                : line.piecesPerPack
-                  ? line.packUnit === "carton"
-                    ? " cart."
-                    : " sach."
-                  : ""}
-            </Text>
-            <Text style={styles.cUnit}>
-              {line.unitPrice !== null ? formatEURForPdf(line.unitPrice) : "Sur demande"}
-            </Text>
-            <Text style={styles.cTotal}>
-              {line.lineTotal !== null ? formatEURForPdf(line.lineTotal) : "—"}
-            </Text>
+            ))}
           </View>
         ))}
 
-        {/* Totals */}
-        <View style={styles.totals}>
-          <View style={styles.grandTotal}>
-            <Text style={{ fontFamily: "Helvetica-Bold" }}>Total estimatif HTVA</Text>
-            <Text style={styles.grandTotalValue}>{formatEURForPdf(quote.totalHTVA)}</Text>
+        {show("pied", "total") ? (
+          <View style={styles.totals}>
+            <View style={styles.grandTotal}>
+              <Text style={{ fontFamily: "Helvetica-Bold" }}>{visibleFields(layout, "pied").find((field) => field.id === "total")?.label}</Text>
+              <Text style={styles.grandTotalValue}>{formatEURForPdf(quote.totalHTVA)}</Text>
+            </View>
           </View>
-        </View>
+        ) : null}
 
-        {quote.customer.message ? (
+        {show("pied", "message") && quote.customer.message ? (
           <View style={styles.message}>
-            <Text style={styles.blockTitle}>Message du client</Text>
+            <Text style={styles.blockTitle}>{visibleFields(layout, "pied").find((field) => field.id === "message")?.label}</Text>
             <Text>{quote.customer.message}</Text>
           </View>
         ) : null}
 
-        {/* Notes */}
-        <Text style={styles.note}>
-          {quote.taxNote}. Ce document est une demande de devis sans engagement et ne
-          constitue pas une commande ni une facture. Les prix « sur demande » ne sont
-          pas inclus dans le total estimatif et vous seront communiqués séparément.
-          {quote.hasOnRequest
-            ? " Certaines références de cette sélection sont au prix « sur demande »."
-            : ""}{" "}
-          Les tarifs et disponibilités sont confirmés par Clôtures Morel dans le devis officiel.
-        </Text>
+        {show("pied", "mention") ? (
+          <Text style={styles.note}>
+            {quote.taxNote}. Ce document est une demande de devis sans engagement et ne
+            constitue pas une commande ni une facture. Les prix « sur demande » ne sont
+            pas inclus dans le total estimatif et vous seront communiqués séparément.
+            {quote.hasOnRequest
+              ? " Certaines références de cette sélection sont au prix « sur demande »."
+              : ""}{" "}
+            Les tarifs et disponibilités sont confirmés par Clôtures Morel dans le devis officiel.
+          </Text>
+        ) : null}
 
-        {/* Footer */}
-        <Text style={styles.footer} fixed>
-          {site.name} — {site.tagline} · {site.email} · {site.phone}
-        </Text>
+        {show("pied", "pied") ? (
+          <Text style={styles.footer} fixed>
+            {site.name} — {site.tagline} · {site.email} · {site.phone}
+          </Text>
+        ) : null}
       </Page>
     </Document>
   );

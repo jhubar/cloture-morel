@@ -2,6 +2,7 @@
 
 import { TextAreaField, TextField } from "@/components/forms/FormField";
 import { ProjectLineBuilder } from "@/components/forms/installation/ProjectLineBuilder";
+import { getPoseJourney } from "@/lib/pose-journey";
 import type { InstallationFormState } from "@/components/forms/installation/types";
 
 interface StepProjectProps {
@@ -22,14 +23,11 @@ export function StepProject({ state, errors, onChange }: StepProjectProps) {
     if (text && !state.fenceRole.trim()) onChange({ fenceRole: text });
   };
 
+  const intro = getPoseJourney().steps.find((step) => step.id === "projet")?.intro;
   return (
     <fieldset className="space-y-6">
       <legend className="sr-only">Votre projet</legend>
-
-      <p className="text-sm text-bark-muted">
-        Commençons par l&apos;essentiel : quel type de clôture souhaitez-vous ?
-        Laissez-vous guider ou choisissez directement.
-      </p>
+      {intro && <p className="text-sm text-bark-muted">{intro}</p>}
 
       <ProjectLineBuilder
         lines={state.projectLines}

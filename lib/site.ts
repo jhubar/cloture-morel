@@ -14,7 +14,7 @@ export const site = {
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3678.8129570868987!2d5.596542277458994!3d50.53042457160757!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c0586f5f4370a1%3A0x4e435a222c37cd92!2sRue%20d%27Esneux%20220%2C%204140%20Sprimont!5e1!3m2!1sfr!2sbe!4v1781033766247!5m2!1sfr!2sbe",
   mapsLink:
     "https://www.google.com/maps/search/?api=1&query=Rue+d%27Esneux+220,+4140+Sprimont,+Belgique",
-  phone: "0497 91 77 39",
+  phone: "+32 497 91 77 39",
   phoneTel: "+32497917739",
   email: "info@clotures-morel.be",
   hours: {

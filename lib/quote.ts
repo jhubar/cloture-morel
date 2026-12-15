@@ -1,4 +1,4 @@
-import { findProduct, TAX_NOTE } from "@/lib/catalog";
+import { findProduct, isPublicProduct, TAX_NOTE } from "@/lib/catalog";
 import { getProductCommercialReference } from "@/lib/product-display";
 import { getProductPricing, resolveSellablePricing } from "@/lib/pricing";
 import type { MaterialsQuoteCustomer } from "@/lib/types";
@@ -56,7 +56,7 @@ export function buildMaterialsQuote(input: MaterialsQuoteInput): MaterialsQuote 
 
   for (const item of input.items) {
     const found = findProduct(item.productId);
-    if (!found) continue;
+    if (!found || !isPublicProduct(found.product)) continue;
     const { product, category } = found;
     const pricing = resolveSellablePricing(
       getProductPricing(product),

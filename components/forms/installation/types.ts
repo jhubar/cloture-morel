@@ -14,11 +14,11 @@ export type InstallationFormState = {
   projectAddress: string;
   fenceRole: string;
   projectLines: ProjectLine[];
-  hasBarriers: "" | "oui" | "non";
+  hasBarriers: string;
   barriersDetails: string;
-  siteAccess: "" | "facile" | "difficile" | "inconnu";
-  terrainCleared: "" | "oui" | "non" | "partiel";
-  slope: "" | "plat" | "leger" | "important";
+  siteAccess: string;
+  terrainCleared: string;
+  slope: string;
   undergroundHazards: string;
   timing: string;
   message: string;

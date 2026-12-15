@@ -22,6 +22,7 @@ import { PageContainer } from "@/components/ui/PageContainer";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { InstallationQuoteForm } from "@/components/forms/InstallationQuoteForm";
 import { ProjectGallery } from "@/components/pose/ProjectGallery";
+import { getPoseActivities, getPoseProjects } from "@/lib/page-copy";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -30,56 +31,34 @@ export const metadata: Metadata = {
     "Clôtures Morel pose vos clôtures agricoles, équestres, anti-gibier, portails et aménagements extérieurs dans toute la Belgique et les pays limitrophes. Devis personnalisé.",
 };
 
-const projectTypes = [
-  {
-    icon: Trees,
-    title: "Grillage agricole & forestier",
-    text: "Clôtures pour bovins, ovins, caprins, équidés, prairies, pistes avicoles. Grillage à mailles progressives ou identiques.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Anti-gibier sauvage",
-    text: "Clôtures contre sangliers, cervidés, castors, blaireaux, loups. Parcs animaliers et animaux atypiques.",
-  },
-  {
-    icon: Fence,
-    title: "Clôture équestre en bois",
-    text: "Post and rail en robinier, Nobifix ou bois exotique. Toutes configurations de mortaises et lisses.",
-  },
-  {
-    icon: Zap,
-    title: "Clôture électrique",
-    text: "Installation de clôtures électriques adaptées à vos animaux et à votre terrain.",
-  },
-  {
-    icon: TreePine,
-    title: "Fils barbelés & ganivelles",
-    text: "Pose de fils barbelés et de clôtures en ganivelles ou échalas pour délimiter vos parcelles.",
-  },
-  {
-    icon: Home,
-    title: "Barrières & portails",
-    text: "Barrières anglaises, galvanisées, acier métallisé/poudré, portillons en ganivelles, passages canadiens.",
-  },
-  {
-    icon: Shovel,
-    title: "Enfoncement de pieux",
-    text: "Enfoncement hydraulique pour vignobles, vergers. Création de terrasses et pontons.",
-  },
-  {
-    icon: Trees,
-    title: "Abris de prairies",
-    text: "Construction d'abris ouverts pour chevaux et bétail, adaptés à vos parcelles.",
-  },
-];
+const projectIcons = {
+  grillage: Trees,
+  "anti-gibier": ShieldCheck,
+  equestre: Fence,
+  electrique: Zap,
+  barbeles: TreePine,
+  barrieres: Home,
+  pieux: Shovel,
+  abris: Trees,
+} as const;
 
-const otherActivities = [
-  { icon: Wrench, title: "Ferronnerie & soudure", text: "Atelier de ferronnerie, conception sur mesure et réparations." },
-  { icon: Scissors, title: "Broyage & élagage", text: "Broyeur à branches, gyrobroyeur, broyeur forestier sur pelle, abattage et élagage." },
-  { icon: Shovel, title: "Terrassement", text: "Terrassement, déneigement et nettoyage/préparation de chantiers." },
-  { icon: Truck, title: "Transport & livraison", text: "Transport et livraison de matériaux et d'équipements sur vos chantiers." },
-  { icon: Wind, title: "Flexibles hydrauliques", text: "Fabrication et remplacement de flexibles hydrauliques pour engins de chantier." },
-];
+const activityIcons = {
+  ferronnerie: Wrench,
+  broyage: Scissors,
+  terrassement: Shovel,
+  transport: Truck,
+  flexibles: Wind,
+} as const;
+
+const projectTypes = getPoseProjects().map((item) => ({
+  ...item,
+  icon: projectIcons[item.id as keyof typeof projectIcons] ?? Trees,
+}));
+
+const otherActivities = getPoseActivities().map((item) => ({
+  ...item,
+  icon: activityIcons[item.id as keyof typeof activityIcons] ?? Wrench,
+}));
 
 const reasons = [
   {
@@ -190,9 +169,9 @@ export default function PosePage() {
           description="Nous intervenons sur une large variété de projets extérieurs, des clôtures agricoles aux aménagements spécialisés."
         />
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {projectTypes.map(({ icon: Icon, title, text }) => (
+          {projectTypes.map(({ icon: Icon, id, title, text }) => (
             <div
-              key={title}
+              key={id}
               className="rounded-card border border-sand-300 bg-white p-5 shadow-card"
             >
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
@@ -227,9 +206,9 @@ export default function PosePage() {
           description="En plus de la pose de clôtures, nos équipes proposent un ensemble de services pour vos chantiers et aménagements extérieurs."
         />
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {otherActivities.map(({ icon: Icon, title, text }) => (
+          {otherActivities.map(({ icon: Icon, id, title, text }) => (
             <div
-              key={title}
+              key={id}
               className="rounded-card border border-sand-300 bg-white p-5 shadow-card"
             >
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">

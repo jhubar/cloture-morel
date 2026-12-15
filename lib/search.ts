@@ -1,3 +1,4 @@
+import { isPublicProduct } from "@/lib/catalog";
 import { getFamilies } from "@/lib/families";
 import { getProductCommercialReference } from "@/lib/product-display";
 import type { Category, Product } from "@/lib/types";
@@ -24,6 +25,7 @@ export function getCatalogSearchIndex(): CatalogSearchHit[] {
   for (const family of getFamilies()) {
     for (const category of family.categories) {
       for (const product of category.products) {
+        if (!isPublicProduct(product)) continue;
         hits.push({
           product,
           category,

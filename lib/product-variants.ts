@@ -74,7 +74,10 @@ export function getVariantAxes(format: string): VariantAxis[] {
   return FORMAT_CANDIDATE_AXES[format] ?? [];
 }
 
-function parsePiquetReference(reference: string): { longueur: string; diametre: string } | null {
+export function parsePiquetReference(
+  reference: string | null | undefined,
+): { longueur: string; diametre: string } | null {
+  if (!reference) return null;
   const match = reference.trim().match(/^(\d+\s*cm)\s+diamètre\s+(.+)$/i);
   if (!match) return null;
   return { longueur: match[1], diametre: match[2] };
@@ -231,7 +234,7 @@ function sortValues(key: string, values: string[]): string[] {
     });
   }
 
-  // Clameuse Stockade : machine avant consommables
+  // Clameuse Stockade : machine, puis pack, puis consommables détaillés
   if (
     key === "reference" &&
     unique.some((v) => /stockade st315i/i.test(v)) &&
@@ -240,7 +243,11 @@ function sortValues(key: string, values: string[]): string[] {
     const order = (value: string): number => {
       if (/stockade st315i/i.test(value)) return 0;
       if (/consommable st 315i/i.test(value)) return 1;
-      return 2;
+      if (/clames 33/i.test(value)) return 2;
+      if (/clames 40/i.test(value)) return 3;
+      if (/carton de cartouches de gaz/i.test(value)) return 5;
+      if (/cartouche de gaz/i.test(value)) return 4;
+      return 6;
     };
     return unique.sort((a, b) => {
       const diff = order(a) - order(b);
@@ -291,6 +298,27 @@ export function getAvailableValues(
     .filter((value): value is string => Boolean(value));
 
   return sortValues(axisKey, values);
+}
+
+/**
+ * Options d'un axe, limitées seulement par les axes précédents.
+ * Ainsi une longueur proposée uniquement avec un autre diamètre reste visible.
+ */
+export function getAxisOptions(
+  variants: Product[],
+  axes: VariantAxis[],
+  axisKey: string,
+  selection: Partial<Record<string, string>>,
+  format: string,
+): string[] {
+  const index = axes.findIndex((axis) => axis.key === axisKey);
+  const upstream: Partial<Record<string, string>> = {};
+  for (let i = 0; i < index; i += 1) {
+    const key = axes[i].key;
+    const value = selection[key];
+    if (value) upstream[key] = value;
+  }
+  return getAvailableValues(variants, axisKey, upstream, format);
 }
 
 export function findMatchingVariant(

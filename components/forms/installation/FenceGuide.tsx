@@ -1,14 +1,50 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, Plus, Sparkles } from "lucide-react";
 import {
-  ANIMAL_OPTIONS,
-  PROJECT_GOALS,
-  recommendFenceTypes,
-} from "@/lib/fence-guide";
+  Bird,
+  ChevronLeft,
+  DoorOpen,
+  EyeOff,
+  HelpCircle,
+  Landmark,
+  PawPrint,
+  Plus,
+  Rabbit,
+  ShieldCheck,
+  Sparkles,
+  Trees,
+  type LucideIcon,
+} from "lucide-react";
+import { recommendFenceTypes } from "@/lib/fence-guide";
 import { getFenceType } from "@/lib/fence-types";
+import { getPoseJourney, poseFenceImage } from "@/lib/pose-journey";
 import { ImageSlot } from "@/components/ui/ImageSlot";
+
+function materialsFor(id: string): string {
+  return getPoseJourney().fences.find((fence) => fence.id === id)?.materials ?? "";
+}
+
+function goalIcon(id: string): LucideIcon {
+  const icons: Record<string, LucideIcon> = {
+    animaux: PawPrint,
+    gibier: ShieldCheck,
+    delimiter: Trees,
+    intimite: EyeOff,
+    acces: DoorOpen,
+    autre: HelpCircle,
+  };
+  return icons[id] ?? HelpCircle;
+}
+
+function animalIcon(id: string): LucideIcon {
+  const icons: Record<string, LucideIcon> = {
+    chevaux: Rabbit,
+    volailles: Bird,
+    autres: Landmark,
+  };
+  return icons[id] ?? PawPrint;
+}
 
 interface FenceGuideProps {
   /** Add a line for the chosen fence type. */
@@ -29,10 +65,12 @@ interface FenceGuideProps {
  * every screen offers a way to browse all types.
  */
 export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps) {
+  const goals = getPoseJourney().goals;
+  const animals = getPoseJourney().animals;
   const [goal, setGoal] = useState<string | null>(null);
   const [animal, setAnimal] = useState<string | null>(null);
 
-  const currentGoal = PROJECT_GOALS.find((g) => g.id === goal);
+  const currentGoal = goals.find((item) => item.id === goal);
   const needsAnimal = currentGoal?.needsAnimal ?? false;
   const showReco = Boolean(goal) && (!needsAnimal || Boolean(animal));
 
@@ -62,13 +100,13 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
         onBrowseAll={onBrowseAll}
       >
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {PROJECT_GOALS.map((g) => {
-            const Icon = g.icon;
+          {goals.map((item) => {
+            const Icon = goalIcon(item.id);
             return (
               <button
-                key={g.id}
+                key={item.id}
                 type="button"
-                onClick={() => setGoal(g.id)}
+                onClick={() => setGoal(item.id)}
                 className="group flex items-start gap-3 rounded-xl border border-sand-300 bg-white p-3.5 text-left transition-all hover:border-terracotta/50 hover:bg-terracotta/5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/50 cursor-pointer"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-terracotta/10 text-terracotta transition-colors group-hover:bg-terracotta group-hover:text-white">
@@ -76,10 +114,10 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-forest-dark">
-                    {g.label}
+                    {item.label}
                   </span>
                   <span className="mt-0.5 block text-xs text-bark-muted">
-                    {g.helper}
+                    {item.helper}
                   </span>
                 </span>
               </button>
@@ -102,20 +140,20 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
         onBrowseAll={onBrowseAll}
       >
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {ANIMAL_OPTIONS.map((a) => {
-            const Icon = a.icon;
+          {animals.map((item) => {
+            const Icon = animalIcon(item.id);
             return (
               <button
-                key={a.id}
+                key={item.id}
                 type="button"
-                onClick={() => setAnimal(a.id)}
+                onClick={() => setAnimal(item.id)}
                 className="group flex items-center gap-3 rounded-xl border border-sand-300 bg-white p-3.5 text-left transition-all hover:border-terracotta/50 hover:bg-terracotta/5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/50 cursor-pointer"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-terracotta/10 text-terracotta transition-colors group-hover:bg-terracotta group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="text-sm font-semibold text-forest-dark">
-                  {a.label}
+                  {item.label}
                 </span>
               </button>
             );
@@ -160,7 +198,7 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
                   <ImageSlot
                     slot={{
-                      src: type.image,
+                      src: poseFenceImage(type.id, type.label).src,
                       alt: type.imageAlt || type.label,
                       hint: type.image ?? "",
                     }}
@@ -175,6 +213,11 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
                   <span className="mt-1 block flex-1 text-xs text-bark-muted">
                     {type.forWhom}
                   </span>
+                  {materialsFor(type.id) && (
+                    <span className="mt-1 block text-xs text-forest-dark">
+                      Matériel : {materialsFor(type.id)}
+                    </span>
+                  )}
                   <span className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-terracotta transition-colors group-hover:text-terracotta-dark">
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Choisir ce projet

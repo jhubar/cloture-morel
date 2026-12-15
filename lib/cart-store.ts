@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { CartItem, ResolvedCartItem } from "@/lib/types";
-import { findProduct } from "@/lib/catalog";
+import { findProduct, isPublicProduct } from "@/lib/catalog";
 import { getProductPricing, resolveSellablePricing, type PackUnit } from "@/lib/pricing";
 
 function matchesCartItem(
@@ -136,7 +136,7 @@ export function resolveCartItems(items: CartItem[]): ResolvedCartItem[] {
   const resolved: ResolvedCartItem[] = [];
   for (const item of items) {
     const found = findProduct(item.productId);
-    if (!found) continue;
+    if (!found || !isPublicProduct(found.product)) continue;
     const { product, category } = found;
     const pricing = resolveSellablePricing(
       getProductPricing(product),

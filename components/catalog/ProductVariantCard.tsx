@@ -12,7 +12,7 @@ import { GalleryThumb, Lightbox } from "@/components/ui/Lightbox";
 import {
   buildDefaultSelection,
   findMatchingVariant,
-  getAvailableValues,
+  getAxisOptions,
   getVariantAxesForGroup,
   type ProductGroup,
 } from "@/lib/product-variants";
@@ -105,8 +105,9 @@ export function ProductVariantCard({
 
     for (let i = axisIndex + 1; i < axes.length; i += 1) {
       const axis = axes[i];
-      const available = getAvailableValues(
+      const available = getAxisOptions(
         group.variants,
+        axes,
         axis.key,
         next,
         category.format,
@@ -184,8 +185,9 @@ export function ProductVariantCard({
                 label={axis.label}
                 name={`${group.article}-${axis.key}`}
                 value={selection[axis.key] ?? null}
-                options={getAvailableValues(
+                options={getAxisOptions(
                   group.variants,
+                  axes,
                   axis.key,
                   selection,
                   category.format,

@@ -1,0 +1,1823 @@
+"use client";
+
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArticleAdder, type ArticleDraft } from "@/components/admin/ArticleAdder";
+import { DimensionEditor } from "@/components/admin/DimensionEditor";
+import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
+import { equestreOptionGalleryIds } from "@/lib/equestre-photos";
+import { poseFenceGalleryId, poseJourneyError } from "@/lib/pose-journey";
+import { pdfDocumentsError } from "@/lib/pdf-documents";
+import { MaterielAdmin } from "@/components/admin/MaterielAdmin";
+import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
+import { PdfLayoutAdmin } from "@/components/admin/PdfLayoutAdmin";
+import { PoseJourneyAdmin } from "@/components/admin/PoseJourneyAdmin";
+import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
+import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
+import { logout, publishPrices } from "@/lib/admin/actions";
+import { articleProductId, sameArticleIdentity } from "@/lib/admin/article-additions";
+import {
+  createDimensionId,
+  dimensionDraftError,
+  dimensionReference,
+  listDimensionEdits,
+  normalizeDiametre,
+  normalizeLongueur,
+  normalizePieces,
+  pairKey,
+  readDimensionDrafts,
+  relocateProductDimension,
+  rewriteDimensionRow,
+  toDimensionChanges,
+  type ArticleDimensionDraft,
+  type DiameterDraft,
+} from "@/lib/admin/dimensions";
+import type { AdminEditorData, AdminRow } from "@/lib/admin/rows";
+import {
+  evaluateDescription,
+  evaluateDraft,
+  formatBelgianAmount,
+  AVAILABILITY_VALUES,
+  isPriceLabel,
+  parseBelgianAmount,
+  PricePatchError,
+  roundCents,
+  type PriceDraft,
+  type PriceLabel,
+} from "@/lib/admin/prices";
+import { sameImageOrder } from "@/lib/image-order";
+import { equestreModelError } from "@/lib/equestre-draft";
+import { galleryCanonicalSrcs, materielGalleryId } from "@/lib/assets";
+import { FENCE_TYPES } from "@/lib/fence-types";
+import { normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
+import { getProductPricing } from "@/lib/pricing";
+import { parsePiquetReference } from "@/lib/product-variants";
+import { formatEUR, formatPrice } from "@/lib/format";
+import type { Product } from "@/lib/types";
+import { buttonClasses, PrimaryButton, SecondaryButton } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
+
+const fieldClass =
+  "w-full min-w-28 rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30 disabled:bg-sand-200 disabled:text-bark-muted";
+
+const fenceBaseline = FENCE_TYPES.map((type) => ({
+  id: type.id,
+  title: type.label,
+  text: type.helper,
+}));
+
+function initialDraft(row: AdminRow): PriceDraft {
+  const truck =
+    row.prixCamionCompletHTVA != null ? formatBelgianAmount(row.prixCamionCompletHTVA) : "";
+  const identity = {
+    label: row.label,
+    dimension: row.reference,
+    quantity:
+      (row.piecesPerPalette != null && /^\d+$/.test(row.piecesPerPalette.trim())
+        ? row.piecesPerPalette
+        : undefined) ??
+      (row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim()) ? row.quantitePack : undefined),
+    carton: row.quantiteCarton ?? undefined,
+    availability: row.disponibilite ?? "",
+  };
+  if (typeof row.prixUnitaireHTVA === "string" && isPriceLabel(row.prixUnitaireHTVA)) {
+    return { ...identity, mode: row.prixUnitaireHTVA, amount: "", truck };
+  }
+  return {
+    ...identity,
+    mode: "amount",
+    amount: typeof row.prixUnitaireHTVA === "number" ? formatBelgianAmount(row.prixUnitaireHTVA) : "",
+    truck,
+  };
+}
+
+function denominationOf(label: string, dimension: string): { text: string; tied: boolean } {
+  const suffix = dimension.trim() ? ` — ${dimension.trim()}` : "";
+  if (suffix && label.trim().endsWith(suffix)) {
+    return { text: label.trim().slice(0, -suffix.length), tied: true };
+  }
+  return { text: label, tied: false };
+}
+
+function orderArticle(article: ArticleDimensionDraft): ArticleDimensionDraft {
+  const value = (text: string) => {
+    const match = text.match(/(\d+)/);
+    return match ? Number(match[1]) : 0;
+  };
+  return {
+    ...article,
+    lengths: [...article.lengths]
+      .sort((a, b) => value(a.committed) - value(b.committed))
+      .map((length) => ({
+        ...length,
+        diameters: [...length.diameters].sort((a, b) => value(a.committed) - value(b.committed)),
+      })),
+  };
+}
+
+function previewCustomer(row: AdminRow, draft: PriceDraft, pieces?: string): string {
+  const unit = draft.mode === "amount" ? parseBelgianAmount(draft.amount) : draft.mode;
+  if (unit == null) return "—";
+  const palette = row.piecesPerPalette != null ? pieces || row.piecesPerPalette : undefined;
+  const pack = row.piecesPerPalette == null && row.quantitePack != null ? pieces || row.quantitePack : row.quantitePack;
+  const product: Product = {
+    id: row.id,
+    label: draft.label || row.label,
+    article: row.label,
+    reference: draft.dimension ?? row.reference,
+    prixUnitaireHTVA: unit,
+    disponibilite: null,
+    details: {
+      nombre_par_palette: palette ?? undefined,
+      quantite_pack: pack ?? undefined,
+      quantite_carton: draft.carton ?? row.quantiteCarton ?? undefined,
+    },
+  };
+  const pricing = getProductPricing(product);
+  if (pricing.unitPrice == null) return formatPrice(unit);
+  return `${formatEUR(pricing.unitPrice)} / ${pricing.unitLabel}`;
+}
+
+export function PriceEditor({ data }: { data: AdminEditorData }) {
+  const router = useRouter();
+  const [baseline, setBaseline] = useState(data.rows);
+  const [articles, setArticles] = useState<Array<ArticleDraft & { categoryId: string; categoryTitle: string }>>(
+    [],
+  );
+  const [removals, setRemovals] = useState<
+    Array<{ id: string; categoryId: string; categoryTitle: string; label: string }>
+  >([]);
+  const [savedPhotoAlts, setSavedPhotoAlts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
+  );
+  const [dimensions, setDimensions] = useState(() => readDimensionDrafts(data.rows));
+  const [savedDimensions, setSavedDimensions] = useState(() => readDimensionDrafts(data.rows));
+  const [baseSha, setBaseSha] = useState(data.baseSha);
+  const [imageOrderSha, setImageOrderSha] = useState(data.imageOrderSha);
+  const [equestre, setEquestre] = useState(data.equestre);
+  const [savedEquestre, setSavedEquestre] = useState(data.equestre);
+  const [equestreSha, setEquestreSha] = useState(data.equestreSha);
+  const [area, setArea] = useState<"catalogue" | "pose" | "materiel">("catalogue");
+  const [section, setSection] = useState<"prix" | "equestre" | "pdf">("prix");
+  const [pages, setPages] = useState(data.pages);
+  const [savedPages, setSavedPages] = useState(data.pages);
+  const [pagesSha, setPagesSha] = useState(data.pagesSha);
+  const [categoryId, setCategoryId] = useState(data.rows[0]?.categoryId ?? "");
+  const [imageOrders, setImageOrders] = useState(() =>
+    Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
+  );
+  const [savedImageOrders, setSavedImageOrders] = useState(() =>
+    Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
+  );
+  const [photoAlts, setPhotoAlts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
+  );
+  const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
+  const [photoUploads, setPhotoUploads] = useState<Record<string, string>>({});
+  const [drafts, setDrafts] = useState<Record<string, PriceDraft>>(() =>
+    Object.fromEntries(data.rows.map((row) => [row.id, initialDraft(row)])),
+  );
+  const [descriptions, setDescriptions] = useState(data.descriptions);
+  const [descriptionDrafts, setDescriptionDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(data.descriptions.map((item) => [item.categoryId, item.notes.join("\n")])),
+  );
+  const [search, setSearch] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [published, setPublished] = useState(false);
+  const [dimensionErrors, setDimensionErrors] = useState<Record<string, string | null>>({});
+
+  const evaluations = useMemo(
+    () =>
+      new Map(baseline.map((row) => [row.id, evaluateDraft(row, drafts[row.id] ?? initialDraft(row))])),
+    [baseline, drafts],
+  );
+
+  const removedIds = new Set(removals.map((item) => item.id));
+  const changes = baseline.flatMap((row) => {
+    if (removedIds.has(row.id)) return [];
+    const change = evaluations.get(row.id)?.change;
+    return change ? [{ row, change }] : [];
+  });
+  const hasInvalid = baseline.some((row) => {
+    if (removedIds.has(row.id)) return false;
+    const evaluation = evaluations.get(row.id);
+    return Boolean(evaluation?.dirty && evaluation.error);
+  });
+  const descriptionEvaluations = useMemo(
+    () =>
+      new Map(
+        descriptions.map((item) => [
+          item.categoryId,
+          evaluateDescription(
+            item.notes,
+            descriptionDrafts[item.categoryId] ?? item.notes.join("\n"),
+          ),
+        ]),
+      ),
+    [descriptions, descriptionDrafts],
+  );
+  const descriptionChanges = descriptions.flatMap((item) => {
+    const notes = descriptionEvaluations.get(item.categoryId)?.notes;
+    return notes ? [{ ...item, notes }] : [];
+  });
+  const descriptionInvalid = descriptions.some((item) => {
+    const evaluation = descriptionEvaluations.get(item.categoryId);
+    return Boolean(evaluation?.dirty && evaluation.error);
+  });
+  const dimensionEdits = useMemo(
+    () => listDimensionEdits(savedDimensions, dimensions),
+    [savedDimensions, dimensions],
+  );
+  const dimensionError = dimensionDraftError(dimensions);
+  const imageEdits = useMemo(() => {
+    const captionDirty = (srcs: string[]) =>
+      srcs.some((src) => (photoAlts[src] ?? "") !== (savedPhotoAlts[src] ?? ""));
+    const known = data.galleries.flatMap((gallery) => {
+      const next = imageOrders[gallery.id];
+      const saved = savedImageOrders[gallery.id];
+      if (!next || !saved || (sameImageOrder(next, saved) && !captionDirty(next))) return [];
+      return [{ id: gallery.id, categoryId: gallery.categoryId, label: gallery.label }];
+    });
+    const knownIds = new Set(data.galleries.map((gallery) => gallery.id));
+    const extraIds = new Set([
+      ...pages.materiel.map((machine) => materielGalleryId(machine.id)),
+      ...savedPages.materiel.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
+      ...equestreOptionGalleryIds(equestre),
+      ...equestreOptionGalleryIds(savedEquestre),
+      ...[...pages.poseJourney.fences, ...pages.poseJourney.hiddenFences].map((fence) => poseFenceGalleryId(fence.id)),
+      ...[...savedPages.poseJourney.fences, ...savedPages.poseJourney.hiddenFences].map((fence) => poseFenceGalleryId(fence.id)),
+    ]);
+    const extras = [...extraIds].flatMap((id) => {
+      if (knownIds.has(id)) return [];
+      const fallback = galleryCanonicalSrcs(id) ?? [];
+      const next = imageOrders[id] ?? fallback;
+      const saved = savedImageOrders[id] ?? fallback;
+      if (sameImageOrder(next, saved) && !captionDirty(next)) return [];
+      return [{ id, categoryId: "page-materiel", label: "Photos" }];
+    });
+    return [...known, ...extras];
+  }, [data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
+  const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
+  const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
+  const equestreError = equestreModelError(equestre);
+  const modificationCount =
+    changes.length +
+    descriptionChanges.length +
+    dimensionEdits.length +
+    imageEdits.length +
+    articles.length +
+    removals.length +
+    (equestreDirty ? 1 : 0) +
+    (pagesDirty ? 1 : 0);
+  const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
+  const materielPriceError = pages.materiel.reduce<string | null>((found, machine) => {
+    if (found) return found;
+    try {
+      normalizeMaterielPrice(machine.price);
+      return null;
+    } catch (caught) {
+      return caught instanceof PricePatchError ? caught.message : "Le prix est invalide.";
+    }
+  }, null);
+  const blocked =
+    hasInvalid ||
+    descriptionInvalid ||
+    Boolean(dimensionError) ||
+    Boolean(structuredDimensionError) ||
+    Boolean(equestreError) ||
+    Boolean(materielPriceError) ||
+    Boolean(poseJourneyError(pages.poseJourney)) ||
+    Boolean(pdfDocumentsError(pages.pdfDocuments));
+
+  useEffect(() => {
+    if (modificationCount === 0) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [modificationCount]);
+
+  const groups = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const grouped = new Map<
+      string,
+      { categoryId: string; title: string; format: string; parentTitle: string | null; rows: AdminRow[] }
+    >();
+    for (const category of data.categories) {
+      grouped.set(category.id, {
+        categoryId: category.id,
+        title: category.title,
+        format: category.format,
+        parentTitle: category.parentTitle,
+        rows: [],
+      });
+    }
+    for (const row of baseline) {
+      if (query) {
+        const haystack = `${drafts[row.id]?.label ?? row.label} ${row.reference} ${row.categoryTitle}`.toLowerCase();
+        if (!haystack.includes(query)) continue;
+      }
+      const current = grouped.get(row.categoryId);
+      if (!current) continue;
+      current.rows.push(row);
+    }
+    const listed = [...grouped.values()];
+    return query ? listed.filter((group) => group.rows.length > 0) : listed;
+  }, [baseline, data.categories, drafts, search]);
+
+  const activeCategory = groups.find((group) => group.categoryId === categoryId) ?? groups[0];
+
+  function updateDraft(id: string, patch: Partial<PriceDraft>) {
+    setPublished(false);
+    setError(null);
+    setDrafts((current) => ({
+      ...current,
+      [id]: { ...(current[id] ?? initialDraft(baseline.find((row) => row.id === id)!)), ...patch },
+    }));
+  }
+
+  function onMaterielChange(machines: MaterielMachine[], hidden: MaterielMachine[]) {
+    const removed = pages.materiel.filter(
+      (machine) => !machine.builtin && !machines.some((item) => item.id === machine.id),
+    );
+    if (removed.length > 0) {
+      setImageOrders((current) => {
+        const next = { ...current };
+        for (const machine of removed) next[materielGalleryId(machine.id)] = [];
+        return next;
+      });
+    }
+    setPublished(false);
+    setError(null);
+    setPages((current) => ({ ...current, materiel: machines, materielHidden: hidden }));
+  }
+
+  function removePhoto(galleryId: string, src: string) {
+    const list = imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
+    const canBeEmpty = galleryId.includes("::materiel-") || galleryId.startsWith("equestre-") || galleryId.startsWith("pose-fence-");
+    if (list.length <= 1 && !canBeEmpty) {
+      setError("Gardez au moins une photo.");
+      return;
+    }
+    setPublished(false);
+    setError(null);
+    setImageOrders((current) => ({
+      ...current,
+      [galleryId]: list.filter((item) => item !== src),
+    }));
+    setPhotoUploads((current) => {
+      if (!current[src]) return current;
+      const next = { ...current };
+      delete next[src];
+      return next;
+    });
+    setPhotoPreviews((current) => {
+      if (!current[src]) return current;
+      const next = { ...current };
+      delete next[src];
+      return next;
+    });
+  }
+
+  async function addPhoto(galleryId: string, file: File) {
+    setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Choisissez une photo JPEG, PNG ou WebP.");
+      return;
+    }
+    try {
+      const compressed = await compressPhoto(file);
+      const slug = galleryId
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 60);
+      const src = `/images/admin/${slug}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const alt = photoFileName(file.name);
+      setPublished(false);
+      setImageOrders((current) => ({
+        ...current,
+        [galleryId]: [...(current[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []), src],
+      }));
+      setPhotoAlts((current) => ({ ...current, [src]: alt }));
+      setPhotoPreviews((current) => ({ ...current, [src]: compressed.preview }));
+      setPhotoUploads((current) => ({ ...current, [src]: compressed.content }));
+    } catch {
+      setError("Cette photo est trop lourde ou illisible. Essayez une autre.");
+    }
+  }
+
+  function photosFor(galleryId: string): AdminPhoto[] {
+    const gallery = data.galleries.find((item) => item.id === galleryId);
+    const known = new Map(gallery?.images.map((image) => [image.src, image.alt]) ?? []);
+    return (imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []).map((src) => ({
+      src,
+      alt: photoAlts[src] ?? known.get(src) ?? "Photo",
+      preview: photoPreviews[src],
+    }));
+  }
+
+  function setPhotoAlt(_galleryId: string, src: string, alt: string) {
+    setPublished(false);
+    setError(null);
+    setPhotoAlts((current) => ({ ...current, [src]: alt }));
+  }
+
+  function moveImage(galleryId: string, index: number, direction: -1 | 1) {
+    setPublished(false);
+    setError(null);
+    setImageOrders((current) => {
+      const list = [...(current[galleryId] ?? [])];
+      const target = index + direction;
+      if (target < 0 || target >= list.length) return current;
+      const [moved] = list.splice(index, 1);
+      list.splice(target, 0, moved);
+      return { ...current, [galleryId]: list };
+    });
+  }
+
+  function findArticle(categoryId: string, article: string) {
+    return dimensions.find((item) => item.categoryId === categoryId && item.article === article);
+  }
+
+  function replaceArticle(nextArticle: ArticleDimensionDraft) {
+    setDimensions((current) =>
+      current.map((item) =>
+        item.categoryId === nextArticle.categoryId && item.article === nextArticle.article
+          ? orderArticle(nextArticle)
+          : item,
+      ),
+    );
+  }
+
+  function applyRewrites(rewrites: { productId: string; longueur: string; diametre: string }[]) {
+    if (rewrites.length === 0) return;
+    let rows = baseline;
+    let nextDrafts = drafts;
+    for (const rewrite of rewrites) {
+      const synced = rewriteDimensionRow(
+        rows,
+        nextDrafts,
+        rewrite.productId,
+        rewrite.longueur,
+        rewrite.diametre,
+      );
+      rows = synced.rows;
+      nextDrafts = synced.drafts;
+    }
+    setBaseline(rows);
+    setDrafts(nextDrafts);
+  }
+
+  function onLengthInput(categoryId: string, article: string, lengthKey: string, value: string) {
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    setPublished(false);
+    setError(null);
+    const rewrites: { productId: string; longueur: string; diametre: string }[] = [];
+    replaceArticle({
+      ...group,
+      lengths: group.lengths.map((length) => {
+        if (length.key !== lengthKey) return length;
+        try {
+          const longueur = normalizeLongueur(value);
+          const clash = length.diameters.some((own) =>
+            group.lengths.some(
+              (other) =>
+                other.key !== length.key &&
+                other.committed === longueur &&
+                other.diameters.some((diameter) => diameter.committed === own.committed),
+            ),
+          );
+          if (clash) return { ...length, input: value, error: "Cette longueur a déjà ce diamètre." };
+          if (longueur !== length.committed) {
+            for (const diameter of length.diameters) {
+              rewrites.push({ productId: diameter.productId, longueur, diametre: diameter.committed });
+            }
+          }
+          return { ...length, input: value, committed: longueur, error: null };
+        } catch (caught) {
+          return {
+            ...length,
+            input: value,
+            error: caught instanceof PricePatchError ? caught.message : "Longueur invalide.",
+          };
+        }
+      }),
+    });
+    applyRewrites(rewrites);
+  }
+
+  function onDiameterInput(
+    categoryId: string,
+    article: string,
+    lengthKey: string,
+    diameterKey: string,
+    value: string,
+  ) {
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    setPublished(false);
+    setError(null);
+    const rewrites: { productId: string; longueur: string; diametre: string }[] = [];
+    replaceArticle({
+      ...group,
+      lengths: group.lengths.map((length) => {
+        if (length.key !== lengthKey) return length;
+        return {
+          ...length,
+          diameters: length.diameters.map((diameter) => {
+            if (diameter.key !== diameterKey) return diameter;
+            try {
+              const diametre = normalizeDiametre(value);
+              const clash = group.lengths.some((other) =>
+                other.diameters.some(
+                  (item) =>
+                    item.key !== diameter.key &&
+                    pairKey(other.committed, item.committed) === pairKey(length.committed, diametre),
+                ),
+              );
+              if (clash) return { ...diameter, input: value, error: "Ce diamètre existe déjà pour cette longueur." };
+              if (diametre !== diameter.committed) {
+                rewrites.push({ productId: diameter.productId, longueur: length.committed, diametre });
+              }
+              return { ...diameter, input: value, committed: diametre, error: null };
+            } catch (caught) {
+              return {
+                ...diameter,
+                input: value,
+                error: caught instanceof PricePatchError ? caught.message : "Diamètre invalide.",
+              };
+            }
+          }),
+        };
+      }),
+    });
+    applyRewrites(rewrites);
+  }
+
+  function onPiecesInput(
+    categoryId: string,
+    article: string,
+    lengthKey: string,
+    diameterKey: string,
+    value: string,
+  ) {
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    setPublished(false);
+    setError(null);
+    let pieces: string | null = null;
+    let message: string | null = null;
+    try {
+      pieces = String(normalizePieces(value));
+    } catch (caught) {
+      message = caught instanceof PricePatchError ? caught.message : "Nombre de pièces invalide.";
+    }
+    let productId = "";
+    replaceArticle({
+      ...group,
+      lengths: group.lengths.map((length) => {
+        if (length.key !== lengthKey) return length;
+        return {
+          ...length,
+          diameters: length.diameters.map((diameter) => {
+            if (diameter.key !== diameterKey) return diameter;
+            productId = diameter.productId;
+            return { ...diameter, pieces: value, error: message };
+          }),
+        };
+      }),
+    });
+    if (pieces != null && productId) {
+      setBaseline((current) =>
+        current.map((row) => (row.id === productId ? { ...row, piecesPerPalette: pieces } : row)),
+      );
+      setDrafts((current) => ({
+        ...current,
+        [productId]: { ...(current[productId] ?? { label: "", mode: "amount", amount: "", truck: "" }), quantity: pieces },
+      }));
+    }
+  }
+
+  function onDenomination(row: AdminRow, value: string) {
+    const draft = drafts[row.id] ?? initialDraft(row);
+    const dimension = draft.dimension ?? row.reference;
+    const current = denominationOf(draft.label, dimension);
+    updateDraft(row.id, {
+      label: current.tied && dimension.trim() ? `${value.trim()} — ${dimension.trim()}` : value,
+    });
+  }
+
+  function onDimension(row: AdminRow, value: string) {
+    const draft = drafts[row.id] ?? initialDraft(row);
+    const previous = draft.dimension ?? row.reference;
+    const name = denominationOf(draft.label, previous);
+    const nextLabel =
+      name.tied && value.trim()
+        ? `${name.text} — ${value.trim()}`
+        : previous.trim() && draft.label.includes(previous)
+          ? draft.label.replace(previous, value.trim())
+          : draft.label;
+    const structured = dimensions.some((article) =>
+      article.lengths.some((length) => length.diameters.some((diameter) => diameter.productId === row.id)),
+    );
+    if (!structured) {
+      setDimensionErrors((current) => ({ ...current, [row.id]: null }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
+      return;
+    }
+    const parsed = parsePiquetReference(value);
+    if (!parsed) {
+      setDimensionErrors((current) => ({
+        ...current,
+        [row.id]: "Écrivez la dimension comme 160 cm diamètre 10/12.",
+      }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
+      return;
+    }
+    try {
+      const longueur = normalizeLongueur(parsed.longueur);
+      const diametre = normalizeDiametre(parsed.diametre);
+      const reference = dimensionReference(longueur, diametre);
+      setDimensionErrors((current) => ({ ...current, [row.id]: null }));
+      setDimensions((current) => relocateProductDimension(current, row.id, longueur, diametre));
+      let rows = baseline;
+      let nextDrafts = {
+        ...drafts,
+        [row.id]: { ...draft, dimension: reference, label: name.tied ? `${name.text} — ${reference}` : nextLabel },
+      };
+      const synced = rewriteDimensionRow(rows, nextDrafts, row.id, longueur, diametre);
+      rows = synced.rows;
+      nextDrafts = synced.drafts;
+      setBaseline(rows);
+      setDrafts(nextDrafts);
+      setPublished(false);
+      setError(null);
+    } catch (caught) {
+      setDimensionErrors((current) => ({
+        ...current,
+        [row.id]: caught instanceof PricePatchError ? caught.message : "Dimension invalide.",
+      }));
+      updateDraft(row.id, { dimension: value, label: nextLabel });
+    }
+  }
+
+  function insertDimension(
+    categoryId: string,
+    article: string,
+    longueur: string,
+    diametre: string,
+    template: AdminRow,
+    templateProductId: string,
+    lengthKey?: string,
+  ) {
+    const id = createDimensionId(categoryId, longueur, diametre, new Set(baseline.map((row) => row.id)));
+    const reference = dimensionReference(longueur, diametre);
+    const row: AdminRow = {
+      ...template,
+      id,
+      reference,
+      label: `${template.article} — ${reference}`,
+    };
+    const rows = [...baseline, row];
+    setBaseline(rows);
+    setDrafts((current) => ({ ...current, [id]: initialDraft(row) }));
+    const diameter: DiameterDraft = {
+      key: id,
+      productId: id,
+      input: diametre,
+      committed: diametre,
+      isNew: true,
+      templateProductId,
+      pieces: template.piecesPerPalette ?? "",
+      error: null,
+    };
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    if (lengthKey) {
+      replaceArticle({
+        ...group,
+        lengths: group.lengths.map((length) =>
+          length.key === lengthKey
+            ? { ...length, error: null, diameters: [...length.diameters, diameter] }
+            : length,
+        ),
+      });
+      return;
+    }
+    replaceArticle({
+      ...group,
+      lengths: [
+        ...group.lengths,
+        {
+          key: `l-${id}`,
+          input: longueur,
+          committed: longueur,
+          error: null,
+          diameters: [diameter],
+        },
+      ],
+    });
+  }
+
+  function onAddDiameter(categoryId: string, article: string, lengthKey: string, diametre: string) {
+    const group = findArticle(categoryId, article);
+    const length = group?.lengths.find((item) => item.key === lengthKey);
+    const templateDiameter = length?.diameters[0];
+    const template = baseline.find((row) => row.id === templateDiameter?.productId);
+    if (!group || !length || !templateDiameter || !template) return;
+    const clash = group.lengths.some((item) =>
+      item.diameters.some((diameter) => pairKey(item.committed, diameter.committed) === pairKey(length.committed, diametre)),
+    );
+    setPublished(false);
+    if (clash) {
+      setError(null);
+      replaceArticle({
+        ...group,
+        lengths: group.lengths.map((item) =>
+          item.key === lengthKey ? { ...item, error: "Ce diamètre existe déjà pour cette longueur." } : item,
+        ),
+      });
+      return;
+    }
+    setError(null);
+    insertDimension(
+      categoryId,
+      article,
+      length.committed,
+      diametre,
+      template,
+      templateDiameter.templateProductId ?? templateDiameter.productId,
+      lengthKey,
+    );
+  }
+
+  function onAddLength(categoryId: string, article: string, longueur: string, diametre: string) {
+    const group = findArticle(categoryId, article);
+    const templateDiameter = group?.lengths[0]?.diameters[0];
+    const template = baseline.find((row) => row.id === templateDiameter?.productId);
+    if (!group || !templateDiameter || !template) return;
+    setPublished(false);
+    const clash = group.lengths.some((length) =>
+      length.diameters.some((diameter) => pairKey(length.committed, diameter.committed) === pairKey(longueur, diametre)),
+    );
+    if (clash) {
+      setError("Cette longueur a déjà ce diamètre.");
+      return;
+    }
+    setError(null);
+    insertDimension(
+      categoryId,
+      article,
+      longueur,
+      diametre,
+      template,
+      templateDiameter.templateProductId ?? templateDiameter.productId,
+    );
+  }
+
+  function dropProducts(ids: string[]) {
+    const removed = new Set(ids);
+    setBaseline((current) => current.filter((row) => !removed.has(row.id)));
+    setDrafts((current) => {
+      const next = { ...current };
+      for (const id of ids) delete next[id];
+      return next;
+    });
+  }
+
+  function onRemoveDiameter(categoryId: string, article: string, lengthKey: string, diameterKey: string) {
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    const total = group.lengths.reduce((count, length) => count + length.diameters.length, 0);
+    setPublished(false);
+    if (total <= 1) {
+      setError("Gardez au moins une longueur.");
+      return;
+    }
+    setError(null);
+    const length = group.lengths.find((item) => item.key === lengthKey);
+    const diameter = length?.diameters.find((item) => item.key === diameterKey);
+    if (!length || !diameter) return;
+    dropProducts([diameter.productId]);
+    replaceArticle({
+      ...group,
+      lengths:
+        length.diameters.length === 1
+          ? group.lengths.filter((item) => item.key !== lengthKey)
+          : group.lengths.map((item) =>
+              item.key === lengthKey
+                ? { ...item, diameters: item.diameters.filter((entry) => entry.key !== diameterKey) }
+                : item,
+            ),
+    });
+  }
+
+  function onRemoveLength(categoryId: string, article: string, lengthKey: string) {
+    const group = findArticle(categoryId, article);
+    if (!group) return;
+    setPublished(false);
+    if (group.lengths.length <= 1) {
+      setError("Gardez au moins une longueur.");
+      return;
+    }
+    setError(null);
+    const length = group.lengths.find((item) => item.key === lengthKey);
+    if (!length) return;
+    dropProducts(length.diameters.map((diameter) => diameter.productId));
+    replaceArticle({
+      ...group,
+      lengths: group.lengths.filter((item) => item.key !== lengthKey),
+    });
+  }
+
+  async function onLogout() {
+    if (modificationCount > 0 && !window.confirm("Des modifications ne sont pas publiées. Quitter quand même ?")) {
+      return;
+    }
+    await logout();
+    router.refresh();
+  }
+
+  function updatePages(
+    groupId: string,
+    itemId: string,
+    patch: Partial<Pick<PageCopyModel["poseProjects"][number], "title" | "text">>,
+  ) {
+    if (
+      groupId !== "poseProjects" &&
+      groupId !== "poseActivities" &&
+      groupId !== "poseFences" &&
+      groupId !== "materiel"
+    ) {
+      return;
+    }
+    setPublished(false);
+    setError(null);
+    setPages((current) => ({
+      ...current,
+      [groupId]: current[groupId].map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+    }));
+  }
+
+  async function onPublish() {
+    setPending(true);
+    setError(null);
+    let pageFile: ReturnType<typeof toPageCopyFile> | undefined;
+    if (pagesDirty) {
+      try {
+        pageFile = toPageCopyFile(pages, fenceBaseline);
+      } catch (caught) {
+        setPending(false);
+        setError(caught instanceof PricePatchError ? caught.message : "Texte invalide.");
+        return;
+      }
+    }
+    const result = await publishPrices({
+      baseSha,
+      changes: changes.map((entry) => entry.change),
+      descriptions: descriptionChanges.map(({ categoryId, notes }) => ({ categoryId, notes })),
+      dimensions: toDimensionChanges(savedDimensions, dimensions),
+      articles: articles.map((item) => ({
+        categoryId: item.categoryId,
+        article: item.article,
+        reference: item.reference,
+        prixUnitaireHTVA: item.prixUnitaireHTVA,
+        ...(item.prixCamionCompletHTVA != null ? { prixCamionCompletHTVA: item.prixCamionCompletHTVA } : {}),
+        ...(item.metres ? { metresParRlx: item.metres } : {}),
+      })),
+      removals: removals.map((item) => ({ categoryId: item.categoryId, productId: item.id })),
+      imageOrders: imageEdits.map((edit) => ({
+        id: edit.id,
+        srcs: imageOrders[edit.id] ?? [],
+        captions: (imageOrders[edit.id] ?? []).flatMap((src) => {
+          const alt = (photoAlts[src] ?? "").trim();
+          return alt ? [{ src, alt }] : [];
+        }),
+        added: (imageOrders[edit.id] ?? [])
+          .filter((src) => src.startsWith("/images/admin/"))
+          .map((src) => ({ src, alt: photoAlts[src] || "Photo" })),
+      })),
+      uploads: Object.entries(photoUploads)
+        .filter(([src]) => Object.values(imageOrders).some((list) => list.includes(src)))
+        .map(([src, content]) => ({ src, content })),
+      imageOrderSha,
+      ...(equestreDirty ? { equestre, equestreSha } : {}),
+      ...(pageFile ? { pages: pageFile, pagesSha } : {}),
+    });
+    setPending(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    if (result.sha) setBaseSha(result.sha);
+    else router.refresh();
+    if (result.imageOrderSha != null) setImageOrderSha(result.imageOrderSha);
+    if (equestreDirty && result.equestreSha != null) setEquestreSha(result.equestreSha);
+    if (equestreDirty) setSavedEquestre(equestre);
+    if (pagesDirty && result.pagesSha != null) setPagesSha(result.pagesSha);
+    if (pagesDirty) setSavedPages(pages);
+    setSavedImageOrders(imageOrders);
+    setSavedPhotoAlts(photoAlts);
+    setPhotoUploads({});
+    setPhotoPreviews({});
+    setBaseline((current) => {
+      const next = current.map((row) => {
+        const change = changes.find((entry) => entry.row.id === row.id)?.change;
+        if (!change) return row;
+        return {
+          ...row,
+          label: change.label,
+          reference: change.reference ?? row.reference,
+          piecesPerPalette:
+            change.piecesPerPalette != null ? String(change.piecesPerPalette) : row.piecesPerPalette,
+          quantitePack: change.quantitePack != null ? String(change.quantitePack) : row.quantitePack,
+          quantiteCarton: change.quantiteCarton != null ? String(change.quantiteCarton) : row.quantiteCarton,
+          prixUnitaireHTVA: change.prixUnitaireHTVA,
+          prixCamionCompletHTVA: change.prixCamionCompletHTVA ?? row.prixCamionCompletHTVA,
+          disponibilite: change.disponibilite !== undefined ? change.disponibilite : row.disponibilite,
+        };
+      });
+      const ids = new Set(next.map((row) => row.id));
+      const added = articles.map((item) => {
+        const inCategory = next.filter((row) => row.categoryId === item.categoryId);
+        const sibling =
+          [...inCategory].reverse().find((row) => sameArticleIdentity(row.article, item.article)) ??
+          inCategory.at(-1);
+        const pieces = sibling?.piecesPerPalette ?? null;
+        const pieceCount = pieces && /^\d+$/.test(pieces.trim()) ? Number(pieces) : null;
+        const palette = pieceCount != null && pieceCount > 1;
+        const row: AdminRow = {
+          id: articleProductId(item.categoryId, item.article, item.reference, ids),
+          categoryId: item.categoryId,
+          categoryTitle: item.categoryTitle,
+          format: sibling?.format ?? "standard_note",
+          article: item.article,
+          label: `${item.article} — ${item.reference}`,
+          reference: item.reference,
+          prixUnitaireHTVA: item.prixUnitaireHTVA,
+          truckEnabled: Boolean(sibling?.truckEnabled),
+          prixCamionCompletHTVA: sibling?.truckEnabled ? item.prixCamionCompletHTVA ?? null : null,
+          piecesPerPalette: sibling?.piecesPerPalette ?? null,
+          quantitePack: sibling?.quantitePack ?? null,
+          quantiteCarton: sibling?.quantiteCarton ?? null,
+          customerUnitPrice:
+            palette && pieceCount != null ? roundCents(item.prixUnitaireHTVA * pieceCount) : item.prixUnitaireHTVA,
+          customerUnitLabel: palette ? "palette" : sibling?.customerUnitLabel || "unité",
+          parentTitle: sibling?.parentTitle ?? null,
+          disponibilite: sibling?.disponibilite ?? "En stock",
+        };
+        ids.add(row.id);
+        return row;
+      });
+      return [...next, ...added].filter((row) => !removedIds.has(row.id));
+    });
+    setArticles([]);
+    setRemovals([]);
+    setDescriptions((current) =>
+      current.map((item) => {
+        const next = descriptionChanges.find((entry) => entry.categoryId === item.categoryId);
+        return next ? { ...item, notes: next.notes } : item;
+      }),
+    );
+    const publishedDimensions = dimensions.flatMap((article) => {
+      const lengths = article.lengths
+        .map((length) => ({
+          ...length,
+          error: null,
+          diameters: length.diameters
+            .filter((diameter) => !removedIds.has(diameter.productId))
+            .map((diameter) => ({
+              ...diameter,
+              isNew: false,
+              templateProductId: null,
+              error: null,
+            })),
+        }))
+        .filter((length) => length.diameters.length > 0);
+      return lengths.length > 0 ? [{ ...article, lengths }] : [];
+    });
+    setDimensions(publishedDimensions);
+    setSavedDimensions(publishedDimensions);
+    setConfirming(false);
+    setPublished(true);
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-36 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-semibold text-forest-dark">Administration</h1>
+          <p className="mt-2 max-w-2xl text-bark-muted">
+            Choisissez Catalogue, Pose ou Matériel. La publication met le site à jour en une à deux minutes.
+          </p>
+        </div>
+        <SecondaryButton type="button" onClick={onLogout}>
+          Déconnexion
+        </SecondaryButton>
+      </div>
+
+      {data.notice && (
+        <p className="mt-4 rounded-lg bg-sand-200 px-4 py-3 text-sm text-forest-dark">{data.notice}</p>
+      )}
+      {published && (
+        <p role="status" className="mt-4 rounded-lg bg-forest/10 px-4 py-3 text-sm text-forest-dark">
+          Enregistré. Le site se met à jour tout seul, compte environ deux minutes.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg bg-terracotta/10 px-4 py-3 text-sm text-terracotta">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Sections du site">
+        {(
+          [
+            ["catalogue", "Catalogue"],
+            ["pose", "Pose"],
+            ["materiel", "Matériel"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={area === id}
+            className={cn(
+              "min-h-11 rounded-full px-4 text-sm font-semibold",
+              area === id ? "bg-forest-dark text-white" : "border border-sand-300 bg-white text-forest-dark",
+            )}
+            onClick={() => setArea(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {area === "catalogue" && (
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Rubriques">
+        {(
+          [
+            ["prix", "Prix"],
+            ["equestre", "Clôtures équestres"],
+            ["pdf", "PDF du devis"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={section === id}
+            className={cn(
+              "min-h-11 rounded-full px-4 text-sm font-medium",
+              section === id ? "bg-forest text-white" : "border border-sand-300 bg-white text-forest-dark",
+            )}
+            onClick={() => setSection(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      )}
+
+      {area === "catalogue" && section === "prix" && (
+        <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
+          <div>
+            <label htmlFor="admin-search" className="mb-1.5 block text-sm font-medium text-forest-dark">
+              Rechercher
+            </label>
+            <input
+              id="admin-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Gamme, article ou référence"
+              className={fieldClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="admin-category" className="mb-1.5 block text-sm font-medium text-forest-dark">
+              Gamme
+            </label>
+            <select
+              id="admin-category"
+              value={activeCategory?.categoryId ?? ""}
+              onChange={(event) => setCategoryId(event.target.value)}
+              className={fieldClass}
+            >
+              {(() => {
+                const families: { title: string; items: typeof groups }[] = [];
+                for (const group of groups) {
+                  const title = group.parentTitle || "Autres gammes";
+                  const family = families.find((item) => item.title === title);
+                  if (family) family.items.push(group);
+                  else families.push({ title, items: [group] });
+                }
+                families.sort((left, right) => {
+                  if (left.title === "Autres gammes") return 1;
+                  if (right.title === "Autres gammes") return -1;
+                  return 0;
+                });
+                return families.map((family) => (
+                  <optgroup key={family.title} label={family.title}>
+                    {family.items.map((group) => (
+                      <option key={group.categoryId} value={group.categoryId}>
+                        {group.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                ));
+              })()}
+            </select>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-8">
+        {area === "pose" ? (
+          <>
+          <PdfLayoutAdmin
+            documentId="pose"
+            zones={pages.pdfDocuments.pose}
+            onChange={(pose) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, pose } }));
+            }}
+          />
+          <div className="mt-8">
+          <PageCopyEditor
+            intro="Modifiez les cartes de la page Pose. Le parcours du devis se règle juste en dessous, étape par étape."
+            groups={[
+              {
+                id: "poseProjects",
+                title: "Domaines d'intervention",
+                hint: "Les cartes de la page Pose.",
+                items: pages.poseProjects,
+              },
+              {
+                id: "poseActivities",
+                title: "Services complémentaires",
+                hint: "Les autres activités affichées sous les réalisations.",
+                items: pages.poseActivities,
+              },
+            ]}
+            onChange={updatePages}
+          />
+          <div className="mt-8">
+            <PoseJourneyAdmin
+              journey={pages.poseJourney}
+              photosFor={photosFor}
+              onAddPhoto={addPhoto}
+              onRemovePhoto={removePhoto}
+              onChange={(poseJourney) => {
+                setPublished(false);
+                setError(null);
+                setPages((current) => ({ ...current, poseJourney }));
+              }}
+            />
+          </div>
+          </div>
+          </>
+        ) : area === "materiel" ? (
+          <MaterielAdmin
+            machines={pages.materiel}
+            hidden={pages.materielHidden}
+            photosFor={(machineId) => photosFor(materielGalleryId(machineId))}
+            onChange={onMaterielChange}
+            onAddPhoto={addPhoto}
+            onMovePhoto={moveImage}
+            onRemovePhoto={removePhoto}
+            onAltPhoto={setPhotoAlt}
+          />
+        ) : section === "pdf" ? (
+          <PdfLayoutAdmin
+            documentId="catalogue"
+            zones={pages.pdfDocuments.catalogue}
+            onChange={(catalogue) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, catalogue } }));
+            }}
+          />
+        ) : section === "equestre" ? (
+          <EquestreAdmin
+            model={equestre}
+            photosFor={photosFor}
+            onAddPhoto={addPhoto}
+            onRemovePhoto={removePhoto}
+            onClearPhotos={(galleryIds) => {
+              setPublished(false);
+              setError(null);
+              setImageOrders((current) => {
+                const next = { ...current };
+                for (const id of galleryIds) next[id] = [];
+                return next;
+              });
+            }}
+            onChange={(next) => {
+              setPublished(false);
+              setError(null);
+              setEquestre(next);
+            }}
+          />
+        ) : !activeCategory ? (
+          <p className="text-bark-muted">Aucun article ne correspond.</p>
+        ) : (
+          <CategoryTable
+            title={activeCategory.title}
+            categoryId={activeCategory.categoryId}
+            rows={activeCategory.rows.filter((row) => !removedIds.has(row.id))}
+            pendingRemovals={removals.filter((item) => item.categoryId === activeCategory.categoryId)}
+            onRemoveRow={(row) => {
+              setPublished(false);
+              setError(null);
+              setRemovals((current) =>
+                current.some((item) => item.id === row.id)
+                  ? current
+                  : [
+                      ...current,
+                      {
+                        id: row.id,
+                        categoryId: row.categoryId,
+                        categoryTitle: row.categoryTitle,
+                        label: row.label,
+                      },
+                    ],
+              );
+            }}
+            onUndoRemoval={(id) => setRemovals((current) => current.filter((item) => item.id !== id))}
+            description={descriptionDrafts[activeCategory.categoryId] ?? ""}
+            descriptionError={descriptionEvaluations.get(activeCategory.categoryId)?.error ?? null}
+            onDescriptionChange={(value) => {
+              setPublished(false);
+              setError(null);
+              setDescriptionDrafts((current) => ({ ...current, [activeCategory.categoryId]: value }));
+            }}
+            drafts={drafts}
+            dirtyIds={new Set(changes.map((entry) => entry.row.id))}
+            errors={evaluations}
+            onChange={updateDraft}
+            onDenomination={onDenomination}
+            onDimension={onDimension}
+            dimensionErrors={dimensionErrors}
+            structuredPieces={dimensions}
+            onCarton={(row, value) => updateDraft(row.id, { carton: value })}
+            onStructuredQuantity={(productId, value) => {
+              for (const article of dimensions) {
+                for (const length of article.lengths) {
+                  const diameter = length.diameters.find((item) => item.productId === productId);
+                  if (!diameter) continue;
+                  onPiecesInput(article.categoryId, article.article, length.key, diameter.key, value);
+                  return;
+                }
+              }
+            }}
+            imageEditor={(() => {
+              const galleries = data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId);
+              if (galleries.length === 0) return null;
+              return (
+                <div className="mt-6">
+                  <h3 className="font-display text-lg font-semibold text-forest-dark">Photos</h3>
+                  <div className="mt-3">
+                    <PhotoGalleryEditor
+                      galleries={galleries}
+                      photos={Object.fromEntries(galleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
+                      onMove={moveImage}
+                      onRemove={removePhoto}
+                      onAdd={addPhoto}
+                      onAlt={setPhotoAlt}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+            dimensionEditor={
+              <DimensionEditor
+                articles={dimensions.filter((item) => item.categoryId === activeCategory.categoryId)}
+                onLengthInput={onLengthInput}
+                onDiameterInput={onDiameterInput}
+                onPiecesInput={onPiecesInput}
+                onAddDiameter={onAddDiameter}
+                onRemoveDiameter={onRemoveDiameter}
+                onAddLength={onAddLength}
+                onRemoveLength={onRemoveLength}
+              />
+            }
+            addition={
+              dimensions.some(
+                (item) => item.categoryId === activeCategory.categoryId && item.lengths.length > 0,
+              )
+                ? undefined
+                : {
+              pending: articles.filter((item) => item.categoryId === activeCategory.categoryId),
+              taken: baseline
+                .filter((row) => row.categoryId === activeCategory.categoryId)
+                .map((row) => ({
+                  article: row.article,
+                  reference: drafts[row.id]?.dimension ?? row.reference,
+                })),
+              templates: baseline
+                .filter((row) => row.categoryId === activeCategory.categoryId)
+                .map((row) => ({ article: row.article, truckEnabled: row.truckEnabled })),
+              suggestedArticle: activeCategory.rows.at(-1)?.article ?? "",
+              referencePlaceholder: activeCategory.rows.at(-1)?.reference || "Référence",
+              rollLength: activeCategory.format === "grillage",
+              onAdd: (item) => {
+                setPublished(false);
+                setError(null);
+                setArticles((current) => [
+                  ...current,
+                  {
+                    ...item,
+                    categoryId: activeCategory.categoryId,
+                    categoryTitle: activeCategory.title,
+                  },
+                ]);
+              },
+              onRemove: (article, reference) => {
+                setArticles((current) =>
+                  current.filter(
+                    (item) =>
+                      item.categoryId !== activeCategory.categoryId ||
+                      !sameArticleIdentity(item.article, article) ||
+                      !sameArticleIdentity(item.reference, reference),
+                  ),
+                );
+              },
+            }}
+          />
+        )}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-300 bg-sand/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-forest-dark">
+            {blocked
+              ? materielPriceError ?? equestreError ?? "Corrigez les champs en rouge avant de publier."
+              : modificationCount === 0
+                ? "Aucune modification"
+                : `${modificationCount} modification${modificationCount > 1 ? "s" : ""}`}
+          </p>
+          <PrimaryButton
+            type="button"
+            disabled={modificationCount === 0 || blocked || pending}
+            onClick={() => setConfirming(true)}
+          >
+            {modificationCount > 0 ? `Publier ${modificationCount}` : "Publier"}
+          </PrimaryButton>
+        </div>
+      </div>
+
+      <Dialog.Root open={confirming} onOpenChange={setConfirming}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-bark/40" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[80vh] w-[min(100%,36rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-sand p-6 shadow-xl">
+            <Dialog.Title className="font-display text-xl font-semibold text-forest-dark">
+              Publier ces modifications ?
+            </Dialog.Title>
+            <Dialog.Description className="mt-2 text-sm text-bark-muted">
+              {data.canPublish
+                ? "Le site, les pages Pose et Matériel et les devis reprendront ces textes, dimensions, quantités et prix après le prochain déploiement."
+                : "La publication n’est pas encore configurée. Ces modifications ne seront pas enregistrées."}
+            </Dialog.Description>
+            <ul className="mt-4 space-y-3">
+              {pagesDirty && (
+                <li className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Pose et matériel</p>
+                  <p className="text-bark-muted">Noms ou descriptions modifiés</p>
+                </li>
+              )}
+              {equestreDirty && (
+                <li className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Clôtures équestres</p>
+                  <p className="text-bark-muted">Essences, traitements, poteaux, lisses ou rangs modifiés</p>
+                </li>
+              )}
+              {imageEdits.map((edit) => (
+                <li key={edit.id} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">
+                    Photos{edit.label !== "Photos" ? ` — ${edit.label}` : ""}
+                  </p>
+                  <p className="text-bark-muted">Photos ou légendes modifiées</p>
+                </li>
+              ))}
+              {removals.map((item) => (
+                <li key={item.id} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Retrait — {item.categoryTitle}</p>
+                  <p className="text-bark-muted">{item.label}</p>
+                </li>
+              ))}
+              {articles.map((item) => (
+                <li key={`${item.categoryId}-${item.article}-${item.reference}`} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Nouvel article — {item.categoryTitle}</p>
+                  <p className="text-bark-muted">
+                    {item.article} — {item.reference} · {formatPrice(item.prixUnitaireHTVA)} HTVA
+                    {item.prixCamionCompletHTVA != null ? ` · camion ${formatPrice(item.prixCamionCompletHTVA)}` : ""}
+                    {item.metres ? ` · ${item.metres}` : ""}
+                  </p>
+                </li>
+              ))}
+              {dimensionEdits.map((edit) => (
+                <li key={`${edit.categoryId}-${edit.summary}`} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">{edit.article}</p>
+                  <p className="text-bark-muted">{edit.summary}</p>
+                </li>
+              ))}
+              {descriptionChanges.map((item) => (
+                <li key={item.categoryId} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Description — {item.categoryTitle}</p>
+                  <ul className="mt-1 list-disc pl-5 text-bark-muted">
+                    {item.notes.length === 0 ? (
+                      <li>Description retirée</li>
+                    ) : (
+                      item.notes.map((note, index) => <li key={`${item.categoryId}-${index}`}>{note}</li>)
+                    )}
+                  </ul>
+                </li>
+              ))}
+              {changes.map(({ row, change }) => (
+                <li key={row.id} className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">{row.label}</p>
+                  <p className="text-bark-muted">
+                    {change.label !== row.label && (
+                      <>
+                        {row.label} → {change.label}
+                        <br />
+                      </>
+                    )}
+                    {change.reference != null && change.reference !== row.reference && (
+                      <>
+                        Dimension : {row.reference || "—"} → {change.reference}
+                        <br />
+                      </>
+                    )}
+                    {change.piecesPerPalette != null && (
+                      <>
+                        Palette : {row.piecesPerPalette} → {change.piecesPerPalette} pièces
+                        <br />
+                      </>
+                    )}
+                    {change.quantitePack != null && (
+                      <>
+                        Sachet : {row.quantitePack} → {change.quantitePack} pièces
+                        <br />
+                      </>
+                    )}
+                    {change.quantiteCarton != null && (
+                      <>
+                        Carton : {row.quantiteCarton} → {change.quantiteCarton} pièces
+                        <br />
+                      </>
+                    )}
+                    {change.prixUnitaireHTVA !== row.prixUnitaireHTVA && (
+                      <>
+                        {formatPrice(row.prixUnitaireHTVA)} → {formatPrice(change.prixUnitaireHTVA)}
+                      </>
+                    )}
+                    {row.truckEnabled && change.prixCamionCompletHTVA != null && (
+                      <>
+                        {" "}
+                        · camion {formatPrice(row.prixCamionCompletHTVA)} →{" "}
+                        {formatPrice(change.prixCamionCompletHTVA)}
+                      </>
+                    )}
+                    {change.disponibilite !== undefined && (
+                      <>
+                        <br />
+                        Disponibilité : {row.disponibilite || "Non indiqué"} → {change.disponibilite || "Non indiqué"}
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <Dialog.Close type="button" className={buttonClasses("secondary")}>
+                Annuler
+              </Dialog.Close>
+              <PrimaryButton type="button" disabled={pending || !data.canPublish} onClick={onPublish}>
+                {pending ? "Publication…" : "Confirmer"}
+              </PrimaryButton>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </div>
+  );
+}
+
+function CategoryTable({
+  title,
+  categoryId,
+  rows,
+  pendingRemovals,
+  onRemoveRow,
+  onUndoRemoval,
+  description,
+  descriptionError,
+  onDescriptionChange,
+  drafts,
+  dirtyIds,
+  errors,
+  onChange,
+  onDenomination,
+  onDimension,
+  dimensionErrors,
+  structuredPieces,
+  onCarton,
+  onStructuredQuantity,
+  dimensionEditor,
+  addition,
+  imageEditor,
+}: {
+  title: string;
+  categoryId: string;
+  rows: AdminRow[];
+  pendingRemovals: { id: string; label: string }[];
+  onRemoveRow: (row: AdminRow) => void;
+  onUndoRemoval: (id: string) => void;
+  description: string;
+  descriptionError: string | null;
+  onDescriptionChange: (value: string) => void;
+  drafts: Record<string, PriceDraft>;
+  dirtyIds: Set<string>;
+  errors: Map<string, { error: string | null; labelError: string | null; unitError: string | null; truckError: string | null }>;
+  onChange: (id: string, patch: Partial<PriceDraft>) => void;
+  onDenomination: (row: AdminRow, value: string) => void;
+  onDimension: (row: AdminRow, value: string) => void;
+  dimensionErrors: Record<string, string | null>;
+  structuredPieces: ArticleDimensionDraft[];
+  onCarton: (row: AdminRow, value: string) => void;
+  onStructuredQuantity: (productId: string, value: string) => void;
+  dimensionEditor?: ReactNode;
+  addition?: {
+    pending: ArticleDraft[];
+    taken: { article: string; reference: string }[];
+    templates: { article: string; truckEnabled: boolean }[];
+    suggestedArticle: string;
+    referencePlaceholder: string;
+    rollLength: boolean;
+    onAdd: (item: ArticleDraft) => void;
+    onRemove: (article: string, reference: string) => void;
+  };
+  imageEditor?: ReactNode;
+}) {
+  const showTruck = rows.some((row) => row.truckEnabled);
+  return (
+    <section>
+      <h2 className="font-display text-xl font-semibold text-forest-dark">{title}</h2>
+      <div className="mt-3">
+        <label htmlFor={`description-${categoryId}`} className="mb-1.5 block text-sm font-medium text-forest-dark">
+          Description
+        </label>
+        <textarea
+          id={`description-${categoryId}`}
+          rows={Math.min(8, Math.max(3, description.split("\n").length + 1))}
+          value={description}
+          onChange={(event) => onDescriptionChange(event.target.value)}
+          className={cn(fieldClass, "min-h-24", descriptionError && "border-terracotta")}
+        />
+        <p className="mt-1 text-xs text-bark-muted">
+          Une ligne devient une information sur le site.
+        </p>
+        {descriptionError && <p className="mt-1 text-xs text-terracotta">{descriptionError}</p>}
+      </div>
+      {addition && (
+        <ArticleAdder
+          key={categoryId}
+          pending={addition.pending}
+          taken={addition.taken}
+          templates={addition.templates}
+          suggestedArticle={addition.suggestedArticle}
+          referencePlaceholder={addition.referencePlaceholder}
+          rollLength={addition.rollLength}
+          onAdd={addition.onAdd}
+          onRemove={addition.onRemove}
+        />
+      )}
+      {pendingRemovals.length > 0 && (
+        <ul className="mt-4 space-y-2">
+          {pendingRemovals.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+              <span className="text-forest-dark">{item.label} sera retiré du catalogue.</span>
+              <button type="button" onClick={() => onUndoRemoval(item.id)} className="text-sm font-medium text-forest hover:underline">
+                Annuler
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {imageEditor}
+      {dimensionEditor}
+      <p className="mt-4 text-sm text-bark-muted">
+        Pour chaque article : la dénomination, la dimension et la quantité se retrouvent sur le devis PDF.
+        Masqué le retire du site et des devis. Retirer du catalogue le supprime.
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-xl border border-sand-300 bg-white">
+        <table className="w-full min-w-[44rem] text-left text-sm">
+          <caption className="sr-only">Intitulés et prix de {title}</caption>
+          <thead className="bg-sand-200/70 text-forest-dark">
+            <tr>
+              <th className="px-3 py-2 font-medium">Article</th>
+              <th className="px-3 py-2 font-medium">Prix HTVA</th>
+              {showTruck && <th className="px-3 py-2 font-medium">Prix camion HTVA</th>}
+              <th className="px-3 py-2 font-medium">Prix client</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const draft = drafts[row.id] ?? initialDraft(row);
+              const fieldErrors = errors.get(row.id);
+              const onRequest = draft.mode !== "amount";
+              const dimension = draft.dimension ?? row.reference;
+              const name = denominationOf(draft.label, dimension);
+              const located = structuredPieces
+                .flatMap((article) => article.lengths)
+                .flatMap((length) => length.diameters.map((diameter) => ({ length, diameter })))
+                .find((item) => item.diameter.productId === row.id);
+              const numericPalette = row.piecesPerPalette != null && /^\d+$/.test(row.piecesPerPalette.trim());
+              const numericPack = row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim());
+              const quantityLabel = located || numericPalette
+                ? "Pièces par palette"
+                : numericPack
+                  ? "Pièces par sachet"
+                  : null;
+              const quantityValue = located
+                ? located.diameter.pieces
+                : (draft.quantity ?? row.piecesPerPalette ?? row.quantitePack ?? "");
+              const dimensionError = dimensionErrors[row.id] || located?.diameter.error || located?.length.error;
+              return (
+                <tr
+                  key={row.id}
+                  className={cn("border-t border-sand-300", dirtyIds.has(row.id) && "bg-terracotta/10")}
+                >
+                  <td className="min-w-64 px-3 py-3 align-top">
+                    <label className="block text-xs font-medium text-forest-dark" htmlFor={`label-${row.id}`}>
+                      Dénomination
+                      <input
+                        id={`label-${row.id}`}
+                        autoComplete="off"
+                        value={name.text}
+                        onChange={(event) => onDenomination(row, event.target.value)}
+                        className={cn(fieldClass, "mt-1 min-w-56", fieldErrors?.labelError && "border-terracotta")}
+                      />
+                    </label>
+                    {fieldErrors?.labelError && (
+                      <p className="mt-1 text-xs text-terracotta">{fieldErrors.labelError}</p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onRemoveRow(row)}
+                      className="mt-3 text-sm font-medium text-terracotta hover:underline"
+                    >
+                      Retirer du catalogue
+                    </button>
+                    <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`dimension-${row.id}`}>
+                      Dimension
+                      <input
+                        id={`dimension-${row.id}`}
+                        autoComplete="off"
+                        value={dimension}
+                        onChange={(event) => onDimension(row, event.target.value)}
+                        className={cn(fieldClass, "mt-1", dimensionError && "border-terracotta")}
+                      />
+                    </label>
+                    {dimensionError && <p className="mt-1 text-xs text-terracotta">{dimensionError}</p>}
+                    {quantityLabel && located && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`qty-${row.id}`}>
+                        {quantityLabel}
+                        <input
+                          id={`qty-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={quantityValue}
+                          onChange={(event) => onStructuredQuantity(row.id, event.target.value)}
+                          className={fieldClass + " mt-1"}
+                        />
+                      </label>
+                    )}
+                    {quantityLabel && !located && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`qty-${row.id}`}>
+                        {quantityLabel}
+                        <input
+                          id={`qty-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={quantityValue}
+                          onChange={(event) => onChange(row.id, { quantity: event.target.value })}
+                          className={cn(fieldClass, "mt-1", fieldErrors?.error && "border-terracotta")}
+                        />
+                      </label>
+                    )}
+                    {row.quantiteCarton != null && (
+                      <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`carton-${row.id}`}>
+                        Pièces par carton
+                        <input
+                          id={`carton-${row.id}`}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={draft.carton ?? row.quantiteCarton}
+                          onChange={(event) => onCarton(row, event.target.value)}
+                          className={fieldClass + " mt-1"}
+                        />
+                      </label>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 align-top">
+                    <label className="sr-only" htmlFor={`price-mode-${row.id}`}>
+                      Type de prix de {row.label}
+                    </label>
+                    <select
+                      id={`price-mode-${row.id}`}
+                      value={onRequest ? draft.mode : "amount"}
+                      onChange={(event) =>
+                        onChange(row.id, {
+                          mode: event.target.value === "amount" ? "amount" : (event.target.value as PriceLabel),
+                        })
+                      }
+                      className={fieldClass}
+                    >
+                      <option value="amount">Indiquer un prix</option>
+                      <option value="Sur demande">Sur demande</option>
+                      <option value="À convenir">À convenir</option>
+                    </select>
+                    {onRequest ? (
+                      <p className="mt-2 text-xs text-bark-muted">Le client verra « {draft.mode} ».</p>
+                    ) : (
+                      <>
+                        <label className="sr-only" htmlFor={`price-${row.id}`}>
+                          Prix unitaire de {row.label}
+                        </label>
+                        <input
+                          id={`price-${row.id}`}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          value={draft.amount}
+                          onChange={(event) => onChange(row.id, { amount: event.target.value, mode: "amount" })}
+                          placeholder="5,29"
+                          className={cn(fieldClass, "mt-2", fieldErrors?.unitError && "border-terracotta")}
+                        />
+                        {fieldErrors?.unitError && (
+                          <p className="mt-1 text-xs text-terracotta">{fieldErrors.unitError}</p>
+                        )}
+                      </>
+                    )}
+                    <label className="mt-3 block text-xs font-medium text-forest-dark" htmlFor={`availability-${row.id}`}>
+                      Disponibilité
+                      <select
+                        id={`availability-${row.id}`}
+                        value={draft.availability ?? ""}
+                        onChange={(event) => onChange(row.id, { availability: event.target.value })}
+                        className={cn(fieldClass, "mt-1")}
+                      >
+                        <option value="">Non indiqué</option>
+                        {AVAILABILITY_VALUES.map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </td>
+                  {showTruck && (
+                    <td className="px-3 py-3 align-top">
+                      {row.truckEnabled && !onRequest ? (
+                        <>
+                          <label className="sr-only" htmlFor={`truck-${row.id}`}>
+                            Prix camion de {row.label}
+                          </label>
+                          <input
+                            id={`truck-${row.id}`}
+                            inputMode="decimal"
+                            autoComplete="off"
+                            value={draft.truck}
+                            onChange={(event) => onChange(row.id, { truck: event.target.value })}
+                            className={cn(fieldClass, fieldErrors?.truckError && "border-terracotta")}
+                          />
+                          {fieldErrors?.truckError && (
+                            <p className="mt-1 text-xs text-terracotta">{fieldErrors.truckError}</p>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-bark-muted">—</span>
+                      )}
+                    </td>
+                  )}
+                  <td className="px-3 py-3 align-top text-forest-dark">{previewCustomer(row, draft, quantityValue)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

@@ -23,7 +23,11 @@ import {
   materielPreparationChantierImages,
   materielDeneigementImages,
   materielAtelierImages,
+  materielBacsCortenImages,
 } from "@/lib/assets";
+import { materielCanonicalImages, materielGalleryId } from "@/lib/assets";
+import { composeGallery, savedImageLibrary } from "@/lib/image-order";
+import { formatMaterielPrice, getMaterielMachines } from "@/lib/page-copy";
 
 export const metadata: Metadata = {
   title: "Notre matériel",
@@ -47,6 +51,27 @@ const stockadeImages: LightboxImage[] = [
   slot(`${MAT}/outils-et-accessoires/stockade/consommables/2.webp`, "Consommables Stockade — vue 2"),
 ];
 
+/** Placeholder de description tant que le texte définitif n'est pas fourni. */
+const DESC_A_COMPLETER = "Description à compléter.";
+
+/**
+ * Un sous-paragraphe d'activité atelier : un titre, un court texte et sa propre
+ * galerie de photos. Les galeries vides affichent "Photos à venir".
+ */
+interface AtelierSubsection {
+  id: string;
+  title: string;
+  description: string;
+  images: LightboxImage[];
+}
+
+/** Un regroupement de sous-paragraphes (ex. "Ferronnerie", "Soudure"...). */
+interface AtelierGroup {
+  id: string;
+  title: string;
+  subsections: AtelierSubsection[];
+}
+
 const categories: {
   id: string;
   icon: React.ElementType;
@@ -54,6 +79,8 @@ const categories: {
   description: string;
   items: { name: string; detail: string }[];
   images: LightboxImage[];
+  /** Optionnel : sous-paragraphes groupés, rendus en pleine largeur sous l'intro. */
+  groups?: AtelierGroup[];
 }[] = [
   {
     id: "autoporteur",
@@ -183,10 +210,53 @@ const categories: {
       { name: "Conception ferronnerie", detail: "Portails, grilles, garde-corps et ouvrages métalliques" },
     ],
     images: toGallery(materielAtelierImages),
+    // Sous-paragraphes détaillés. Pour ajouter un groupe (ex. "Soudure"),
+    // dupliquer un bloc AtelierGroup. Pour ajouter les photos d'un sous-paragraphe :
+    // 1) déposer les WebP optimisés dans le dossier indiqué en commentaire,
+    // 2) remplacer `images: []` par `seq(...)` importé depuis lib/assets.ts.
+    groups: [
+      {
+        id: "ferronnerie",
+        title: "Ferronnerie",
+        subsections: [
+          {
+            id: "bacs-corten",
+            title: "Réalisation de bacs en corten",
+            description:
+              "Fabrication sur mesure de bacs en acier corten pour jardinières, potagers et aménagements extérieurs. L'acier corten développe une patine protectrice naturellement, sans traitement. Dimensions, hauteurs et compartiments adaptés à votre projet.",
+            images: toGallery(materielBacsCortenImages),
+          },
+          {
+            id: "couvre-mur-corten",
+            title: "Couvre-mur en corten",
+            description:
+              "Fabrication sur mesure de couvre-murs en acier corten pour protéger et habiller murets, soubassements et jardinières. La patine naturelle de l'acier corten assure une finition durable sans entretien. Longueurs, retombées et pentes adaptées à votre ouvrage.",
+            // Photos → .../atelier-soudure/ferronnerie/couvre-mur-corten/
+            images: [],
+          },
+          {
+            id: "equilibrage-rotors",
+            title: "Équilibrage de rotors à axe horizontal",
+            description: DESC_A_COMPLETER,
+            // Broyeur, épareuse, moissonneuse-batteuse, etc.
+            // Photos → .../atelier-soudure/ferronnerie/equilibrage-rotors/
+            images: [],
+          },
+        ],
+      },
+    ],
   },
 ];
 
 export default function MaterielPage() {
+  const machines = getMaterielMachines();
+  const categoryById = new Map(categories.map((category) => [category.id, category]));
+  const library = savedImageLibrary();
+  const imagesFor = (id: string): LightboxImage[] =>
+    composeGallery(materielCanonicalImages(id), library, materielGalleryId(id)).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+
   return (
     <>
       <div className="border-b border-sand-300 bg-terracotta/5">
@@ -208,7 +278,43 @@ export default function MaterielPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-16">
-          {categories.map(({ id, icon: Icon, title, description, items, images }, index) => (
+          {machines.map((machine, index) => {
+            const category = categoryById.get(machine.id);
+            const images = imagesFor(machine.id);
+            const price = machine.price ? formatMaterielPrice(machine.price) : "";
+            const showRule = index < machines.length - 1;
+            if (!category) {
+              return (
+                <section key={machine.id} aria-labelledby={`materiel-${machine.id}`}>
+                  <div className="grid items-center gap-8 lg:grid-cols-2">
+                    <div className={index % 2 === 1 ? "lg:order-2" : ""}>
+                      <h2 id={`materiel-${machine.id}`} className="font-display text-xl font-semibold text-forest-dark">
+                        {machine.title}
+                      </h2>
+                      <p className="mt-4 text-bark-muted">{machine.text}</p>
+                      {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
+                    </div>
+                    <div className={index % 2 === 1 ? "lg:order-1" : ""}>
+                      {images.length > 0 ? (
+                        <MachineGallery
+                          images={images}
+                          className="aspect-[4/3] w-full rounded-card border border-sand-300 shadow-card"
+                        />
+                      ) : (
+                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card border border-dashed border-sand-300 bg-sand-200/40 text-sm text-bark-muted">
+                          Photos à venir
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {showRule && <hr className="mt-16 border-sand-200" />}
+                </section>
+              );
+            }
+            const { id, icon: Icon, items, groups } = category;
+            const machineTitle = machine.title;
+            const machineText = machine.text;
+            return (
             <section key={id} aria-labelledby={`materiel-${id}`}>
               <div className="grid items-center gap-8 lg:grid-cols-2">
                 <div className={index % 2 === 1 ? "lg:order-2" : ""}>
@@ -220,10 +326,11 @@ export default function MaterielPage() {
                       id={`materiel-${id}`}
                       className="font-display text-xl font-semibold text-forest-dark"
                     >
-                      {title}
+                      {machineTitle}
                     </h2>
                   </div>
-                  <p className="mt-4 text-bark-muted">{description}</p>
+                  <p className="mt-4 text-bark-muted">{machineText}</p>
+                  {price && <p className="mt-3 text-sm font-semibold text-forest-dark">{price}</p>}
                   <ul className="mt-4 space-y-2">
                     {items.map(({ name, detail }) => (
                       <li key={name} className="flex items-start gap-2 text-sm">
@@ -253,11 +360,55 @@ export default function MaterielPage() {
                   )}
                 </div>
               </div>
-              {index < categories.length - 1 && (
-                <hr className="mt-16 border-sand-200" />
+
+              {groups && groups.length > 0 && (
+                <div className="mt-12 space-y-12">
+                  {groups.map((group) => (
+                    <div key={group.id}>
+                      <h3
+                        id={`materiel-${id}-${group.id}`}
+                        className="border-b border-sand-200 pb-2 font-display text-lg font-semibold text-forest-dark"
+                      >
+                        {group.title}
+                      </h3>
+                      <div className="mt-8 space-y-10">
+                        {group.subsections.map((sub, subIndex) => (
+                          <div
+                            key={sub.id}
+                            className="grid items-start gap-6 lg:grid-cols-2"
+                          >
+                            <div className={subIndex % 2 === 1 ? "lg:order-2" : ""}>
+                              <h4 className="font-display text-base font-semibold text-forest-dark">
+                                {sub.title}
+                              </h4>
+                              <p className="mt-2 text-sm text-bark-muted">
+                                {sub.description}
+                              </p>
+                            </div>
+                            <div className={subIndex % 2 === 1 ? "lg:order-1" : ""}>
+                              {sub.images.length > 0 ? (
+                                <MachineGallery
+                                  images={sub.images}
+                                  className="aspect-[4/3] w-full rounded-card border border-sand-300 shadow-card"
+                                />
+                              ) : (
+                                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card border border-dashed border-sand-300 bg-sand-200/40 text-sm text-bark-muted">
+                                  Photos à venir
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
+
+              {showRule && <hr className="mt-16 border-sand-200" />}
             </section>
-          ))}
+          );
+          })}
         </div>
 
         <div className="mt-16 rounded-card border border-terracotta/20 bg-terracotta/5 p-6 sm:p-8">
