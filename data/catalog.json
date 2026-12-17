@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-07-04T15:55:52.539464",
-  "source": "doc/Eshop.xlsx",
+  "generatedAt": "2026-12-17T08:32:19.118Z",
+  "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
   "categories": [
@@ -33,7 +33,7 @@
             "nombre_par_palette_camion": "100",
             "note_camion": "Sur commande"
           },
-          "prixCamionCompletHTVA": 4.9
+          "prixCamionCompletHTVA": 5
         },
         {
           "id": "piquets-en-robiniers-faux-acacia-ronds-160-cm-diametre-10-12-cm-1",
@@ -164,7 +164,7 @@
             "nombre_par_palette_camion": "70",
             "note_camion": "Sur commande"
           },
-          "prixCamionCompletHTVA": 16.0
+          "prixCamionCompletHTVA": 16
         },
         {
           "id": "piquets-en-robiniers-faux-acacia-ronds-350-cm-diametre-12-14-cm-10",
@@ -212,7 +212,7 @@
           "label": "Grillage — 8/80/15",
           "article": "Grillage",
           "reference": "8/80/15",
-          "prixUnitaireHTVA": 175.0,
+          "prixUnitaireHTVA": 175,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -223,7 +223,7 @@
           "label": "Grillage — 10/100/15",
           "article": "Grillage",
           "reference": "10/100/15",
-          "prixUnitaireHTVA": 217.0,
+          "prixUnitaireHTVA": 217,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -234,7 +234,7 @@
           "label": "Grillage — 11/122/15",
           "article": "Grillage",
           "reference": "11/122/15",
-          "prixUnitaireHTVA": 259.0,
+          "prixUnitaireHTVA": 259,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -245,7 +245,7 @@
           "label": "Grillage — 13/150/15",
           "article": "Grillage",
           "reference": "13/150/15",
-          "prixUnitaireHTVA": 310.0,
+          "prixUnitaireHTVA": 310,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -256,7 +256,7 @@
           "label": "Grillage — 17/200/15",
           "article": "Grillage",
           "reference": "17/200/15",
-          "prixUnitaireHTVA": 400.0,
+          "prixUnitaireHTVA": 400,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -267,7 +267,7 @@
           "label": "Grillage — 20/244/15",
           "article": "Grillage",
           "reference": "20/244/15",
-          "prixUnitaireHTVA": 465.0,
+          "prixUnitaireHTVA": 465,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100 mètres"
@@ -291,7 +291,7 @@
           "label": "Grillage — 13/122/7,5",
           "article": "Grillage",
           "reference": "13/122/7,5",
-          "prixUnitaireHTVA": 384.0,
+          "prixUnitaireHTVA": 384,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100"
@@ -302,7 +302,7 @@
           "label": "Grillage — 13/122/5",
           "article": "Grillage",
           "reference": "13/122/5",
-          "prixUnitaireHTVA": 440.0,
+          "prixUnitaireHTVA": 440,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100"
@@ -313,7 +313,7 @@
           "label": "Grillage — 15/140/7,5",
           "article": "Grillage",
           "reference": "15/140/7,5",
-          "prixUnitaireHTVA": 434.0,
+          "prixUnitaireHTVA": 434,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100"
@@ -324,7 +324,7 @@
           "label": "Grillage — 16/150/5",
           "article": "Grillage",
           "reference": "16/150/5",
-          "prixUnitaireHTVA": 588.0,
+          "prixUnitaireHTVA": 588,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100"
@@ -335,7 +335,7 @@
           "label": "Grillage — 19/180/5",
           "article": "Grillage",
           "reference": "19/180/5",
-          "prixUnitaireHTVA": 682.0,
+          "prixUnitaireHTVA": 682,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "100"
@@ -359,7 +359,7 @@
           "label": "Barbelé — 2 x 1,7 mm high tensile",
           "article": "Barbelé",
           "reference": "2 x 1,7 mm high tensile",
-          "prixUnitaireHTVA": 79.0,
+          "prixUnitaireHTVA": 79,
           "disponibilite": "En stock",
           "details": {
             "metres_par_rlx": "500"
@@ -370,7 +370,7 @@
           "label": "Barbelé — 2 x 2 mm high tensile",
           "article": "Barbelé",
           "reference": "2 x 2 mm high tensile",
-          "prixUnitaireHTVA": 105.0,
+          "prixUnitaireHTVA": 105,
           "disponibilite": "Sur commande",
           "details": {
             "metres_par_rlx": "500"
@@ -396,7 +396,7 @@
           "label": "Fil galvanisé — 2,5 mm high tensile",
           "article": "Fil galvanisé",
           "reference": "2,5 mm high tensile",
-          "prixUnitaireHTVA": 105.0,
+          "prixUnitaireHTVA": 105,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "Bobine de 25 kg — 625 m",
@@ -408,7 +408,7 @@
           "label": "Fil galvanisé — 2,5 mm Low Tensile",
           "article": "Fil galvanisé",
           "reference": "2,5 mm Low Tensile",
-          "prixUnitaireHTVA": 15.0,
+          "prixUnitaireHTVA": 15,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "Bobine de 5 kg — 125 m",
@@ -451,7 +451,7 @@
           "label": "7 tubes fixes — 600 cm",
           "article": "7 tubes fixes",
           "reference": "600 cm",
-          "prixUnitaireHTVA": 220.0,
+          "prixUnitaireHTVA": 220,
           "disponibilite": "En stock",
           "details": {}
         }
@@ -473,7 +473,7 @@
           "label": "Extensibles — 4 => 5 mètres",
           "article": "Extensibles",
           "reference": "4 => 5 mètres",
-          "prixUnitaireHTVA": 265.0,
+          "prixUnitaireHTVA": 265,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -482,7 +482,7 @@
           "label": "Extensibles — 5 => 6 mètres",
           "article": "Extensibles",
           "reference": "5 => 6 mètres",
-          "prixUnitaireHTVA": 300.0,
+          "prixUnitaireHTVA": 300,
           "disponibilite": "En stock",
           "details": {}
         }
@@ -620,7 +620,7 @@
           "label": "Poteaux barrières galvanisées — Barrières H120 cm",
           "article": "Poteaux barrières galvanisées",
           "reference": "Barrières H120 cm",
-          "prixUnitaireHTVA": 80.0,
+          "prixUnitaireHTVA": 80,
           "disponibilite": "En stock",
           "details": {
             "modele": "Support"
@@ -726,7 +726,7 @@
           "label": "Quincailleries — Baionettes",
           "article": "Quincailleries",
           "reference": "Baionettes",
-          "prixUnitaireHTVA": 23.0,
+          "prixUnitaireHTVA": 23,
           "disponibilite": null,
           "details": {}
         }
@@ -750,7 +750,7 @@
           "label": "Passages canadiens poids lourds — 3,65 m x 2,8 m",
           "article": "Passages canadiens poids lourds",
           "reference": null,
-          "prixUnitaireHTVA": 2150.0,
+          "prixUnitaireHTVA": 2150,
           "disponibilite": "En stock",
           "details": {
             "taille": "3,65 m x 2,8 m"
@@ -800,7 +800,7 @@
           "label": "Barrières anglaises en bois exotique — 120 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "120 cm",
-          "prixUnitaireHTVA": 265.0,
+          "prixUnitaireHTVA": 265,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -809,7 +809,7 @@
           "label": "Barrières anglaises en bois exotique — 150 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "150 cm",
-          "prixUnitaireHTVA": 300.0,
+          "prixUnitaireHTVA": 300,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -818,7 +818,7 @@
           "label": "Barrières anglaises en bois exotique — 180 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "180 cm",
-          "prixUnitaireHTVA": 335.0,
+          "prixUnitaireHTVA": 335,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -827,7 +827,7 @@
           "label": "Barrières anglaises en bois exotique — 210 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "210 cm",
-          "prixUnitaireHTVA": 380.0,
+          "prixUnitaireHTVA": 380,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -836,7 +836,7 @@
           "label": "Barrières anglaises en bois exotique — 240 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "240 cm",
-          "prixUnitaireHTVA": 420.0,
+          "prixUnitaireHTVA": 420,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -845,7 +845,7 @@
           "label": "Barrières anglaises en bois exotique — 270 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "270 cm",
-          "prixUnitaireHTVA": 455.0,
+          "prixUnitaireHTVA": 455,
           "disponibilite": "Sur commande",
           "details": {}
         },
@@ -854,7 +854,7 @@
           "label": "Barrières anglaises en bois exotique — 300 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "300 cm",
-          "prixUnitaireHTVA": 490.0,
+          "prixUnitaireHTVA": 490,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -863,7 +863,7 @@
           "label": "Barrières anglaises en bois exotique — 330 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "330 cm",
-          "prixUnitaireHTVA": 535.0,
+          "prixUnitaireHTVA": 535,
           "disponibilite": "Sur commande",
           "details": {}
         },
@@ -872,7 +872,7 @@
           "label": "Barrières anglaises en bois exotique — 360 cm",
           "article": "Barrières anglaises en bois exotique",
           "reference": "360 cm",
-          "prixUnitaireHTVA": 600.0,
+          "prixUnitaireHTVA": 600,
           "disponibilite": "Sur commande",
           "details": {}
         }
@@ -894,7 +894,7 @@
           "label": "Poteaux barrières — Poteaux en okan H.250 cm en 15 x 15 cm tête diamant",
           "article": "Poteaux barrières",
           "reference": "Poteaux en okan H.250 cm en 15 x 15 cm tête diamant",
-          "prixUnitaireHTVA": 150.0,
+          "prixUnitaireHTVA": 150,
           "disponibilite": "En stock",
           "details": {}
         }
@@ -1029,7 +1029,7 @@
           "label": "Clameuse — Stockade ST315I",
           "article": "Clameuse",
           "reference": "Stockade ST315I",
-          "prixUnitaireHTVA": 1090.0,
+          "prixUnitaireHTVA": 1090,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -1038,7 +1038,7 @@
           "label": "Clameuse — Consommable ST 315I",
           "article": "Clameuse",
           "reference": "Consommable ST 315I",
-          "prixUnitaireHTVA": 150.0,
+          "prixUnitaireHTVA": 150,
           "disponibilite": "En stock",
           "details": {
             "quantite_pack": "1800 clames + 3 cartouches de gaz"
@@ -1049,7 +1049,7 @@
           "label": "Clameuse — Clames 33 mm",
           "article": "Clameuse",
           "reference": "Clames 33 mm",
-          "prixUnitaireHTVA": 147.0,
+          "prixUnitaireHTVA": 147,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "1 seau de 2700 clames",
@@ -1061,7 +1061,7 @@
           "label": "Clameuse — Clames 40 mm",
           "article": "Clameuse",
           "reference": "Clames 40 mm",
-          "prixUnitaireHTVA": 128.0,
+          "prixUnitaireHTVA": 128,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "1 seau de 2100 clames",
@@ -1073,7 +1073,7 @@
           "label": "Clameuse — Cartouche de gaz",
           "article": "Clameuse",
           "reference": "Cartouche de gaz",
-          "prixUnitaireHTVA": 12.0,
+          "prixUnitaireHTVA": 12,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "Par pièce"
@@ -1084,7 +1084,7 @@
           "label": "Clameuse — Carton de cartouches de gaz",
           "article": "Clameuse",
           "reference": "Carton de cartouches de gaz",
-          "prixUnitaireHTVA": 120.0,
+          "prixUnitaireHTVA": 120,
           "disponibilite": "En stock",
           "details": {
             "conditionnement": "Carton de 12 cartouches (10 €/pièce)"
@@ -1095,7 +1095,7 @@
           "label": "Enfonce pieux thermique — Easy Petrol Post Driver 50 CC",
           "article": "Enfonce pieux thermique",
           "reference": "Easy Petrol Post Driver 50 CC",
-          "prixUnitaireHTVA": 3125.0,
+          "prixUnitaireHTVA": 3125,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -1104,7 +1104,7 @@
           "label": "Enfonce pieux thermique — Adaptateur pour cornières métalliques",
           "article": "Enfonce pieux thermique",
           "reference": "Adaptateur pour cornières métalliques",
-          "prixUnitaireHTVA": 117.0,
+          "prixUnitaireHTVA": 117,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -1113,7 +1113,7 @@
           "label": "Dérouleuse de grillage — Pour mini pelles et autres",
           "article": "Dérouleuse de grillage",
           "reference": "Pour mini pelles et autres",
-          "prixUnitaireHTVA": 7200.0,
+          "prixUnitaireHTVA": 7200,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -1198,7 +1198,7 @@
           "label": "Ganivelles/échalas — H.50 cm",
           "article": "Ganivelles/échalas",
           "reference": "H.50 cm",
-          "prixUnitaireHTVA": 108.0,
+          "prixUnitaireHTVA": 108,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "10 mètres"
@@ -1209,7 +1209,7 @@
           "label": "Ganivelles/échalas — H.100 cm",
           "article": "Ganivelles/échalas",
           "reference": "H.100 cm",
-          "prixUnitaireHTVA": 117.0,
+          "prixUnitaireHTVA": 117,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "10 mètres"
@@ -1220,7 +1220,7 @@
           "label": "Ganivelles/échalas — H.120 cm",
           "article": "Ganivelles/échalas",
           "reference": "H.120 cm",
-          "prixUnitaireHTVA": 135.0,
+          "prixUnitaireHTVA": 135,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "10 mètres"
@@ -1231,7 +1231,7 @@
           "label": "Ganivelles/échalas — H.150 cm",
           "article": "Ganivelles/échalas",
           "reference": "H.150 cm",
-          "prixUnitaireHTVA": 175.0,
+          "prixUnitaireHTVA": 175,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "10 mètres"
@@ -1242,7 +1242,7 @@
           "label": "Ganivelles/échalas — H.175 cm",
           "article": "Ganivelles/échalas",
           "reference": "H.175 cm",
-          "prixUnitaireHTVA": 225.0,
+          "prixUnitaireHTVA": 225,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "10 mètres"
@@ -1253,7 +1253,7 @@
           "label": "Portillons — Portillon en ganivelles",
           "article": "Portillons",
           "reference": "Portillon en ganivelles",
-          "prixUnitaireHTVA": 135.0,
+          "prixUnitaireHTVA": 135,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "H.120 cm x 100 cm"
@@ -1264,7 +1264,7 @@
           "label": "Portillons — Portillon en ganivelles",
           "article": "Portillons",
           "reference": "Portillon en ganivelles",
-          "prixUnitaireHTVA": 275.0,
+          "prixUnitaireHTVA": 275,
           "disponibilite": "En stock",
           "details": {
             "taille_rouleau": "H.120 cm x 200 cm"
@@ -1275,7 +1275,7 @@
           "label": "Portillons — Kit quicaillerie pour portillons",
           "article": "Portillons",
           "reference": "Kit quicaillerie pour portillons",
-          "prixUnitaireHTVA": 35.0,
+          "prixUnitaireHTVA": 35,
           "disponibilite": "En stock",
           "details": {}
         }
