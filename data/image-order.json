@@ -1,3 +1,50 @@
 {
-  "galleries": {}
+  "galleries": {
+    "piquets-en-robiniers-faux-acacia-ronds": [
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/1.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/2.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/4.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/3.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/5.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/7.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/8.webp",
+      "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/9.webp"
+    ]
+  },
+  "captions": {
+    "piquets-en-robiniers-faux-acacia-ronds": [
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/1.webp",
+        "alt": "Piquet en robinier faux acacia — vue 1"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/2.webp",
+        "alt": "Piquet en robinier faux acacia — vue 2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/4.webp",
+        "alt": "Piquet en robinier faux acacia — vue 4"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/3.webp",
+        "alt": "Piquet en robinier faux acacia — vue 3"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/5.webp",
+        "alt": "Piquet en robinier faux acacia — vue 5"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/7.webp",
+        "alt": "Piquet en robinier faux acacia — vue 7"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/8.webp",
+        "alt": "Piquet en robinier faux acacia — vue 8"
+      },
+      {
+        "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/9.webp",
+        "alt": "Piquet en robinier faux acacia — vue 9"
+      }
+    ]
+  }
 }
