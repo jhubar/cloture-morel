@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T17:53:31.808Z",
+  "generatedAt": "2026-12-22T17:58:13.702Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -364,7 +364,12 @@
       "subParentTitle": null,
       "format": "grillage",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Bobines de barbelés Morel Barbed.",
+        "Bobines de fils barbelés à haute teneur en carbone dans l'acier pour une solidité extrême (high tensile).",
+        "Galvanisation zinc / zinc-Alu pour une longévité supérieure.",
+        "La longueur des bobines que nous stockons = 500 mètres."
+      ],
       "products": [
         {
           "id": "barbeles-morel-barbed-2-x-1-7-mm-high-tensile-0",
