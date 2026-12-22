@@ -227,6 +227,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     const evaluation = descriptionEvaluations.get(item.categoryId);
     return Boolean(evaluation?.dirty && evaluation.error);
   });
+  const descriptionMessage = descriptions.reduce<string | null>((found, item) => {
+    if (found) return found;
+    const evaluation = descriptionEvaluations.get(item.categoryId);
+    return evaluation?.dirty && evaluation.error ? evaluation.error : null;
+  }, null);
+  const newPhotoCount = Object.keys(photoUploads).length;
+  const photoMessage =
+    newPhotoCount > 16 ? "Publiez au maximum 16 nouvelles photos à la fois." : null;
   const dimensionEdits = useMemo(
     () => listDimensionEdits(savedDimensions, dimensions),
     [savedDimensions, dimensions],
@@ -282,15 +290,28 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return caught instanceof PricePatchError ? caught.message : "Le prix est invalide.";
     }
   }, null);
+  const journeyMessage = poseJourneyError(pages.poseJourney);
+  const pdfMessage = pdfDocumentsError(pages.pdfDocuments);
+  const blockMessage =
+    descriptionMessage ??
+    photoMessage ??
+    dimensionError ??
+    structuredDimensionError ??
+    materielPriceError ??
+    equestreError ??
+    journeyMessage ??
+    pdfMessage ??
+    "Corrigez les champs en rouge avant de publier.";
   const blocked =
     hasInvalid ||
     descriptionInvalid ||
+    Boolean(photoMessage) ||
     Boolean(dimensionError) ||
     Boolean(structuredDimensionError) ||
     Boolean(equestreError) ||
     Boolean(materielPriceError) ||
-    Boolean(poseJourneyError(pages.poseJourney)) ||
-    Boolean(pdfDocumentsError(pages.pdfDocuments));
+    Boolean(journeyMessage) ||
+    Boolean(pdfMessage);
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -879,7 +900,9 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         return;
       }
     }
-    const result = await publishPrices({
+    let result: Awaited<ReturnType<typeof publishPrices>>;
+    try {
+      result = await publishPrices({
       baseSha,
       changes: changes.map((entry) => entry.change),
       descriptions: descriptionChanges.map(({ categoryId, notes }) => ({ categoryId, notes })),
@@ -911,6 +934,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       ...(equestreDirty ? { equestre, equestreSha } : {}),
       ...(pageFile ? { pages: pageFile, pagesSha } : {}),
     });
+    } catch {
+      setPending(false);
+      setError("La publication n'a pas abouti. Réessayez avec moins de photos.");
+      return;
+    }
     setPending(false);
     if (!result.ok) {
       setError(result.message);
@@ -1359,9 +1387,9 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-300 bg-sand/95 px-4 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-forest-dark">
+          <p className={blocked ? "text-sm text-terracotta" : "text-sm text-forest-dark"}>
             {blocked
-              ? materielPriceError ?? equestreError ?? "Corrigez les champs en rouge avant de publier."
+              ? blockMessage
               : modificationCount === 0
                 ? "Aucune modification"
                 : `${modificationCount} modification${modificationCount > 1 ? "s" : ""}`}
@@ -1499,6 +1527,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 </li>
               ))}
             </ul>
+            {error && (
+              <p role="alert" className="mt-4 text-sm text-terracotta">
+                {error}
+              </p>
+            )}
             <div className="mt-6 flex flex-wrap justify-end gap-3">
               <Dialog.Close type="button" className={buttonClasses("secondary")}>
                 Annuler

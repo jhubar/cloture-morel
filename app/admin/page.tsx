@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { PriceEditor } from "@/components/admin/PriceEditor";
 import { loadAdminEditor } from "@/lib/admin/load-editor";
-import { ADMIN_COOKIE, isAdminConfigured, readSession } from "@/lib/admin/session";
+import { ADMIN_COOKIE, isAdminConfigured, isLocalAdminOpen, readSession } from "@/lib/admin/session";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: "Administration",
@@ -22,7 +23,7 @@ export default async function AdminPage() {
   if (!isAdminConfigured()) notFound();
 
   const jar = await cookies();
-  const authenticated = readSession(jar.get(ADMIN_COOKIE)?.value);
+  const authenticated = isLocalAdminOpen() || readSession(jar.get(ADMIN_COOKIE)?.value);
 
   return (
     <main id="contenu-principal" className="flex min-w-0 flex-1 flex-col bg-sand">

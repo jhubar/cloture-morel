@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createPasswordHash,
   isAdminConfigured,
+  isLocalAdminOpen,
   isRateLimited,
   readSession,
   registerFailure,
@@ -31,6 +32,14 @@ describe("session admin", () => {
     const [payload, signature] = token.split(".");
     expect(readSession(`${payload}.${signature}x`, now + 1_000)).toBe(false);
     expect(readSession("pas-un-jeton", now)).toBe(false);
+  });
+
+  it("n'ouvre l'admin sans mot de passe qu'en développement local", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(isLocalAdminOpen()).toBe(true);
+    vi.stubEnv("NODE_ENV", "production");
+    expect(isLocalAdminOpen()).toBe(false);
+    vi.unstubAllEnvs();
   });
 
   it("reste fermée si le secret est trop court", () => {

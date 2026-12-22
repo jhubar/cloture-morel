@@ -23,7 +23,7 @@ function currentAvailability(value: string | null | undefined): AvailabilityValu
 export const MAX_PRICE_EUR = 100_000;
 export const MAX_LABEL_LENGTH = 160;
 export const MAX_NOTE_LENGTH = 1000;
-export const MAX_NOTES = 12;
+export const MAX_NOTES = 30;
 
 export class PricePatchError extends Error {
   constructor(message: string) {

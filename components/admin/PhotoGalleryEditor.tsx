@@ -53,6 +53,7 @@ export function PhotoGalleryEditor({ galleries, photos, onMove, onRemove, onAdd,
                         Légende
                         <input
                           value={image.alt}
+                          maxLength={240}
                           onChange={(event) => onAlt(gallery.id, image.src, event.target.value)}
                           className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm text-bark"
                         />

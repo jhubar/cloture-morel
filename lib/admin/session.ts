@@ -23,6 +23,11 @@ export function isAdminConfigured(): boolean {
   return sessionSecret() !== null && isPasswordHashConfigured();
 }
 
+/** `next dev` ouvre l'admin sans mot de passe. Staging et production restent fermés. */
+export function isLocalAdminOpen(): boolean {
+  return process.env.NODE_ENV === "development";
+}
+
 function isPasswordHashConfigured(): boolean {
   const stored = process.env.ADMIN_PASSWORD_HASH?.trim() ?? "";
   const [saltHex, hashHex] = stored.split(":");

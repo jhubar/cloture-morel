@@ -5,6 +5,7 @@ import {
   ADMIN_COOKIE,
   clearFailures,
   isAdminConfigured,
+  isLocalAdminOpen,
   isRateLimited,
   readSession,
   registerFailure,
@@ -23,16 +24,11 @@ import {
   CatalogConflictError,
   GitHubCatalogError,
   MissingGitHubConfigError,
+  publishRemoteChanges,
   readRemoteCatalog,
   readRemoteImageOrder,
   readRemoteEquestre,
-  writeRemoteBinary,
-  writeRemoteCatalog,
-  writeRemoteImageOrder,
-  writeRemoteEquestre,
   readRemotePages,
-  writeRemotePages,
-  deleteRemoteBinary,
 } from "@/lib/admin/github-catalog";
 import { publishPricesSchema } from "@/lib/validation";
 
@@ -96,7 +92,7 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
   }
 
   const jar = await cookies();
-  if (!readSession(jar.get(ADMIN_COOKIE)?.value)) {
+  if (!isLocalAdminOpen() && !readSession(jar.get(ADMIN_COOKIE)?.value)) {
     return { ok: false, message: "Session expirée. Reconnectez-vous." };
   }
 
@@ -206,34 +202,9 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
       };
     }
 
-    if (preparedCatalog) {
-      sha = await writeRemoteCatalog({
-        sha: preparedCatalog.sha,
-        catalog: preparedCatalog.catalog,
-        message: `Catalogue : ${preparedCatalog.count} article${preparedCatalog.count > 1 ? "s" : ""} mis à jour`,
-      });
-    }
-    if (preparedImages) {
-      for (const upload of preparedImages.uploads) {
-        await writeRemoteBinary(`public${upload.src}`, upload.content, "Photo ajoutée au catalogue");
-      }
-      imageOrderSha = await writeRemoteImageOrder({
-        sha: preparedImages.sha,
-        library: preparedImages.library,
-        message: `Photos : ${imageOrders.length} galerie${imageOrders.length > 1 ? "s" : ""} mise${imageOrders.length > 1 ? "s" : ""} à jour`,
-      });
-      for (const src of preparedImages.removed) {
-        await deleteRemoteBinary(`public${src}`, "Photo retirée du catalogue");
-      }
-    }
-    if (preparedEquestre) {
-      equestreSha = await writeRemoteEquestre({
-        sha: preparedEquestre.sha,
-        file: preparedEquestre.file,
-        message: "Clôtures équestres : essences et poteaux mis à jour",
-      });
-    }
     let pagesSha = parsed.data.pagesSha ?? "";
+    let pagesFile: NonNullable<typeof parsed.data.pages> | null = null;
+    let pagesExpected: string | null = null;
     if (hasPages && parsed.data.pages) {
       const remotePages = await readRemotePages();
       if ((remotePages.sha ?? "") !== (parsed.data.pagesSha ?? "")) {
@@ -242,12 +213,46 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
           message: "Les pages Pose et Matériel ont été modifiées entre-temps, recharge la page.",
         };
       }
-      pagesSha = await writeRemotePages({
-        sha: remotePages.sha,
-        file: parsed.data.pages,
-        message: "Pages Pose et Matériel : textes mis à jour",
-      });
+      pagesFile = parsed.data.pages;
+      pagesExpected = remotePages.sha;
     }
+
+    const labels: string[] = [];
+    if (preparedCatalog) {
+      labels.push(
+        `Catalogue : ${preparedCatalog.count} article${preparedCatalog.count > 1 ? "s" : ""} mis à jour`,
+      );
+    }
+    if (preparedImages) {
+      labels.push(
+        `Photos : ${imageOrders.length} galerie${imageOrders.length > 1 ? "s" : ""} mise${imageOrders.length > 1 ? "s" : ""} à jour`,
+      );
+    }
+    if (preparedEquestre) labels.push("Clôtures équestres : essences et poteaux mis à jour");
+    if (pagesFile) labels.push("Pages Pose et Matériel : textes mis à jour");
+
+    const written = await publishRemoteChanges({
+      message: labels.join(" · "),
+      catalog: preparedCatalog
+        ? { sha: preparedCatalog.sha, catalog: preparedCatalog.catalog }
+        : undefined,
+      images: preparedImages
+        ? {
+            sha: preparedImages.sha,
+            library: preparedImages.library,
+            uploads: preparedImages.uploads,
+            removed: preparedImages.removed,
+          }
+        : undefined,
+      equestre: preparedEquestre
+        ? { sha: preparedEquestre.sha, file: preparedEquestre.file }
+        : undefined,
+      pages: pagesFile ? { sha: pagesExpected, file: pagesFile } : undefined,
+    });
+    if (written.catalogSha) sha = written.catalogSha;
+    if (written.imageOrderSha) imageOrderSha = written.imageOrderSha;
+    if (written.equestreSha) equestreSha = written.equestreSha;
+    if (written.pagesSha) pagesSha = written.pagesSha;
 
     return { ok: true, sha, imageOrderSha, equestreSha, pagesSha };
   } catch (error) {

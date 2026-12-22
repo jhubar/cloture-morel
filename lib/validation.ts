@@ -169,7 +169,7 @@ export const dimensionChangeSchema = z
 export const descriptionChangeSchema = z
   .object({
     categoryId: z.string().trim().min(1),
-    notes: z.array(z.string().trim().min(1).max(1000)).max(12),
+    notes: z.array(z.string().trim().min(1).max(1000)).max(30),
   })
   .strict();
 
@@ -282,7 +282,7 @@ export const publishPricesSchema = z
                 z
                   .object({
                     src: z.string().trim().min(1).max(200),
-                    alt: z.string().trim().min(1).max(120),
+                    alt: z.string().trim().min(1).max(240),
                   })
                   .strict(),
               )
@@ -293,7 +293,7 @@ export const publishPricesSchema = z
                 z
                   .object({
                     src: z.string().trim().min(1).max(300),
-                    alt: z.string().trim().min(1).max(120),
+                    alt: z.string().trim().min(1).max(240),
                   })
                   .strict(),
               )
@@ -313,7 +313,7 @@ export const publishPricesSchema = z
           })
           .strict(),
       )
-      .max(8)
+      .max(16)
       .optional(),
     imageOrderSha: z.string().max(100).optional(),
     equestreSha: z.string().max(100).optional(),

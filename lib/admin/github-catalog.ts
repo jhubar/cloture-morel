@@ -364,3 +364,185 @@ export async function writeRemotePages(input: {
   const written = (await response.json()) as { content?: { sha?: string } };
   return written.content?.sha ?? "";
 }
+
+interface RemoteFileChange {
+  path: string;
+  /** Contenu déjà en base64. `null` supprime le fichier. */
+  content: string | null;
+}
+
+function repoApi(config: GitHubConfig, suffix: string): string {
+  return `https://api.github.com/repos/${config.repository}${suffix}`;
+}
+
+async function githubFetch(config: GitHubConfig, url: string, init?: RequestInit): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    headers: {
+      ...githubHeaders(config.token),
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+    },
+    cache: "no-store",
+  });
+}
+
+async function githubJson<T>(config: GitHubConfig, url: string, init?: RequestInit): Promise<T> {
+  const response = await githubFetch(config, url, init);
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Publication impossible (${response.status}).`);
+  }
+  return (await response.json()) as T;
+}
+
+async function readContentSha(config: GitHubConfig, path: string): Promise<string | null> {
+  const url = new URL(contentUrl(config, path));
+  url.searchParams.set("ref", config.branch);
+  const response = await githubFetch(config, url.toString());
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Lecture impossible (${response.status}).`);
+  }
+  const body = (await response.json()) as { sha?: string };
+  if (!body.sha) throw new GitHubCatalogError("Réponse GitHub incomplète.");
+  return body.sha;
+}
+
+function utf8Base64(text: string): string {
+  return Buffer.from(text, "utf8").toString("base64");
+}
+
+/**
+ * Un seul commit pour toute la publication.
+ * Un commit par photo lançait un déploiement Vercel à chaque fichier, et plusieurs photos se bloquaient.
+ */
+async function commitRemoteFiles(input: {
+  message: string;
+  files: RemoteFileChange[];
+  expected: Record<string, string | null>;
+}): Promise<Record<string, string>> {
+  if (input.files.length === 0) return {};
+  const config = readGitHubConfig();
+  const ref = await githubJson<{ object?: { sha?: string } }>(
+    config,
+    repoApi(config, `/git/ref/heads/${config.branch}`),
+  );
+  const parent = ref.object?.sha;
+  if (!parent) throw new GitHubCatalogError("Branche GitHub introuvable.");
+
+  for (const [path, sha] of Object.entries(input.expected)) {
+    const current = await readContentSha(config, path);
+    if (current !== sha) throw new CatalogConflictError();
+  }
+
+  const commit = await githubJson<{ tree?: { sha?: string } }>(
+    config,
+    repoApi(config, `/git/commits/${parent}`),
+  );
+  const baseTree = commit.tree?.sha;
+  if (!baseTree) throw new GitHubCatalogError("Arbre GitHub introuvable.");
+
+  const written: Record<string, string> = {};
+  const tree: { path: string; mode: "100644"; type: "blob"; sha: string | null }[] = [];
+  for (const file of input.files) {
+    if (file.content === null) {
+      const current = await readContentSha(config, file.path);
+      if (current === null) continue;
+      tree.push({ path: file.path, mode: "100644", type: "blob", sha: null });
+      continue;
+    }
+    const blob = await githubJson<{ sha?: string }>(config, repoApi(config, "/git/blobs"), {
+      method: "POST",
+      body: JSON.stringify({ content: file.content.replace(/\s/g, ""), encoding: "base64" }),
+    });
+    if (!blob.sha) throw new GitHubCatalogError("Fichier refusé par GitHub.");
+    written[file.path] = blob.sha;
+    tree.push({ path: file.path, mode: "100644", type: "blob", sha: blob.sha });
+  }
+
+  if (tree.length === 0) return written;
+
+  const nextTree = await githubJson<{ sha?: string }>(config, repoApi(config, "/git/trees"), {
+    method: "POST",
+    body: JSON.stringify({ base_tree: baseTree, tree }),
+  });
+  if (!nextTree.sha) throw new GitHubCatalogError("Publication impossible.");
+
+  const nextCommit = await githubJson<{ sha?: string }>(config, repoApi(config, "/git/commits"), {
+    method: "POST",
+    body: JSON.stringify({ message: input.message, tree: nextTree.sha, parents: [parent] }),
+  });
+  if (!nextCommit.sha) throw new GitHubCatalogError("Publication impossible.");
+
+  const updated = await githubFetch(config, repoApi(config, `/git/refs/heads/${config.branch}`), {
+    method: "PATCH",
+    body: JSON.stringify({ sha: nextCommit.sha, force: false }),
+  });
+  if (updated.status === 409 || updated.status === 422) throw new CatalogConflictError();
+  if (!updated.ok) {
+    throw new GitHubCatalogError(`Publication impossible (${updated.status}).`);
+  }
+
+  return written;
+}
+
+export interface RemotePublishInput {
+  message: string;
+  catalog?: { sha: string; catalog: Catalog };
+  images?: {
+    sha: string | null;
+    library: ImageLibrary;
+    uploads: { src: string; content: string }[];
+    removed: string[];
+  };
+  equestre?: { sha: string | null; file: EquestreFile };
+  pages?: { sha: string | null; file: PageCopyFile };
+}
+
+export interface RemotePublishResult {
+  catalogSha?: string;
+  imageOrderSha?: string;
+  equestreSha?: string;
+  pagesSha?: string;
+}
+
+/** Écrit catalogue, photos, pages et clôtures équestres dans le même commit. */
+export async function publishRemoteChanges(input: RemotePublishInput): Promise<RemotePublishResult> {
+  const files: RemoteFileChange[] = [];
+  const expected: Record<string, string | null> = {};
+
+  if (input.catalog) {
+    files.push({ path: CATALOG_PATH, content: utf8Base64(serializeCatalog(input.catalog.catalog)) });
+    expected[CATALOG_PATH] = input.catalog.sha;
+  }
+  if (input.images) {
+    for (const upload of input.images.uploads) {
+      const path = `public${upload.src}`;
+      files.push({ path, content: upload.content });
+      expected[path] = null;
+    }
+    files.push({
+      path: IMAGE_ORDER_PATH,
+      content: utf8Base64(serializeImageLibrary(input.images.library)),
+    });
+    expected[IMAGE_ORDER_PATH] = input.images.sha;
+    for (const src of input.images.removed) {
+      files.push({ path: `public${src}`, content: null });
+    }
+  }
+  if (input.equestre) {
+    files.push({ path: EQUESTRE_PATH, content: utf8Base64(serializeEquestreFile(input.equestre.file)) });
+    expected[EQUESTRE_PATH] = input.equestre.sha;
+  }
+  if (input.pages) {
+    files.push({ path: PAGES_PATH, content: utf8Base64(serializePageCopy(input.pages.file)) });
+    expected[PAGES_PATH] = input.pages.sha;
+  }
+
+  const written = await commitRemoteFiles({ message: input.message, files, expected });
+  return {
+    catalogSha: written[CATALOG_PATH],
+    imageOrderSha: written[IMAGE_ORDER_PATH],
+    equestreSha: written[EQUESTRE_PATH],
+    pagesSha: written[PAGES_PATH],
+  };
+}
