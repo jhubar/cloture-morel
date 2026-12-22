@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:32:19.118Z",
+  "generatedAt": "2026-12-22T17:22:39.206Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -205,7 +205,13 @@
       "subParentTitle": null,
       "format": "grillage",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Rouleaux de grillages en mailles progressives Morel Wire.",
+        "Grillage résistant aux plus forts impacts grâce à ses noeuds fixes \"tight\" évitant aux mailles de s'écarter.",
+        "Grillage à haute teneur en carbone dans l'acier pour une solidité extrême.",
+        "Galvanisation zinc / zinc-Alu pour une longévité supérieure.",
+        "La longueur des rouleaux que nous stockons = 100 mètres mais possibilité sur commande d'en avoir jusque 500 mètres."
+      ],
       "products": [
         {
           "id": "grillage-a-mailles-progressives-8-80-15-0",
