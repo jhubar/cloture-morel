@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T17:58:13.702Z",
+  "generatedAt": "2026-12-22T18:35:29.969Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -405,7 +405,11 @@
       "format": "grillage",
       "dualPricing": false,
       "notes": [
-        "Possibilité de créer des dimensions sur mesure en fonction de la quantité"
+        "Bobines de fils lisses Morel Wire en 2,5 mm de diamètre.",
+        "2 qualités d'acier différents pour 2 usages différents.",
+        "Soit en fil high tensile riche en carbone extrêmement dur (utilisés comme fils tendeurs, fils pour conducteurs,...). Vendu en bobines de 25 kg = 625 mètres.",
+        "Soit en fil low tensile avec peu de carbone donc malléable (utilisé comme fil de ligature,...). Vendu en bobines de 5 kg = 105 mètres.",
+        "Galvanisation zinc / zinc-Alu pour une longévité supérieure."
       ],
       "products": [
         {
