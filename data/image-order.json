@@ -11,7 +11,33 @@
       "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/9.webp"
     ]
   },
+  "added": {
+    "grillage-a-mailles-progressives::8/80/15": [
+      {
+        "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxyz8bwwyocj.jpg",
+        "alt": "IMG 0022"
+      }
+    ]
+  },
   "captions": {
+    "grillage-a-mailles-progressives::8/80/15": [
+      {
+        "src": "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp",
+        "alt": "Grillage 8/80/15 — photo produit"
+      },
+      {
+        "src": "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/5.webp",
+        "alt": "Grillage 8/80/15 — récapitulatif"
+      },
+      {
+        "src": "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/10.webp",
+        "alt": "Grillage 8/80/15 — dessin technique"
+      },
+      {
+        "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxyz8bwwyocj.jpg",
+        "alt": "IMG 0022"
+      }
+    ],
     "piquets-en-robiniers-faux-acacia-ronds": [
       {
         "src": "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/1.webp",
