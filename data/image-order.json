@@ -38,7 +38,11 @@
       "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my02az6sa5ss.jpg",
       "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my027p7yk34z.jpg",
       "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
-      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/5.webp"
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/5.webp",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0536nmw5a7.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0538oug72r.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ahem81b.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ccpjsge.jpg"
     ],
     "barrieres-fixes-en-7-tubes-h-120-cm::365 cm": [
       "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/1.webp",
@@ -192,6 +196,22 @@
       {
         "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my027p7yk34z.jpg",
         "alt": "Image d'une barrière galvanisée demi-grillagée fixée sur poteaux en bois exotique"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0536nmw5a7.jpg",
+        "alt": "Verrous de sol en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0538oug72r.jpg",
+        "alt": "Paire de gonds à boulonner en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ahem81b.jpg",
+        "alt": "Levier de fermeture pour barrières double battants en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ccpjsge.jpg",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::4 => 5 mètres": [
@@ -727,6 +747,22 @@
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/5.webp",
         "alt": "Quincailleries comprises à l'achat d'une barrière"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0536nmw5a7.jpg",
+        "alt": "Verrous de sol en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my0538oug72r.jpg",
+        "alt": "Paire de gonds à boulonner en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ahem81b.jpg",
+        "alt": "Levier de fermeture pour barrières double battants en option"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ccpjsge.jpg",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::4 => 5 mètres": [

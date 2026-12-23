@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T12:58:49.820Z",
+  "generatedAt": "2026-12-23T13:01:47.414Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -578,7 +578,7 @@
           "article": "Demi grillagées",
           "reference": "600 cm",
           "prixUnitaireHTVA": 387.8,
-          "disponibilite": "En stock",
+          "disponibilite": "Sur commande",
           "details": {}
         }
       ]
