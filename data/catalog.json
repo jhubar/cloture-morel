@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T10:57:07.134Z",
+  "generatedAt": "2026-12-23T11:09:39.785Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -493,15 +493,20 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Barrières herbagère extensible galvanisées d'une hauteur de 120 cm, composées de 5 tubes.",
+        "Toutes les barrières sont fabriquées au sein de notre atelier.",
+        "Nous pouvons donc également réaliser des barrières sur mesure, tant au niveau des dimensions que de la section des tubes.",
+        "Nous avons toute une gamme de quincailleries et poteaux dédiés à ces barrières."
+      ],
       "products": [
         {
           "id": "barrieres-extensibles-en-5-tubes-h-120-cm-4-5-metres-0",
           "label": "Extensibles — 4 => 5 mètres",
           "article": "Extensibles",
           "reference": "4 => 5 mètres",
-          "prixUnitaireHTVA": 265,
-          "disponibilite": "En stock",
+          "prixUnitaireHTVA": 350,
+          "disponibilite": "Sur commande",
           "details": {}
         },
         {
@@ -509,8 +514,8 @@
           "label": "Extensibles — 5 => 6 mètres",
           "article": "Extensibles",
           "reference": "5 => 6 mètres",
-          "prixUnitaireHTVA": 300,
-          "disponibilite": "En stock",
+          "prixUnitaireHTVA": 400,
+          "disponibilite": "Sur commande",
           "details": {}
         }
       ]
