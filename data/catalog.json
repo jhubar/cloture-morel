@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:37:59.658Z",
+  "generatedAt": "2026-12-23T13:38:51.033Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -753,7 +753,7 @@
           "article": "Quincailleries",
           "reference": "Paire de gonds",
           "prixUnitaireHTVA": 24.32,
-          "disponibilite": null,
+          "disponibilite": "En stock",
           "details": {}
         },
         {
@@ -762,7 +762,7 @@
           "article": "Quincailleries",
           "reference": "Œillets fermeture",
           "prixUnitaireHTVA": 11.13,
-          "disponibilite": null,
+          "disponibilite": "En stock",
           "details": {}
         },
         {
@@ -771,7 +771,7 @@
           "article": "Quincailleries",
           "reference": "Levier de fermeture",
           "prixUnitaireHTVA": 23.84,
-          "disponibilite": null,
+          "disponibilite": "En stock",
           "details": {}
         },
         {
@@ -780,7 +780,7 @@
           "article": "Quincailleries",
           "reference": "Baionettes",
           "prixUnitaireHTVA": 23,
-          "disponibilite": null,
+          "disponibilite": "En stock",
           "details": {}
         }
       ]
