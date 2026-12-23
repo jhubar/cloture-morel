@@ -860,6 +860,9 @@
     "grillage-a-mailles-progressives::8/80/15": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp"
     ],
+    "poteaux-en-bois-exotique-pour-barrieres-anglaises": [
+      "/images/site/photos-materiaux/barrieres-en-bois/poteaux-en-bois-exotique-pour-barrieres-anglaises/2.webp"
+    ],
     "quincailleries-pour-barrieres-galvanisees::Baionettes": [
       "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/baionettes/1.webp",
       "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/baionettes/2.webp"
@@ -895,6 +898,40 @@
       {
         "src": "/images/site/photos-materiaux/grillage-et-barbele/barbeles/5.webp",
         "alt": "Gripples Barbed comme connecteur et tendeur pour les fils barbelés"
+      }
+    ],
+    "barrieres-anglaises-en-bois-exotique-h-120-cm": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/1.webp",
+        "alt": "Barrière anglaise en bois exotique double battants symétriques"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/2.webp",
+        "alt": "Barrière anglaise en bois exotique simple battant"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/3.webp",
+        "alt": "Barrière anglaise en bois exotique double battant asymétrique"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/4.webp",
+        "alt": "Barrière anglaise en bois exotique double battants symétriques"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/5.webp",
+        "alt": "Barrière anglaise en bois exotique double battant asymétrique"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/6.webp",
+        "alt": "Barrière anglaise en bois exotique simple battant"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/7.webp",
+        "alt": "Barrière anglaise en bois exotique double battants symétriques"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/8.webp",
+        "alt": "Barrière anglaise en bois exotique double battants symétriques"
       }
     ],
     "barrieres-demi-grillagees-h-120-cm::120 cm": [
@@ -1765,6 +1802,16 @@
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/1.webp",
         "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
+      }
+    ],
+    "poteaux-en-bois-exotique-pour-barrieres-anglaises": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/poteaux-en-bois-exotique-pour-barrieres-anglaises/1.webp",
+        "alt": "Poteau en bois exotique pour barrière anglaise — vue 1"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-en-bois/poteaux-en-bois-exotique-pour-barrieres-anglaises/3.webp",
+        "alt": "Poteau en bois exotique pour barrière anglaise — vue 3"
       }
     ],
     "poteaux-galvanises-pour-barrieres::Récepteur": [
