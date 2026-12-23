@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:01:47.414Z",
+  "generatedAt": "2026-12-23T13:11:39.397Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -592,7 +592,12 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Barrières galvanisées d'une hauteur de 150 cm ou 180 cm entièrement grillagées en mailles de 50 x 50 mm.",
+        "Toutes les barrières sont fabriquées au sein de notre atelier.",
+        "Nous pouvons donc également réaliser des barrières sur mesure, tant au niveau des dimensions que de la section des tubes.",
+        "Nous avons toute une gamme de quincailleries et poteaux dédiés à ces barrières."
+      ],
       "products": [
         {
           "id": "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-x-120-cm-0",
