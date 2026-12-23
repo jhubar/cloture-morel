@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:04:07.187Z",
+  "generatedAt": "2026-12-23T14:04:41.639Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -972,7 +972,7 @@
       "format": "standard_note",
       "dualPricing": false,
       "notes": [
-        "Toutes les quincailleries allant avec nos différentes barrières anglaises."
+        "Toutes les quincailleries adaptées à nos différentes barrières anglaises."
       ],
       "products": [
         {
