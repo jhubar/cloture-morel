@@ -1,5 +1,23 @@
 {
   "galleries": {
+    "barrieres-fixes-en-7-tubes-h-120-cm::365 cm": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/1.webp",
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my008f4c131m.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my009r2l2htk.jpg"
+    ],
+    "barrieres-fixes-en-7-tubes-h-120-cm::460 cm": [
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my008mnz2a3r.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/2.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my009ilkcxm0.jpg"
+    ],
+    "barrieres-fixes-en-7-tubes-h-120-cm::600 cm": [
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my008zwj0b6k.jpg",
+      "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my0097lefvaz.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/3.webp"
+    ],
     "piquets-en-robiniers-faux-acacia-ronds": [
       "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/1.webp",
       "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/2.webp",
@@ -12,6 +30,36 @@
     ]
   },
   "added": {
+    "barrieres-fixes-en-7-tubes-h-120-cm::365 cm": [
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my008f4c131m.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux en bois exotique"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my009r2l2htk.jpg",
+        "alt": "Quincailleries comprises à l'achat d'une barrière"
+      }
+    ],
+    "barrieres-fixes-en-7-tubes-h-120-cm::460 cm": [
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my008mnz2a3r.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my009ilkcxm0.jpg",
+        "alt": "Quincailleries comprises à l'achat d'une barrière"
+      }
+    ],
+    "barrieres-fixes-en-7-tubes-h-120-cm::600 cm": [
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my008zwj0b6k.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my0097lefvaz.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux en bois exotique"
+      }
+    ],
     "grillage-a-mailles-identiques::13/122/5": [
       {
         "src": "/images/admin/grillage-a-mailles-identiques-13-122-5/mxz0lq4bd2lj.jpg",
@@ -303,11 +351,23 @@
         "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
       },
       {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my008f4c131m.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux en bois exotique"
+      },
+      {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
         "alt": "Images illustratives de barrières galvanisées 7 tubes et demi grillagées H120 cm"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my009r2l2htk.jpg",
+        "alt": "Quincailleries comprises à l'achat d'une barrière"
       }
     ],
     "barrieres-fixes-en-7-tubes-h-120-cm::460 cm": [
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my008mnz2a3r.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
+      },
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/2.webp",
         "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux en bois exotique"
@@ -315,16 +375,28 @@
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
         "alt": "Images illustratives de barrières galvanisées 7 tubes et demi grillagées H120 cm"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-460-cm/my009ilkcxm0.jpg",
+        "alt": "Quincailleries comprises à l'achat d'une barrière"
       }
     ],
     "barrieres-fixes-en-7-tubes-h-120-cm::600 cm": [
       {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/3.webp",
-        "alt": "Quincailleries comprises à l'achat d'une barrière"
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my008zwj0b6k.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
+      },
+      {
+        "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my0097lefvaz.jpg",
+        "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux en bois exotique"
       },
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp",
         "alt": "Images illustratives de barrières galvanisées 7 tubes et demi grillagées H120 cm"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/3.webp",
+        "alt": "Quincailleries comprises à l'achat d'une barrière"
       }
     ],
     "grillage-a-mailles-identiques::13/122/5": [
