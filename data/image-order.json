@@ -855,6 +855,19 @@
     ],
     "grillage-a-mailles-progressives::8/80/15": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp"
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Baionettes": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/baionettes/1.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/baionettes/2.webp"
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Levier de fermeture": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/levier-de-fermeture/1.webp"
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Paire de gonds": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/paire-de-gonds/1.webp"
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Œillets fermeture": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/oeillet-de-fermeture/1.webp"
     ]
   },
   "captions": {
@@ -1766,6 +1779,30 @@
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/3.webp",
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Baionettes": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/baionettes/3.webp",
+        "alt": "Image de verrous de sol"
+      }
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Levier de fermeture": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/levier-de-fermeture/2.webp",
+        "alt": "Image d'un levier de fermeture pour barrières double battants"
+      }
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Paire de gonds": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/paire-de-gonds/2.webp",
+        "alt": "Image d'un gond à boulonner"
+      }
+    ],
+    "quincailleries-pour-barrieres-galvanisees::Œillets fermeture": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/quincailleries/oeillet-de-fermeture/2.webp",
+        "alt": "Image d'un œillet de fermeture à boulonner"
       }
     ]
   }
