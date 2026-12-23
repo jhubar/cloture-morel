@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:33:37.272Z",
+  "generatedAt": "2026-12-23T13:37:59.658Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -743,7 +743,9 @@
       "subParentTitle": null,
       "format": "quincaillerie_simple",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Toutes les quincailleries pouvant être ajoutées à nos barrières galvanisées."
+      ],
       "products": [
         {
           "id": "quincailleries-pour-barrieres-galvanisees-paire-de-gonds-0",
