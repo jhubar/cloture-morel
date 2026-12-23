@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:44:32.007Z",
+  "generatedAt": "2026-12-23T13:56:16.962Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -848,7 +848,11 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Barrières anglaises en bois exotique (Moabi) d'une hauteur de 120 cm allant de 120 cm à 360 cm de large.",
+        "Modèles symétriques pouvant être montés en simple ou double battants.",
+        "Nous avons toute une gamme de quincailleries et poteaux dédiés à ces barrières."
+      ],
       "products": [
         {
           "id": "barrieres-anglaises-en-bois-exotique-h-120-cm-120-cm-0",
