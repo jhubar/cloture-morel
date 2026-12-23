@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:11:39.397Z",
+  "generatedAt": "2026-12-23T13:29:05.652Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -613,7 +613,7 @@
           "label": "Entièrement grillagée — H.150 x 365 cm",
           "article": "Entièrement grillagée",
           "reference": "H.150 x 365 cm",
-          "prixUnitaireHTVA": 453.83,
+          "prixUnitaireHTVA": 486.99,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -622,7 +622,7 @@
           "label": "Entièrement grillagée — H.150 x 460 cm",
           "article": "Entièrement grillagée",
           "reference": "H.150 x 460 cm",
-          "prixUnitaireHTVA": 563.8,
+          "prixUnitaireHTVA": 594.35,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -640,7 +640,7 @@
           "label": "Entièrement grillagée — H.180 x 365 cm",
           "article": "Entièrement grillagée",
           "reference": "H.180 x 365 cm",
-          "prixUnitaireHTVA": 453.83,
+          "prixUnitaireHTVA": 486.99,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -649,7 +649,7 @@
           "label": "Entièrement grillagée — H.180 x 460 cm",
           "article": "Entièrement grillagée",
           "reference": "H.180 x 460 cm",
-          "prixUnitaireHTVA": 563.8,
+          "prixUnitaireHTVA": 594.35,
           "disponibilite": "En stock",
           "details": {}
         }
