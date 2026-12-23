@@ -45,7 +45,7 @@
       "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my053ccpjsge.jpg"
     ],
     "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm::H.150 x 120 cm": [
-      "/images/site/photos-materiaux/barrieres-galvanisees/entierement-grillagees/2.webp",
+      "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05sid22c5g.jpg",
       "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05gdp1uxd3.jpg",
       "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05gj57s3l6.jpg",
       "/images/site/photos-materiaux/barrieres-galvanisees/entierement-grillagees/recap.webp",
@@ -281,6 +281,10 @@
       }
     ],
     "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm::H.150 x 120 cm": [
+      {
+        "src": "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05sid22c5g.jpg",
+        "alt": "IMG 5192"
+      },
       {
         "src": "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05gdp1uxd3.jpg",
         "alt": "IMG 5220"
@@ -804,6 +808,9 @@
     "barrieres-demi-grillagees-h-120-cm::365 cm": [
       "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/4.webp"
     ],
+    "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm::H.150 x 120 cm": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/entierement-grillagees/2.webp"
+    ],
     "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm::H.150 x 460 cm": [
       "/images/site/photos-materiaux/barrieres-galvanisees/entierement-grillagees/4.webp"
     ],
@@ -1027,8 +1034,8 @@
     ],
     "barrieres-entierement-grillagees-h-150-cm-et-h-180-cm::H.150 x 120 cm": [
       {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/entierement-grillagees/2.webp",
-        "alt": "Entièrement grillagée H.150 x 120 cm — photo produit"
+        "src": "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05sid22c5g.jpg",
+        "alt": "IMG 5192"
       },
       {
         "src": "/images/admin/barrieres-entierement-grillagees-h-150-cm-et-h-180-cm-h-150-/my05gdp1uxd3.jpg",
