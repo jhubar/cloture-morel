@@ -1739,6 +1739,34 @@
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/1.webp",
         "alt": "Image d'une barrière galvanisée 7 tubes fixe sur poteaux galvanisés"
       }
+    ],
+    "poteaux-galvanises-pour-barrieres::Récepteur": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
+        "alt": "Image d'un poteau galvanisé récepteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
+        "alt": "Poteau galvanisé récepteur avec barrière"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
+    "poteaux-galvanises-pour-barrieres::Support": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/1.webp",
+        "alt": "Image d'un poteau galvanisé support"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/2.webp",
+        "alt": "Poteau galvanisé support avec barrière"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/3.webp",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
     ]
   }
 }

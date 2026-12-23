@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:29:05.652Z",
+  "generatedAt": "2026-12-23T13:33:37.272Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -668,10 +668,10 @@
       "products": [
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h120-cm-0",
-          "label": "Poteaux barrières galvanisées — Barrières H120 cm",
+          "label": "Poteaux barrières galvanisées — Support pour barrières H120 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H120 cm",
-          "prixUnitaireHTVA": 80,
+          "reference": "Support pour barrières H120 cm",
+          "prixUnitaireHTVA": 98.83,
           "disponibilite": "En stock",
           "details": {
             "modele": "Support"
@@ -679,10 +679,10 @@
         },
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h120-cm-1",
-          "label": "Poteaux barrières galvanisées — Barrières H120 cm",
+          "label": "Poteaux barrières galvanisées — Récepteur pour barrières H120 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H120 cm",
-          "prixUnitaireHTVA": 64.7,
+          "reference": "Récepteur pour barrières H120 cm",
+          "prixUnitaireHTVA": 81.58,
           "disponibilite": "En stock",
           "details": {
             "modele": "Récepteur"
@@ -690,9 +690,9 @@
         },
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h150-cm-2",
-          "label": "Poteaux barrières galvanisées — Barrières H150 cm",
+          "label": "Poteaux barrières galvanisées — Support pour barrières H150 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H150 cm",
+          "reference": "Support pour barrières H150 cm",
           "prixUnitaireHTVA": 148.38,
           "disponibilite": "En stock",
           "details": {
@@ -701,9 +701,9 @@
         },
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h150-cm-3",
-          "label": "Poteaux barrières galvanisées — Barrières H150 cm",
+          "label": "Poteaux barrières galvanisées — Récepteur pour barrières H150 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H150 cm",
+          "reference": "Récepteur pour barrières H150 cm",
           "prixUnitaireHTVA": 138.7,
           "disponibilite": "En stock",
           "details": {
@@ -712,9 +712,9 @@
         },
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h180-cm-4",
-          "label": "Poteaux barrières galvanisées — Barrières H180 cm",
+          "label": "Poteaux barrières galvanisées — Support pour barrières H180 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H180 cm",
+          "reference": "Support pour barrières H180 cm",
           "prixUnitaireHTVA": 148.38,
           "disponibilite": "En stock",
           "details": {
@@ -723,9 +723,9 @@
         },
         {
           "id": "poteaux-galvanises-pour-barrieres-barrieres-h180-cm-5",
-          "label": "Poteaux barrières galvanisées — Barrières H180 cm",
+          "label": "Poteaux barrières galvanisées — Récepteur pour barrières H180 cm",
           "article": "Poteaux barrières galvanisées",
-          "reference": "Barrières H180 cm",
+          "reference": "Récepteur pour barrières H180 cm",
           "prixUnitaireHTVA": 138.7,
           "disponibilite": "En stock",
           "details": {
