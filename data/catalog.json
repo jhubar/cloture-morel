@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T09:24:42.901Z",
+  "generatedAt": "2026-12-23T10:57:07.134Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -469,8 +469,8 @@
           "label": "7 tubes fixes — 460 cm",
           "article": "7 tubes fixes",
           "reference": "460 cm",
-          "prixUnitaireHTVA": 163.5,
-          "disponibilite": "En stock",
+          "prixUnitaireHTVA": 285,
+          "disponibilite": "Sur commande",
           "details": {}
         },
         {
@@ -478,8 +478,8 @@
           "label": "7 tubes fixes — 600 cm",
           "article": "7 tubes fixes",
           "reference": "600 cm",
-          "prixUnitaireHTVA": 220,
-          "disponibilite": "En stock",
+          "prixUnitaireHTVA": 340,
+          "disponibilite": "Sur commande",
           "details": {}
         }
       ]
