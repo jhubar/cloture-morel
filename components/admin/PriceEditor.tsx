@@ -7,7 +7,7 @@ import { ArticleAdder, type ArticleDraft } from "@/components/admin/ArticleAdder
 import { DimensionEditor } from "@/components/admin/DimensionEditor";
 import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
 import { equestreOptionGalleryIds } from "@/lib/equestre-photos";
-import { poseFenceGalleryId, poseJourneyError } from "@/lib/pose-journey";
+import { isPoseFenceGallery, poseFenceCatalogueGalleryId, poseFenceGalleryId, poseJourneyError } from "@/lib/pose-journey";
 import { pdfDocumentsError } from "@/lib/pdf-documents";
 import { MaterielAdmin } from "@/components/admin/MaterielAdmin";
 import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
@@ -48,7 +48,7 @@ import {
 } from "@/lib/admin/prices";
 import { sameImageOrder } from "@/lib/image-order";
 import { equestreModelError } from "@/lib/equestre-draft";
-import { galleryCanonicalSrcs, materielGalleryId } from "@/lib/assets";
+import { galleryCanonicalSrcs, materielGalleryId, relinkPosePhotos } from "@/lib/assets";
 import { FENCE_TYPES } from "@/lib/fence-types";
 import { normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
@@ -139,6 +139,16 @@ function previewCustomer(row: AdminRow, draft: PriceDraft, pieces?: string): str
   return `${formatEUR(pricing.unitPrice)} / ${pricing.unitLabel}`;
 }
 
+function photoAltsFromGalleries(galleries: AdminEditorData["galleries"]): Record<string, string> {
+  const alts: Record<string, string> = {};
+  for (const gallery of galleries) {
+    for (const image of gallery.images) {
+      if (alts[image.src] == null) alts[image.src] = image.alt;
+    }
+  }
+  return alts;
+}
+
 export function PriceEditor({ data }: { data: AdminEditorData }) {
   const router = useRouter();
   const [baseline, setBaseline] = useState(data.rows);
@@ -148,9 +158,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [removals, setRemovals] = useState<
     Array<{ id: string; categoryId: string; categoryTitle: string; label: string }>
   >([]);
-  const [savedPhotoAlts, setSavedPhotoAlts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
-  );
+  const [savedPhotoAlts, setSavedPhotoAlts] = useState<Record<string, string>>(() => photoAltsFromGalleries(data.galleries));
   const [dimensions, setDimensions] = useState(() => readDimensionDrafts(data.rows));
   const [savedDimensions, setSavedDimensions] = useState(() => readDimensionDrafts(data.rows));
   const [baseSha, setBaseSha] = useState(data.baseSha);
@@ -170,9 +178,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [savedImageOrders, setSavedImageOrders] = useState(() =>
     Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
   );
-  const [photoAlts, setPhotoAlts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(data.galleries.flatMap((gallery) => gallery.images.map((image) => [image.src, image.alt]))),
-  );
+  const [photoAlts, setPhotoAlts] = useState<Record<string, string>>(() => photoAltsFromGalleries(data.galleries));
   const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
   const [photoUploads, setPhotoUploads] = useState<Record<string, string>>({});
   const [drafts, setDrafts] = useState<Record<string, PriceDraft>>(() =>
@@ -378,18 +384,22 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     setPages((current) => ({ ...current, materiel: machines, materielHidden: hidden }));
   }
 
+  function gallerySrcs(galleryId: string): string[] {
+    return imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
+  }
+
   function removePhoto(galleryId: string, src: string) {
-    const list = imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
-    const canBeEmpty = galleryId.includes("::materiel-") || galleryId.startsWith("equestre-") || galleryId.startsWith("pose-fence-");
-    if (list.length <= 1 && !canBeEmpty) {
-      setError("Gardez au moins une photo.");
-      return;
-    }
+    const list = gallerySrcs(galleryId);
+    const next = list.includes(src)
+      ? list.filter((item) => item !== src)
+      : isPoseFenceGallery(galleryId)
+        ? []
+        : list;
     setPublished(false);
     setError(null);
     setImageOrders((current) => ({
       ...current,
-      [galleryId]: list.filter((item) => item !== src),
+      [galleryId]: next,
     }));
     setPhotoUploads((current) => {
       if (!current[src]) return current;
@@ -436,10 +446,24 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   function photosFor(galleryId: string): AdminPhoto[] {
     const gallery = data.galleries.find((item) => item.id === galleryId);
     const known = new Map(gallery?.images.map((image) => [image.src, image.alt]) ?? []);
-    return (imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []).map((src) => ({
+    const photos = (imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []).map((src) => ({
       src,
       alt: photoAlts[src] ?? known.get(src) ?? "Photo",
       preview: photoPreviews[src],
+    }));
+    if (!isPoseFenceGallery(galleryId)) return photos;
+    const catalogueId = poseFenceCatalogueGalleryId(galleryId);
+    if (!catalogueId) return photos;
+    const catalogueGallery = data.galleries.find((item) => item.id === catalogueId);
+    const catalogueKnown = new Map(catalogueGallery?.images.map((image) => [image.src, image.alt]) ?? []);
+    const cataloguePhotos = (imageOrders[catalogueId] ?? galleryCanonicalSrcs(catalogueId) ?? []).map((src) => ({
+      src,
+      alt: photoAlts[src] ?? catalogueKnown.get(src) ?? "Photo",
+      preview: photoPreviews[src],
+    }));
+    return relinkPosePhotos(galleryId, photos, cataloguePhotos).map((photo) => ({
+      ...photo,
+      preview: photoPreviews[photo.src],
     }));
   }
 
@@ -916,17 +940,20 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         ...(item.metres ? { metresParRlx: item.metres } : {}),
       })),
       removals: removals.map((item) => ({ categoryId: item.categoryId, productId: item.id })),
-      imageOrders: imageEdits.map((edit) => ({
-        id: edit.id,
-        srcs: imageOrders[edit.id] ?? [],
-        captions: (imageOrders[edit.id] ?? []).flatMap((src) => {
-          const alt = (photoAlts[src] ?? "").trim();
-          return alt ? [{ src, alt }] : [];
-        }),
-        added: (imageOrders[edit.id] ?? [])
-          .filter((src) => src.startsWith("/images/admin/"))
-          .map((src) => ({ src, alt: photoAlts[src] || "Photo" })),
-      })),
+      imageOrders: imageEdits.map((edit) => {
+        const srcs = gallerySrcs(edit.id);
+        return {
+          id: edit.id,
+          srcs,
+          captions: srcs.flatMap((src) => {
+            const alt = (photoAlts[src] ?? "").trim();
+            return alt ? [{ src, alt }] : [];
+          }),
+          added: srcs
+            .filter((src) => src.startsWith("/images/admin/"))
+            .map((src) => ({ src, alt: photoAlts[src] || "Photo" })),
+        };
+      }),
       uploads: Object.entries(photoUploads)
         .filter(([src]) => Object.values(imageOrders).some((list) => list.includes(src)))
         .map(([src, content]) => ({ src, content })),

@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import { recommendFenceTypes } from "@/lib/fence-guide";
 import { getFenceType } from "@/lib/fence-types";
-import { getPoseJourney, poseFenceImage } from "@/lib/pose-journey";
+import { poseFenceImage } from "@/lib/assets";
+import { getPoseJourney } from "@/lib/pose-journey";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 
 function materialsFor(id: string): string {

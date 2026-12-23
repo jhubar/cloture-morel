@@ -61,6 +61,20 @@ describe("ordre des photos", () => {
     expect(visible).not.toContain(srcs[0]);
   });
 
+  it("retire toutes les photos d'une galerie du catalogue", () => {
+    const id = "piquets-en-robiniers-faux-acacia-ronds";
+    const srcs = galleryCanonicalSrcs(id) ?? [];
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs: [] }]);
+    expect(library.removed[id]).toEqual(srcs);
+    expect(
+      composeGallery(
+        srcs.map((src) => ({ src, alt: src })),
+        library,
+        id,
+      ),
+    ).toEqual([]);
+  });
+
   it("remplace la légende d'une photo sans changer l'ordre", () => {
     const id = "piquets-en-robiniers-faux-acacia-ronds";
     const srcs = galleryCanonicalSrcs(id) ?? [];
@@ -74,6 +88,19 @@ describe("ordre des photos", () => {
     );
     expect(visible[0].alt).toBe("Piquets d'acacia");
     expect(library.galleries[id]).toBeUndefined();
+  });
+
+  it("accepte une légende de 240 caractères", () => {
+    const id = "piquets-en-robiniers-faux-acacia-ronds";
+    const srcs = galleryCanonicalSrcs(id) ?? [];
+    const alt = "A".repeat(240);
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      { id, srcs, captions: [{ src: srcs[0], alt }] },
+    ]);
+    expect(library.captions[id]?.[0]?.alt).toBe(alt);
+    expect(() =>
+      applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs, captions: [{ src: srcs[0], alt: "A".repeat(241) }] }]),
+    ).toThrow(/invalide/i);
   });
 
   it("accepte la photo d'une tête de poteau équestre", () => {

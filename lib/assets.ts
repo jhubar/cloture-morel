@@ -5,8 +5,14 @@
  */
 
 import { isEquestreOptionGallery } from "@/lib/equestre-photos";
-import { composeGallery, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
-import { isPoseFenceGallery, poseFenceCanonicalSrcs } from "@/lib/pose-journey";
+import { composeGallery, isAdminUploadSrc, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
+import {
+  builtinPoseFenceGalleries,
+  isPoseFenceGallery,
+  poseFenceCanonicalSrcs,
+  poseFenceCatalogueGalleryId,
+  poseFenceGalleryId,
+} from "@/lib/pose-journey";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -630,6 +636,63 @@ function coverIndexFor(categoryId: string, count: number): number {
   return categoryGalleryFit[categoryId] === "contain" && count > 1 ? 1 : 0;
 }
 
+function catalogueGalleryImages(
+  galleryId: string,
+  library: ImageLibrary,
+): { src: string; alt: string }[] {
+  const canonical = (galleryCanonicalSrcs(galleryId) ?? []).map((src) => ({ src, alt: "Photo", hint: src }));
+  return composeGallery(canonical, library, galleryId).flatMap((image) =>
+    image.src ? [{ src: image.src, alt: image.alt }] : [],
+  );
+}
+
+/** Si la photo Pose venait du catalogue et n'y figure plus, reprend la photo actuelle du catalogue. */
+export function relinkPosePhotos(
+  fenceId: string,
+  posePhotos: { src: string; alt: string }[],
+  cataloguePhotos: { src: string; alt: string }[],
+): { src: string; alt: string }[] {
+  const catalogueId = poseFenceCatalogueGalleryId(fenceId);
+  if (!catalogueId) return posePhotos;
+  if (posePhotos.some((photo) => isAdminUploadSrc(photo.src))) return posePhotos;
+  if (posePhotos.length === 0) return [];
+  const catalogueSrcs = new Set(cataloguePhotos.map((photo) => photo.src));
+  if (posePhotos.some((photo) => catalogueSrcs.has(photo.src))) return posePhotos;
+  if (cataloguePhotos.length === 0) return [];
+  const categoryId = catalogueId.slice(0, catalogueId.indexOf("::"));
+  const cover = cataloguePhotos[coverIndexFor(categoryId, cataloguePhotos.length)] ?? cataloguePhotos[0];
+  return cover ? [cover] : [];
+}
+
+/** Photos réellement enregistrées pour une proposition Pose, sans reprendre le catalogue. */
+export function storedPoseFenceImages(
+  fenceId: string,
+  label: string,
+  library: ImageLibrary = savedImageLibrary(),
+): { src: string; alt: string }[] {
+  const galleryId = poseFenceGalleryId(fenceId);
+  const canonical = (poseFenceCanonicalSrcs(galleryId) ?? []).map((src) => ({ src, alt: label, hint: src }));
+  return composeGallery(canonical, library, galleryId).flatMap((image) =>
+    image.src ? [{ src: image.src, alt: image.alt }] : [],
+  );
+}
+
+export function resolvePoseFenceImages(
+  fenceId: string,
+  label: string,
+  library: ImageLibrary = savedImageLibrary(),
+): { src: string; alt: string }[] {
+  const posePhotos = storedPoseFenceImages(fenceId, label, library);
+  const catalogueId = poseFenceCatalogueGalleryId(fenceId);
+  if (!catalogueId) return posePhotos;
+  return relinkPosePhotos(fenceId, posePhotos, catalogueGalleryImages(catalogueId, library));
+}
+
+export function poseFenceImage(fenceId: string, label: string): { src: string | null; alt: string } {
+  const image = resolvePoseFenceImages(fenceId, label)[0];
+  return { src: image?.src ?? null, alt: image?.alt || label };
+}
+
 /** Photos dans l'ordre du code, sans la surcharge d'ordre. */
 export function galleryCanonicalSrcs(galleryId: string): string[] | null {
   if (galleryId.startsWith("materiel::")) {
@@ -710,14 +773,28 @@ export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()):
     });
   }
 
+  for (const fence of builtinPoseFenceGalleries()) {
+    galleries.push({
+      id: fence.id,
+      categoryId: "page-pose",
+      label: "Photos",
+      coverIndex: 0,
+      images: storedPoseFenceImages(fence.id, fence.label, library),
+    });
+  }
+
   const extraGalleryIds = new Set<string>();
   for (const record of [library.added, library.galleries, library.removed]) {
     for (const id of Object.keys(record)) {
       if (id.startsWith("materiel::materiel-") || isEquestreOptionGallery(id) || isPoseFenceGallery(id)) extraGalleryIds.add(id);
     }
   }
+  for (const fence of builtinPoseFenceGalleries()) extraGalleryIds.delete(fence.id);
   for (const id of extraGalleryIds) {
-    const images = composeGallery<{ src: string | null; alt: string }>([], library, id).flatMap((image) =>
+    const canonical = isPoseFenceGallery(id)
+      ? (poseFenceCanonicalSrcs(id) ?? []).map((src) => ({ src, alt: "Photo", hint: src }))
+      : [];
+    const images = composeGallery<{ src: string | null; alt: string }>(canonical, library, id).flatMap((image) =>
       image.src ? [{ src: image.src, alt: image.alt }] : [],
     );
     if (images.length === 0) continue;

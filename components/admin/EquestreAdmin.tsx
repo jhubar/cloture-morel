@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import { normalizeRailCount, normalizeRailLength, slugValue } from "@/lib/equestre-config";
+import { RAIL_COUNT_CHOICES } from "@/lib/equestre-builder";
 import { equestreHeadGalleryId, equestreOptionGalleryId } from "@/lib/equestre-photos";
 import type {
   EquestreAdminModel,
@@ -258,6 +259,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                   article: label,
                   builtin: false,
                   lengths: ["250 cm", "300 cm"],
+                  railCounts: [...RAIL_COUNT_CHOICES],
                   galleryId: null,
                 };
                 patchEssence(essence.key, { rails: [...essence.rails, rail] });
@@ -326,39 +328,40 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                     return true;
                   }}
                 />
+                <ValueList
+                  label="Rangs de lisses"
+                  values={rail.railCounts.map(String)}
+                  addLabel="Ajouter un rang"
+                  placeholder="Ex. 3"
+                  minLength={1}
+                  onRemove={(value) => {
+                    if (rail.railCounts.length <= 1) {
+                      setError("Gardez au moins un rang de lisses.");
+                      return;
+                    }
+                    patchRail(essence.key, rail.key, {
+                      railCounts: rail.railCounts.filter((count) => String(count) !== value),
+                    });
+                  }}
+                  onAdd={(value) => {
+                    const count = normalizeRailCount(value);
+                    if (count == null) {
+                      setError("Indiquez un nombre de rangs entre 1 et 8.");
+                      return false;
+                    }
+                    if (rail.railCounts.includes(count)) {
+                      setError("Ce nombre de rangs existe déjà.");
+                      return false;
+                    }
+                    patchRail(essence.key, rail.key, {
+                      railCounts: [...rail.railCounts, count].sort((a, b) => a - b),
+                    });
+                    return true;
+                  }}
+                />
               </div>
             );
           })}
-
-          <ValueList
-            label="Rangs de lisses"
-            values={essence.railCounts.map(String)}
-            addLabel="Ajouter un rang"
-            placeholder="Ex. 3"
-            minLength={1}
-            onRemove={(value) => {
-              if (essence.railCounts.length <= 1) {
-                setError("Gardez au moins un rang de lisses.");
-                return;
-              }
-              patchEssence(essence.key, {
-                railCounts: essence.railCounts.filter((count) => String(count) !== value),
-              });
-            }}
-            onAdd={(value) => {
-              const count = normalizeRailCount(value);
-              if (count == null) {
-                setError("Indiquez un nombre de rangs entre 1 et 8.");
-                return false;
-              }
-              if (essence.railCounts.includes(count)) {
-                setError("Ce nombre de rangs existe déjà.");
-                return false;
-              }
-              patchEssence(essence.key, { railCounts: [...essence.railCounts, count].sort((a, b) => a - b) });
-              return true;
-            }}
-          />
         </article>
       ))}
 
@@ -387,8 +390,8 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                   .map((rail) => ({
                     ...rail,
                     key: `${key}::${rail.categoryId}::${rail.article}`,
+                    railCounts: [...rail.railCounts],
                   })),
-                railCounts: [...template.railCounts],
               },
             ],
           });

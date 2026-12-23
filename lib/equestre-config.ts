@@ -49,6 +49,8 @@ export interface EquestreExtraRail {
   id: string;
   essenceKey: string;
   label: string;
+  /** Identifiant stable : le nom affiché peut changer sans casser les réglages. */
+  article: string;
   categoryId: string;
   lengths: string[];
   sections: string[];
@@ -246,7 +248,7 @@ export function buildExtraRailVariants(rail: EquestreExtraRail): Product[] {
       variants.push({
         id: `equestre-extra-rail-${rail.id}-${slugValue(section)}-${slugValue(dimension)}`,
         label: `${rail.label} — ${section} — ${dimension}`,
-        article: rail.label,
+        article: rail.article,
         reference: section,
         prixUnitaireHTVA: 0,
         disponibilite: "Sur commande",
@@ -378,10 +380,12 @@ function extraRails(value: unknown): EquestreExtraRail[] {
   return value.map((item) => {
     if (!item || typeof item !== "object") throw new EquestreConfigError("Lisse ajoutée illisible.");
     const record = item as Record<string, unknown>;
+    const label = requiredText(record.label, "Lisse");
     const rail = {
       id: requiredText(record.id, "Lisse"),
       essenceKey: requiredText(record.essenceKey, "Essence"),
-      label: requiredText(record.label, "Lisse"),
+      label,
+      article: typeof record.article === "string" && record.article.trim() ? record.article.trim() : label,
       categoryId: requiredText(record.categoryId, "Lisse"),
       lengths: stringList(record.lengths).map((item) => normalizeRailLength(item) ?? item),
       sections: stringList(record.sections),

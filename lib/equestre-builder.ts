@@ -720,14 +720,18 @@ export function getRailOptions(
   for (const rail of file.extraRails) {
     if (rail.essenceKey !== essence.key) continue;
     const variants = buildExtraRailVariants(rail);
-    push(rail.categoryId, rail.label, rail.label, { article: rail.label, variants }, rail.label);
+    push(rail.categoryId, rail.article, rail.label, { article: rail.article, variants }, rail.label);
   }
 
   return result;
 }
 
-export function getRailCounts(essenceKey: string, file: EquestreFile = readEquestreFile()): number[] {
-  const counts = file.railCounts[essenceKey];
+export function getRailCounts(
+  essenceKey: string,
+  file: EquestreFile = readEquestreFile(),
+  railKey?: string,
+): number[] {
+  const counts = (railKey ? file.railCounts[railKey] : undefined) ?? file.railCounts[essenceKey];
   return counts && counts.length > 0 ? counts : RAIL_COUNT_CHOICES;
 }
 

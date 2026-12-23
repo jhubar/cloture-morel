@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { applyImageOrders } from "@/lib/admin/images";
-import { galleryCanonicalSrcs } from "@/lib/assets";
+import { galleryCanonicalSrcs, listAdminGalleries, resolvePoseFenceImages, storedPoseFenceImages } from "@/lib/assets";
 import { composeGallery, EMPTY_IMAGE_LIBRARY } from "@/lib/image-order";
 import { pdfDocumentsModel, toPdfDocumentsFile, visibleFields } from "@/lib/pdf-documents";
 import { poseFenceGalleryId, poseJourneyModel, toPoseJourneyFile } from "@/lib/pose-journey";
@@ -30,6 +30,67 @@ describe("parcours pose", () => {
     goal!.fenceTypeIds = ["grillage"];
     const saved = poseJourneyModel(toPoseJourneyFile(model));
     expect(saved.goals.find((item) => item.id === "gibier")?.fenceTypeIds).toEqual(["grillage"]);
+  });
+
+  it("retire la photo d'une proposition de clôture", () => {
+    const id = poseFenceGalleryId("anti-gibier");
+    const canonical = galleryCanonicalSrcs(id) ?? [];
+    expect(canonical.length).toBeGreaterThan(0);
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs: [] }]);
+    expect(library.removed[id]).toEqual(canonical);
+    expect(
+      composeGallery(
+        canonical.map((src) => ({ src, alt: src })),
+        library,
+        id,
+      ),
+    ).toEqual([]);
+  });
+
+  it("reprend la photo actuelle du catalogue si l'ancienne photo Pose n'y figure plus", () => {
+    const catalogueId = "grillage-a-mailles-progressives::8/80/15";
+    const catalogueSrcs = galleryCanonicalSrcs(catalogueId) ?? [];
+    const remaining = catalogueSrcs.slice(1);
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id: catalogueId, srcs: remaining }]);
+    const images = resolvePoseFenceImages("anti-gibier", "Anti-gibier", library);
+    expect(images[0]?.src).toBe(remaining[0]);
+    expect(images[0]?.src).not.toBe(catalogueSrcs[0]);
+  });
+
+  it("enregistre seulement le catalogue si la photo Pose liée n'y figure plus", () => {
+    const poseId = poseFenceGalleryId("anti-gibier");
+    const catalogueId = "grillage-a-mailles-progressives::8/80/15";
+    const remaining = (galleryCanonicalSrcs(catalogueId) ?? []).slice(1);
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id: catalogueId, srcs: remaining }]);
+    expect(storedPoseFenceImages("anti-gibier", "Anti-gibier", library)[0]?.src).toBe(
+      "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp",
+    );
+    expect(resolvePoseFenceImages("anti-gibier", "Anti-gibier", library)[0]?.src).toBe(remaining[0]);
+    expect(() => applyImageOrders(library, [{ id: poseId, srcs: [remaining[0]!] }])).toThrow(/ajoutée/i);
+  });
+
+  it("laisse une galerie Pose vide même si le catalogue a encore des photos", () => {
+    const poseId = poseFenceGalleryId("anti-gibier");
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id: poseId, srcs: [] }]);
+    expect(resolvePoseFenceImages("anti-gibier", "Anti-gibier", library)).toEqual([]);
+  });
+
+  it("garde une photo Pose ajoutée même si le catalogue change", () => {
+    const poseId = poseFenceGalleryId("anti-gibier");
+    const catalogueId = "grillage-a-mailles-progressives::8/80/15";
+    const uploaded = "/images/admin/pose-fence-anti-gibier/photo.jpg";
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      { id: poseId, srcs: [uploaded], added: [{ src: uploaded, alt: "Anti-gibier" }] },
+      { id: catalogueId, srcs: (galleryCanonicalSrcs(catalogueId) ?? []).slice(1) },
+    ]);
+    expect(resolvePoseFenceImages("anti-gibier", "Anti-gibier", library)[0]?.src).toBe(uploaded);
+  });
+
+  it("affiche la photo Pose anti-gibier dans l'admin", () => {
+    const gallery = listAdminGalleries().find((item) => item.id === "pose-fence-anti-gibier");
+    expect(gallery?.images[0]?.src).toBe(
+      "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp",
+    );
   });
 
   it("accepte la photo d'une proposition de clôture", () => {

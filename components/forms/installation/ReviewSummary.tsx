@@ -5,6 +5,7 @@ import {
   computeTotalLinearMeters,
   formatLineAmount,
 } from "@/lib/installation-project";
+import { poseFenceImage } from "@/lib/assets";
 import { getFenceType } from "@/lib/fence-types";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import type { InstallationFormState } from "@/components/forms/installation/types";
@@ -73,18 +74,19 @@ export function ReviewSummary({ state, className }: ReviewSummaryProps) {
           {state.projectLines.map((line, index) => {
             const type = getFenceType(line.fenceTypeId);
             const Icon = type?.icon;
+            const image = type ? poseFenceImage(type.id, type.label) : { src: null, alt: line.typeLabel };
             return (
               <li
                 key={`${line.fenceTypeId}-${index}`}
                 className="flex items-center gap-3 rounded-md bg-white px-3 py-2 ring-1 ring-inset ring-sand-200"
               >
                 <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-md bg-sand-200">
-                  {type?.image ? (
+                  {image.src ? (
                     <ImageSlot
                       slot={{
-                        src: type.image,
-                        alt: type.imageAlt || line.typeLabel,
-                        hint: type.image,
+                        src: image.src,
+                        alt: type?.imageAlt || image.alt || line.typeLabel,
+                        hint: image.src,
                       }}
                       className="h-full w-full"
                       sizes="40px"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import {
   nextPoseId,
+  poseFenceCatalogueGalleryId,
   poseFenceGalleryId,
   poseJourneyModel,
   type PoseAnimal,
@@ -256,6 +257,9 @@ function FenceCard({
         ) : (
           <div className="grid h-24 place-items-center rounded-lg border border-dashed border-sand-300 text-xs text-bark-muted">Photo</div>
         )}
+        {photo && poseFenceCatalogueGalleryId(fence.id) && !photo.src.startsWith("/images/admin/") ? (
+          <p className="text-center text-[11px] text-bark-muted">Photo du catalogue</p>
+        ) : null}
         <label className="block cursor-pointer text-center text-sm text-forest underline">
           {photo ? "Remplacer" : "Ajouter une photo"}
           <input

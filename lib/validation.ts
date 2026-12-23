@@ -367,12 +367,12 @@ export const publishPricesSchema = z
                         article: z.string().trim().min(1).max(120),
                         builtin: z.boolean(),
                         lengths: z.array(z.string().trim().min(1).max(40)).min(1).max(24),
+                        railCounts: z.array(z.number().int().min(1).max(8)).min(1).max(8),
                         galleryId: z.string().trim().min(1).max(200).nullable(),
                       })
                       .strict(),
                   )
                   .max(20),
-                railCounts: z.array(z.number().int().min(1).max(8)).min(1).max(8),
               })
               .strict(),
           )

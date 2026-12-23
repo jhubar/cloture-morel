@@ -30,7 +30,7 @@ import {
   type EssenceConfig,
   type PartOption,
 } from "@/lib/equestre-builder";
-import { equestrePostKey, equestreRailKey } from "@/lib/equestre-config";
+import { equestrePostKey, equestreRailKey, readEquestreFile } from "@/lib/equestre-config";
 import { equestreOptionPhoto, type EquestreOptionPhoto } from "@/lib/equestre-photos";
 import { getCategoryImages } from "@/lib/assets";
 import {
@@ -499,10 +499,6 @@ export function EquestreFenceBuilder({
     () => (essence ? getRailOptions(essence) : []),
     [essence],
   );
-  const railCounts = useMemo(
-    () => (essence ? getRailCounts(essence.key) : RAIL_COUNT_CHOICES),
-    [essence],
-  );
 
   const [postIndex, setPostIndex] = useState(0);
   const [railIndex, setRailIndex] = useState(0);
@@ -520,10 +516,6 @@ export function EquestreFenceBuilder({
   useEffect(() => {
     setTreatmentId(getTreatments(essenceKey)[0]?.id ?? "");
   }, [essenceKey]);
-
-  useEffect(() => {
-    setRailCountManual((current) => (railCounts.includes(current) ? current : (railCounts[0] ?? 2)));
-  }, [railCounts]);
 
   // Reset dependent selections when essence changes.
   useEffect(() => {
@@ -571,6 +563,18 @@ export function EquestreFenceBuilder({
     () => selectableRailOptions[railIndex] ?? selectableRailOptions[0],
     [selectableRailOptions, railIndex],
   );
+  const railCounts = useMemo(() => {
+    if (!essence || !effectiveRailOption) return RAIL_COUNT_CHOICES;
+    return getRailCounts(
+      essence.key,
+      readEquestreFile(),
+      equestreRailKey(essence.key, effectiveRailOption.categoryId, effectiveRailOption.group.article),
+    );
+  }, [essence, effectiveRailOption]);
+
+  useEffect(() => {
+    setRailCountManual((current) => (railCounts.includes(current) ? current : (railCounts[0] ?? 2)));
+  }, [railCounts]);
 
   const railMaxDimensionCm = useMemo(
     () =>

@@ -129,6 +129,34 @@ describe("clôtures équestres", () => {
     expect(getRailCounts("acacia", file)).toEqual([2, 3]);
     expect(getRailCounts("nobifix", file)).toEqual([2, 3, 4, 5]);
 
+    const remaining = getRailOptions(acacia, file)[0];
+    const remainingKey = `${acacia.key}::${remaining.categoryId}::${remaining.group.article}`;
+    const other = getRailOptions(acacia, file)[1];
+    const otherKey = `${acacia.key}::${other.categoryId}::${other.group.article}`;
+    const perRail: EquestreFile = {
+      ...EMPTY_EQUESTRE_FILE,
+      railCounts: { [remainingKey]: [2, 4] },
+    };
+    expect(getRailCounts("acacia", perRail, remainingKey)).toEqual([2, 4]);
+    expect(getRailCounts("acacia", perRail, otherKey)).toEqual([2, 3, 4, 5]);
+    const admin = buildEquestreAdmin(perRail);
+    const acaciaAdmin = admin.essences.find((essence) => essence.key === "acacia");
+    expect(acaciaAdmin?.rails.find((rail) => rail.key === remainingKey)?.railCounts).toEqual([2, 4]);
+    expect(acaciaAdmin?.rails.find((rail) => rail.key === otherKey)?.railCounts).toEqual([2, 3, 4, 5]);
+    expect(modelToFile(admin).railCounts).toEqual({ [remainingKey]: [2, 4] });
+
+    const legacy: EquestreFile = {
+      ...EMPTY_EQUESTRE_FILE,
+      railCounts: { acacia: [2, 3] },
+    };
+    const migrated = modelToFile(buildEquestreAdmin(legacy));
+    const acaciaRails = getRailOptions(acacia, EMPTY_EQUESTRE_FILE);
+    expect(migrated.railCounts.acacia).toBeUndefined();
+    for (const rail of acaciaRails) {
+      const key = `${acacia.key}::${rail.categoryId}::${rail.group.article}`;
+      expect(migrated.railCounts[key]).toEqual([2, 3]);
+    }
+
     const withLength = applyRailLengths(target.group.variants, [
       ...new Set(target.group.variants.map((variant) => variant.details?.dimension ?? "")),
       "400 cm",
@@ -154,6 +182,7 @@ describe("clôtures équestres", () => {
                   article: "Lisse basse",
                   builtin: false,
                   lengths: ["250 cm", "300 cm"],
+                  railCounts: [2, 3, 4, 5],
                   galleryId: null,
                 },
               ],
@@ -169,6 +198,54 @@ describe("clôtures équestres", () => {
     expect(options.map((rail) => rail.label)).toContain("Lisse basse");
     const offered = getSelectableRailOptions(essence!, options, { isMortise: false });
     expect(offered.map((rail) => rail.label)).toEqual(expect.arrayContaining(["Lisse haute", "Lisse basse"]));
+  });
+
+  it("garde les rangs d’une lisse ajoutée après un renommage", () => {
+    const current = buildEquestreAdmin(EMPTY_EQUESTRE_FILE);
+    const extraKey = "acacia::equestre-extra-rail-basse::Lisse basse";
+    const added = {
+      essences: current.essences.map((essence) =>
+        essence.key === "acacia"
+          ? {
+              ...essence,
+              rails: [
+                ...essence.rails,
+                {
+                  key: extraKey,
+                  label: "Lisse basse",
+                  categoryId: "equestre-extra-rail-basse",
+                  article: "Lisse basse",
+                  builtin: false,
+                  lengths: ["250 cm", "300 cm"],
+                  railCounts: [2, 4],
+                  galleryId: null,
+                },
+              ],
+            }
+          : essence,
+      ),
+    };
+    const renamed = {
+      essences: added.essences.map((essence) =>
+        essence.key === "acacia"
+          ? {
+              ...essence,
+              rails: essence.rails.map((rail) =>
+                rail.key === extraKey ? { ...rail, label: "Lisse d’entrée" } : rail,
+              ),
+            }
+          : essence,
+      ),
+    };
+    const file = modelToFile(renamed);
+    expect(file.extraRails[0]?.article).toBe("Lisse basse");
+    expect(file.railCounts[extraKey]).toEqual([2, 4]);
+    const reloaded = buildEquestreAdmin(file).essences.find((essence) => essence.key === "acacia");
+    const extra = reloaded?.rails.find((rail) => rail.categoryId === "equestre-extra-rail-basse");
+    expect(extra?.label).toBe("Lisse d’entrée");
+    expect(extra?.key).toBe(extraKey);
+    expect(extra?.railCounts).toEqual([2, 4]);
+    expect(getRailCounts("acacia", file, extraKey)).toEqual([2, 4]);
   });
 
   it("ignore une valeur d’axe qui existe déjà", () => {

@@ -11,7 +11,8 @@ import {
   createProjectLine,
   type ProjectLine,
 } from "@/lib/installation-project";
-import { getPoseJourney, poseFenceImage } from "@/lib/pose-journey";
+import { poseFenceImage } from "@/lib/assets";
+import { getPoseJourney } from "@/lib/pose-journey";
 import { TextField } from "@/components/forms/FormField";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { FenceGuide } from "@/components/forms/installation/FenceGuide";

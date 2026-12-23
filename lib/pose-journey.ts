@@ -1,6 +1,5 @@
 import pagesData from "@/data/pages.json";
 import { PricePatchError } from "@/lib/admin/prices";
-import { composeGallery, savedImageLibrary } from "@/lib/image-order";
 
 export type PoseMeasure = "linear" | "quantity";
 
@@ -510,12 +509,26 @@ export function poseFenceCanonicalSrcs(galleryId: string): string[] | null {
   return fence.image ? [fence.image] : [];
 }
 
-export function poseFenceImage(fenceId: string, label: string): { src: string | null; alt: string } {
-  const fence = [...FENCE_DEFAULTS, ...getPoseJourney().fences].find((item) => item.id === fenceId);
-  const canonical = (fence?.image ? [{ src: fence.image, alt: label }] : []) as { src: string | null; alt: string }[];
-  const images = composeGallery(canonical, savedImageLibrary(), poseFenceGalleryId(fenceId));
-  const image = images.find((item) => item.src);
-  return { src: image?.src ?? null, alt: image?.alt || label };
+/** Galeries photo des propositions Pose déjà présentes sur le site. */
+export function builtinPoseFenceGalleries(): { id: string; src: string | null; label: string }[] {
+  return FENCE_DEFAULTS.map((fence) => ({
+    id: poseFenceGalleryId(fence.id),
+    src: fence.image,
+    label: fence.label,
+  }));
+}
+
+const POSE_CATALOGUE_GALLERY: Record<string, string> = {
+  "anti-gibier": "grillage-a-mailles-progressives::8/80/15",
+  "ganivelles-barbeles": "ganivelles-en-robiniers-faux-acacia::H.50 cm",
+  "brise-vue": "brande-de-bruyere-epaisse-100-opaque::150 cm",
+  barrieres: "barrieres-fixes-en-7-tubes-h-120-cm::365 cm",
+};
+
+/** Galerie catalogue dont la photo Pose reprend le visuel, s'il y en a une. */
+export function poseFenceCatalogueGalleryId(fenceId: string): string | null {
+  const id = fenceId.startsWith("pose-fence-") ? fenceId.slice("pose-fence-".length) : fenceId;
+  return POSE_CATALOGUE_GALLERY[id] ?? null;
 }
 
 export function recommendPose(goalId: string, animalId?: string): { fenceTypeIds: string[]; reason: string; usageHint: string } {

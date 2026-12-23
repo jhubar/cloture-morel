@@ -24,6 +24,7 @@ export interface EquestreRailDraft {
   article: string;
   builtin: boolean;
   lengths: string[];
+  railCounts: number[];
   galleryId: string | null;
 }
 
@@ -34,7 +35,6 @@ export interface EquestreEssenceDraft {
   treatments: EquestreTreatmentDraft[];
   posts: EquestrePostDraft[];
   rails: EquestreRailDraft[];
-  railCounts: number[];
 }
 
 export interface EquestreAdminModel {
@@ -62,7 +62,6 @@ export function equestreModelError(model: EquestreAdminModel): string | null {
       if (post.sections.length === 0) return `Gardez au moins une ${post.sectionLabel.toLowerCase()}.`;
       if (post.hauteurs.length === 0) return `Gardez au moins une ${post.heightLabel.toLowerCase()}.`;
     }
-    if (essence.railCounts.length === 0) return "Gardez au moins un rang de lisses.";
     const railNames = new Set<string>();
     for (const rail of essence.rails) {
       if (rail.label.trim() === "") return "Chaque lisse a besoin d’un nom.";
@@ -70,6 +69,7 @@ export function equestreModelError(model: EquestreAdminModel): string | null {
       if (railNames.has(railName)) return "Deux lisses portent le même nom.";
       railNames.add(railName);
       if (rail.lengths.length === 0) return "Gardez au moins une longueur de lisse.";
+      if (rail.railCounts.length === 0) return "Gardez au moins un rang de lisses.";
     }
   }
   return null;

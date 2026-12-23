@@ -21,7 +21,7 @@ function readCaptions(captions: ImageAsset[] | undefined, srcs: string[]): Image
   const next: ImageAsset[] = [];
   for (const item of captions) {
     const alt = item.alt.trim();
-    if (!allowed.has(item.src) || !alt || alt.length > 120 || seen.has(item.src)) {
+    if (!allowed.has(item.src) || !alt || alt.length > 240 || seen.has(item.src)) {
       throw new PricePatchError("Légende de photo invalide.");
     }
     seen.add(item.src);
@@ -58,11 +58,14 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     };
 
     if (change.srcs.length < 1) {
-      if (canonical.length > 0) throw new PricePatchError("Gardez au moins une photo.");
+      if ((change.added ?? []).length > 0) {
+        throw new PricePatchError("Photo ajoutée absente de la galerie.");
+      }
       delete next.galleries[change.id];
       delete next.added[change.id];
-      delete next.removed[change.id];
       delete next.captions[change.id];
+      if (canonical.length > 0) next.removed[change.id] = [...canonical];
+      else delete next.removed[change.id];
       continue;
     }
     if (new Set(change.srcs).size !== change.srcs.length) {
@@ -77,7 +80,7 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     for (const src of change.srcs) {
       if (canonicalSet.has(src)) continue;
       const alt = addedBySrc.get(src);
-      if (!isAdminUploadSrc(src) || !alt || alt.length > 120) {
+      if (!isAdminUploadSrc(src) || !alt || alt.length > 240) {
         throw new PricePatchError("Cette photo ne peut pas être ajoutée.");
       }
     }

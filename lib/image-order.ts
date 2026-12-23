@@ -98,7 +98,7 @@ function captionRecord(value: unknown): Record<string, ImageAsset[]> {
       const src = (image as { src?: unknown }).src;
       const alt = (image as { alt?: unknown }).alt;
       if (typeof src !== "string" || !src.startsWith("/") || src.includes("..")) return [];
-      if (typeof alt !== "string" || !alt.trim() || alt.trim().length > 120) return [];
+      if (typeof alt !== "string" || !alt.trim() || alt.trim().length > 240) return [];
       return [{ src, alt: alt.trim() }];
     });
     if (assets.length > 0) record[id] = assets;

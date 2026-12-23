@@ -46,16 +46,19 @@ export function buildEquestreAdmin(file: EquestreFile): EquestreAdminModel {
           galleryId: galleryIds.has(post.categoryId) ? post.categoryId : null,
         };
       }),
-      rails: getRailOptions(essence, file).map((rail) => ({
-        key: equestreRailKey(essence.key, rail.categoryId, rail.group.article),
-        label: rail.label,
-        categoryId: rail.categoryId,
-        article: rail.group.article,
-        builtin: !rail.categoryId.startsWith("equestre-extra-rail-"),
-        lengths: unique(rail.group.variants.map((variant) => variant.details?.dimension ?? "")),
-        galleryId: galleryIds.has(rail.categoryId) ? rail.categoryId : null,
-      })),
-      railCounts: file.railCounts[essence.key] ?? [...RAIL_COUNT_CHOICES],
+      rails: getRailOptions(essence, file).map((rail) => {
+        const key = equestreRailKey(essence.key, rail.categoryId, rail.group.article);
+        return {
+          key,
+          label: rail.label,
+          categoryId: rail.categoryId,
+          article: rail.group.article,
+          builtin: !rail.categoryId.startsWith("equestre-extra-rail-"),
+          lengths: unique(rail.group.variants.map((variant) => variant.details?.dimension ?? "")),
+          railCounts: file.railCounts[key] ?? file.railCounts[essence.key] ?? [...RAIL_COUNT_CHOICES],
+          galleryId: galleryIds.has(rail.categoryId) ? rail.categoryId : null,
+        };
+      }),
     })),
   };
 }
@@ -134,9 +137,14 @@ function writeRails(file: EquestreFile, essence: EquestreEssenceDraft, baseline:
     if (source.label !== rail.label) file.railLabels[rail.key] = rail.label;
     const lengths = unique(source.group.variants.map((variant) => variant.details?.dimension ?? ""));
     if (!sameList(lengths, rail.lengths)) file.railLengths[rail.key] = rail.lengths;
+    writeRailCounts(file, rail);
   }
-  const counts = [...essence.railCounts].sort((left, right) => left - right);
-  if (!sameList(counts.map(String), RAIL_COUNT_CHOICES.map(String))) file.railCounts[essence.key] = counts;
+  for (const rail of essence.rails.filter((item) => !item.builtin)) writeRailCounts(file, rail);
+}
+
+function writeRailCounts(file: EquestreFile, rail: EquestreRailDraft) {
+  const counts = [...rail.railCounts].sort((left, right) => left - right);
+  if (!sameList(counts.map(String), RAIL_COUNT_CHOICES.map(String))) file.railCounts[rail.key] = counts;
 }
 
 function baselineExtraEssence(key: string, label: string): EssenceConfig | undefined {
@@ -154,6 +162,7 @@ function extraRail(essenceKey: string, rail: EquestreRailDraft) {
     id: rail.categoryId.slice("equestre-extra-rail-".length),
     essenceKey,
     label: rail.label,
+    article: rail.article,
     categoryId: rail.categoryId,
     lengths: rail.lengths,
     sections: ["4 x 12 cm"],
