@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:38:51.033Z",
+  "generatedAt": "2026-12-23T13:44:32.007Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -795,7 +795,9 @@
       "format": "passage_canadien",
       "dualPricing": false,
       "notes": [
-        "Possibilité de créer des barrières et autres projets sur mesure. Nous sommes équipés d'un atelier complet en ferronnerie + agréation."
+        "Passage canadien ou cattle grid empêchant les animaux de traverser tout en permettant aux véhicules de passer sans ouvrir de portail.",
+        "Toutes les barrières sont fabriquées au sein de notre atelier.",
+        "Nous pouvons donc également réaliser des barrières sur mesure, tant au niveau des dimensions que de la section des tubes."
       ],
       "products": [
         {

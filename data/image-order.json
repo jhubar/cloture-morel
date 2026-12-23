@@ -140,6 +140,10 @@
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my00g9w98brw.jpg",
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my018av1ijdr.jpg"
     ],
+    "passage-canadien": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/2.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/1.webp"
+    ],
     "piquets-en-robiniers-faux-acacia-ronds": [
       "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/1.webp",
       "/images/site/photos-materiaux/piquets-en-robiniers-faux-acacia/2.webp",
@@ -1711,6 +1715,16 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "passage-canadien": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/2.webp",
+        "alt": "Passage canadien (cattle grid) — vue 2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/1.webp",
+        "alt": "Passage canadien (cattle grid) — vue 1"
       }
     ],
     "piquets-en-robiniers-faux-acacia-ronds": [
