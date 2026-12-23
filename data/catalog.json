@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T11:42:59.499Z",
+  "generatedAt": "2026-12-23T12:58:49.820Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -541,7 +541,7 @@
           "label": "Demi grillagées — 120 cm",
           "article": "Demi grillagées",
           "reference": "120 cm",
-          "prixUnitaireHTVA": 113.62,
+          "prixUnitaireHTVA": 135,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -550,7 +550,7 @@
           "label": "Demi grillagées — 300 cm",
           "article": "Demi grillagées",
           "reference": "300 cm",
-          "prixUnitaireHTVA": 161.24,
+          "prixUnitaireHTVA": 224.12,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -559,7 +559,7 @@
           "label": "Demi grillagées — 365 cm",
           "article": "Demi grillagées",
           "reference": "365 cm",
-          "prixUnitaireHTVA": 181.2,
+          "prixUnitaireHTVA": 256.46,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -568,7 +568,16 @@
           "label": "Demi grillagées — 460 cm",
           "article": "Demi grillagées",
           "reference": "460 cm",
-          "prixUnitaireHTVA": 221.09,
+          "prixUnitaireHTVA": 300,
+          "disponibilite": "En stock",
+          "details": {}
+        },
+        {
+          "id": "barrieres-demi-grillagees-h-120-cm-demi-grillagees-600-cm",
+          "label": "Demi grillagées — 600 cm",
+          "article": "Demi grillagées",
+          "reference": "600 cm",
+          "prixUnitaireHTVA": 387.8,
           "disponibilite": "En stock",
           "details": {}
         }
