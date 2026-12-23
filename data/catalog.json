@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T13:56:16.962Z",
+  "generatedAt": "2026-12-23T14:01:17.439Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -946,7 +946,10 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Poteaux en bois exotique (Okan) pouvant être mis comme poteaux supports et/ou récepteurs pour les barrières anglaises ou encore les autres modèles de barrières (galvanisées, portillons en ganivelles,...).",
+        "Les poteaux mesurent 2,5 m de long en section de 15 x 15 cm."
+      ],
       "products": [
         {
           "id": "poteaux-en-bois-exotique-pour-barrieres-anglaises-poteaux-en-okan-h-250-cm-en-15",
