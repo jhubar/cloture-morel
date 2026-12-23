@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T18:35:29.969Z",
+  "generatedAt": "2026-12-23T09:24:42.901Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -447,7 +447,13 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Barrières herbagère galvanisées d'une hauteur de 120 cm, composées de 7 tubes.",
+        "Possibilité des les réaliser en 5 tubes au lieu de 7.",
+        "Toutes les barrières sont fabriquées au sein de notre atelier.",
+        "Nous pouvons donc également réaliser des barrières sur mesure, tant au niveau des dimensions que de la section des tubes.",
+        "Nous avons toute une gamme de quincailleries et poteaux dédiés à ces barrières."
+      ],
       "products": [
         {
           "id": "barrieres-fixes-en-7-tubes-h-120-cm-365-cm-0",
