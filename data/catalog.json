@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T11:09:39.785Z",
+  "generatedAt": "2026-12-23T11:42:59.499Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -529,7 +529,12 @@
       "subParentTitle": null,
       "format": "standard_note",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Barrières herbagère galvanisées d'une hauteur de 120 cm demi-grillagées en mailles de 50 x 50 mm.",
+        "Toutes les barrières sont fabriquées au sein de notre atelier.",
+        "Nous pouvons donc également réaliser des barrières sur mesure, tant au niveau des dimensions que de la section des tubes.",
+        "Nous avons toute une gamme de quincailleries et poteaux dédiés à ces barrières."
+      ],
       "products": [
         {
           "id": "barrieres-demi-grillagees-h-120-cm-120-cm-0",

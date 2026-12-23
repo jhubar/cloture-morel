@@ -1,5 +1,29 @@
 {
   "galleries": {
+    "barrieres-demi-grillagees-h-120-cm::120 cm": [
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02alqcmma7.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/2.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02cv8tweis.jpg"
+    ],
+    "barrieres-demi-grillagees-h-120-cm::300 cm": [
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02arr6e8wa.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my027hf29ikq.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02cydji077.jpg"
+    ],
+    "barrieres-demi-grillagees-h-120-cm::365 cm": [
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02auhrgt3v.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my027kewvh3p.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02d0a3rqcy.jpg"
+    ],
+    "barrieres-demi-grillagees-h-120-cm::460 cm": [
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my02az6sa5ss.jpg",
+      "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my027p7yk34z.jpg",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/5.webp"
+    ],
     "barrieres-fixes-en-7-tubes-h-120-cm::365 cm": [
       "/images/site/photos-materiaux/barrieres-galvanisees/7-tubes-fixes/1.webp",
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-365-cm/my008f4c131m.jpg",
@@ -42,6 +66,54 @@
     ]
   },
   "added": {
+    "barrieres-demi-grillagees-h-120-cm::120 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02alqcmma7.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02cv8tweis.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::300 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02arr6e8wa.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my027hf29ikq.jpg",
+        "alt": "2"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02cydji077.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::365 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02auhrgt3v.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my027kewvh3p.jpg",
+        "alt": "2"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02d0a3rqcy.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::460 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my02az6sa5ss.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my027p7yk34z.jpg",
+        "alt": "2"
+      }
+    ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::4 => 5 mètres": [
       {
         "src": "/images/admin/barrieres-extensibles-en-5-tubes-h-120-cm-4-5-m-tres/my01385ymw06.jpg",
@@ -372,6 +444,12 @@
     ]
   },
   "removed": {
+    "barrieres-demi-grillagees-h-120-cm::300 cm": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/3.webp"
+    ],
+    "barrieres-demi-grillagees-h-120-cm::365 cm": [
+      "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/4.webp"
+    ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::4 => 5 mètres": [
       "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp"
     ],
@@ -433,6 +511,78 @@
       {
         "src": "/images/site/photos-materiaux/grillage-et-barbele/barbeles/5.webp",
         "alt": "Gripples Barbed comme connecteur et tendeur pour les fils barbelés"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::120 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02alqcmma7.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/2.webp",
+        "alt": "Demi-grillagée 120 cm — photo produit"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+        "alt": "Demi-grillagée 120 cm — récapitulatif"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02cv8tweis.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::300 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02arr6e8wa.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my027hf29ikq.jpg",
+        "alt": "2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+        "alt": "Demi-grillagée 120 cm — récapitulatif"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-300-cm/my02cydji077.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::365 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02auhrgt3v.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my027kewvh3p.jpg",
+        "alt": "2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+        "alt": "Demi-grillagée 120 cm — récapitulatif"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-365-cm/my02d0a3rqcy.jpg",
+        "alt": "20200330 191621"
+      }
+    ],
+    "barrieres-demi-grillagees-h-120-cm::460 cm": [
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my02az6sa5ss.jpg",
+        "alt": "20210512 191507"
+      },
+      {
+        "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-460-cm/my027p7yk34z.jpg",
+        "alt": "2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/recap.webp",
+        "alt": "Demi-grillagée 120 cm — récapitulatif"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/demi-grillagees/5.webp",
+        "alt": "Demi-grillagée 460 cm — photo produit"
       }
     ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::4 => 5 mètres": [
