@@ -158,8 +158,8 @@
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
     "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
-      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
       "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
+      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
@@ -1695,12 +1695,12 @@
     ],
     "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
       {
-        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
-        "alt": "Ganivelle H.50 cm — photo produit"
-      },
-      {
         "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
         "alt": "10"
+      },
+      {
+        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
+        "alt": "Ganivelle H.50 cm — photo produit"
       },
       {
         "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
