@@ -140,6 +140,17 @@
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my00g9w98brw.jpg",
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my018av1ijdr.jpg"
     ],
+    "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
+      "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wb7v1e3d.jpg",
+      "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wgw0amlv.jpg",
+      "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19xh2zjov5.jpg"
+    ],
     "passage-canadien": [
       "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/2.webp",
       "/images/site/photos-materiaux/barrieres-galvanisees/passages-canadiens/1.webp"
@@ -828,6 +839,20 @@
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
       }
     ],
+    "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wb7v1e3d.jpg",
+        "alt": "En cours de fabrication"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wgw0amlv.jpg",
+        "alt": "Prêt pour la galvanisation"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19xh2zjov5.jpg",
+        "alt": "Montage de l'hydraulique"
+      }
+    ],
     "outillage-et-accessoires-clotures::Protech Evo": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18m5e8b7k2.jpg",
@@ -911,6 +936,10 @@
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
     ],
     "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
     ],
     "poteaux-en-bois-exotique-pour-barrieres-anglaises": [
@@ -1841,6 +1870,52 @@
         "alt": "Polyvalence même en travaillant seul"
       }
     ],
+    "materiel::derouleuses": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
+        "alt": "Dérouleuse de grillage — vue 1"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
+        "alt": "Une fois le grillage tendu, il ne reste plus qu'à le fixer aux piquets"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
+        "alt": "Mise sous tension"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
+        "alt": "Dérouleuse de grillage — vue 4"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
+        "alt": "Dérouleuse de grillage — vue 5"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+        "alt": "Adapté sur tous les types de terrains"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
+        "alt": "Correction de dévers hydraulique + mise sous tension hydraulique"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
+        "alt": "Dérouleuse de grillage Morel. Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
+        "alt": "Dérouleuse de grillage — vue 9"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
+        "alt": "Adaptable sur toutes les attaches pour pelles / bull / tracteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp",
+        "alt": "Dérouleuse de grillage — vue 11"
+      }
+    ],
     "materiel::location": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
@@ -1960,15 +2035,15 @@
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/gripple/barbed/2.webp",
-        "alt": "Gripple Barbed par sachet complet"
+        "alt": "Gripple Barbed par sachet de 10"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/gripple/barbed/3.webp",
-        "alt": "Gripple Barbed — vue 3"
+        "alt": "Gripple Barbed par boite de 140"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/gripple/barbed/4.webp",
-        "alt": "Gripple Barbed — vue 4"
+        "alt": "Gripple Barbed compatible pour les barbelés high tensile"
       }
     ],
     "outillage-et-accessoires-clotures::Gripple T-clip 1": [
@@ -2011,46 +2086,52 @@
         "alt": "Gripple Plus Medium utilisés pour raccorder deux bobines de grillages ensembles"
       }
     ],
+    "outillage-et-accessoires-clotures::Pince de tension métallique": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/gripple/pince-de-tension/1.webp",
+        "alt": "Pince de tension Gripple métallique"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/gripple/pince-de-tension/2.webp",
+        "alt": "Mise sous tension du grillage à l'aide de la pince Gripple"
+      }
+    ],
     "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
-        "alt": "Dérouleuse de grillage — vue 1"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
-        "alt": "Dérouleuse de grillage — vue 2"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
-        "alt": "Dérouleuse de grillage — vue 3"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
-        "alt": "Dérouleuse de grillage — vue 4"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
-        "alt": "Dérouleuse de grillage — vue 5"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
-        "alt": "Dérouleuse de grillage — vue 6"
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
+        "alt": "Dérouleuse de grillage Morel. Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
-        "alt": "Dérouleuse de grillage — vue 7"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
-        "alt": "Dérouleuse de grillage — vue 8"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
-        "alt": "Dérouleuse de grillage — vue 9"
+        "alt": "Correction de dévers hydraulique + mise sous tension hydraulique"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
-        "alt": "Dérouleuse de grillage — vue 10"
+        "alt": "Adaptable sur toutes les attaches pour pelles / bull / tracteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+        "alt": "Adapté sur tous les types de terrains"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
+        "alt": "Mise sous tension"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
+        "alt": "Une fois le grillage tendu, il ne reste plus qu'à le fixer aux piquets"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wb7v1e3d.jpg",
+        "alt": "En cours de fabrication"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wgw0amlv.jpg",
+        "alt": "Prêt pour la galvanisation"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19xh2zjov5.jpg",
+        "alt": "Montage de l'hydraulique"
       }
     ],
     "outillage-et-accessoires-clotures::Protech Evo": [
