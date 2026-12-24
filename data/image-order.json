@@ -900,6 +900,9 @@
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
     ],
+    "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
+    ],
     "poteaux-en-bois-exotique-pour-barrieres-anglaises": [
       "/images/site/photos-materiaux/barrieres-en-bois/poteaux-en-bois-exotique-pour-barrieres-anglaises/2.webp"
     ],
@@ -1894,6 +1897,48 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
         "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
+        "alt": "Dérouleuse de grillage — vue 1"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
+        "alt": "Dérouleuse de grillage — vue 2"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
+        "alt": "Dérouleuse de grillage — vue 3"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
+        "alt": "Dérouleuse de grillage — vue 4"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
+        "alt": "Dérouleuse de grillage — vue 5"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+        "alt": "Dérouleuse de grillage — vue 6"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
+        "alt": "Dérouleuse de grillage — vue 7"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
+        "alt": "Dérouleuse de grillage — vue 8"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
+        "alt": "Dérouleuse de grillage — vue 9"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
+        "alt": "Dérouleuse de grillage — vue 10"
       }
     ],
     "outillage-et-accessoires-clotures::Stockade ST315I": [
