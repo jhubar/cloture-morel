@@ -1,5 +1,16 @@
 {
   "galleries": {
+    "barrieres-anglaises-en-bois-exotique-h-120-cm": [
+      "/images/admin/barrieres-anglaises-en-bois-exotique-h-120-cm/my1h683j1ps0.jpg",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/1.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/2.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/3.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/4.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/5.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/6.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/7.webp",
+      "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/8.webp"
+    ],
     "barrieres-demi-grillagees-h-120-cm::120 cm": [
       "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my04rgf0rpg7.jpg",
       "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my02alqcmma7.jpg",
@@ -227,6 +238,12 @@
     ]
   },
   "added": {
+    "barrieres-anglaises-en-bois-exotique-h-120-cm": [
+      {
+        "src": "/images/admin/barrieres-anglaises-en-bois-exotique-h-120-cm/my1h683j1ps0.jpg",
+        "alt": "Images illustratives de barrières anglaises"
+      }
+    ],
     "barrieres-demi-grillagees-h-120-cm::120 cm": [
       {
         "src": "/images/admin/barrieres-demi-grillagees-h-120-cm-120-cm/my04rgf0rpg7.jpg",
@@ -1091,6 +1108,10 @@
       }
     ],
     "barrieres-anglaises-en-bois-exotique-h-120-cm": [
+      {
+        "src": "/images/admin/barrieres-anglaises-en-bois-exotique-h-120-cm/my1h683j1ps0.jpg",
+        "alt": "Images illustratives de barrières anglaises"
+      },
       {
         "src": "/images/site/photos-materiaux/barrieres-en-bois/barrieres-anglaises/1.webp",
         "alt": "Barrière anglaise en bois exotique double battants symétriques"
