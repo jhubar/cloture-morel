@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T07:39:48.021Z",
+  "generatedAt": "2026-12-24T08:11:25.592Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1097,7 +1097,7 @@
           "label": "Clameuse — Stockade ST315I",
           "article": "Clameuse",
           "reference": "Stockade ST315I",
-          "prixUnitaireHTVA": 1090,
+          "prixUnitaireHTVA": 1190,
           "disponibilite": "En stock",
           "details": {}
         },
@@ -1106,7 +1106,7 @@
           "label": "Clameuse — Consommable ST 315I",
           "article": "Clameuse",
           "reference": "Consommable ST 315I",
-          "prixUnitaireHTVA": 150,
+          "prixUnitaireHTVA": 159,
           "disponibilite": "En stock",
           "details": {
             "quantite_pack": "1800 clames + 3 cartouches de gaz"
@@ -1232,11 +1232,11 @@
           "label": "Gripple — Gripple Barbed",
           "article": "Gripple",
           "reference": "Gripple Barbed",
-          "prixUnitaireHTVA": 48.6,
+          "prixUnitaireHTVA": 24.3,
           "disponibilite": "En stock",
           "details": {
-            "quantite_pack": "20",
-            "quantite_carton": "200"
+            "quantite_pack": "10",
+            "quantite_carton": "140"
           }
         },
         {
