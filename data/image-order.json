@@ -140,13 +140,27 @@
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my00g9w98brw.jpg",
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my018av1ijdr.jpg"
     ],
+    "ganivelles-en-robiniers-faux-acacia::H.120 cm": [
+      "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm/my1b1moz32o7.jpg",
+      "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
+    ],
     "ganivelles-en-robiniers-faux-acacia::H.120 cm x 100 cm": [
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
-      "/images/site/photos-materiaux/ganivelles/portillons-en-ganivelles/1.webp"
+      "/images/site/photos-materiaux/ganivelles/portillons-en-ganivelles/1.webp",
+      "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm-x-100-cm/my1b2nbmx7xu.jpg"
     ],
     "ganivelles-en-robiniers-faux-acacia::H.120 cm x 200 cm": [
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
       "/images/site/photos-materiaux/ganivelles/portillons-en-ganivelles/3.webp"
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.150 cm": [
+      "/images/admin/ganivelles-en-robiniers-faux-acacia-h-150-cm/my1b2dpv44pf.jpg",
+      "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
+      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
+      "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
+      "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
@@ -655,6 +669,30 @@
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
+    "ganivelles-en-robiniers-faux-acacia::H.120 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm/my1b1moz32o7.jpg",
+        "alt": "IMG 8969"
+      }
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.120 cm x 100 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm-x-100-cm/my1b2nbmx7xu.jpg",
+        "alt": "IMG 8967 1"
+      }
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.150 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-150-cm/my1b2dpv44pf.jpg",
+        "alt": "PHOTO 2026 06 23 21 10 05"
+      }
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
+        "alt": "10"
+      }
+    ],
     "grillage-a-mailles-identiques::13/122/5": [
       {
         "src": "/images/admin/grillage-a-mailles-identiques-13-122-5/mxz0lq4bd2lj.jpg",
@@ -937,6 +975,12 @@
     ],
     "barrieres-extensibles-en-5-tubes-h-120-cm::5 => 6 mètres": [
       "/images/site/photos-materiaux/barrieres-galvanisees/recap-tubes-demi-extensibles.webp"
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.120 cm": [
+      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/3.webp"
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.150 cm": [
+      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/4.webp"
     ],
     "grillage-a-mailles-identiques::13/122/5": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-identiques/produit/2.webp"
@@ -1605,6 +1649,16 @@
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
+    "ganivelles-en-robiniers-faux-acacia::H.120 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm/my1b1moz32o7.jpg",
+        "alt": "IMG 8969"
+      },
+      {
+        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
+        "alt": "Ganivelle H.50 cm — récapitulatif"
+      }
+    ],
     "ganivelles-en-robiniers-faux-acacia::H.120 cm x 100 cm": [
       {
         "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
@@ -1613,6 +1667,10 @@
       {
         "src": "/images/site/photos-materiaux/ganivelles/portillons-en-ganivelles/1.webp",
         "alt": "Portillon H.120 x 100 cm — photo produit"
+      },
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-120-cm-x-100-cm/my1b2nbmx7xu.jpg",
+        "alt": "IMG 8967 1"
       }
     ],
     "ganivelles-en-robiniers-faux-acacia::H.120 cm x 200 cm": [
@@ -1625,10 +1683,24 @@
         "alt": "Portillon H.120 x 200 cm — photo produit"
       }
     ],
+    "ganivelles-en-robiniers-faux-acacia::H.150 cm": [
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-150-cm/my1b2dpv44pf.jpg",
+        "alt": "PHOTO 2026 06 23 21 10 05"
+      },
+      {
+        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
+        "alt": "Ganivelle H.50 cm — récapitulatif"
+      }
+    ],
     "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
       {
         "src": "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
         "alt": "Ganivelle H.50 cm — photo produit"
+      },
+      {
+        "src": "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
+        "alt": "10"
       },
       {
         "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
