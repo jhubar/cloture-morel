@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:57:48.648Z",
+  "generatedAt": "2026-12-24T07:30:07.910Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1118,7 +1118,7 @@
           "article": "Clameuse",
           "reference": "Clames 33 mm",
           "prixUnitaireHTVA": 147,
-          "disponibilite": "En stock",
+          "disponibilite": "Masqué",
           "details": {
             "conditionnement": "1 seau de 2700 clames",
             "note": "Recommandées pour les bois durs (acacia)."
@@ -1130,7 +1130,7 @@
           "article": "Clameuse",
           "reference": "Clames 40 mm",
           "prixUnitaireHTVA": 128,
-          "disponibilite": "En stock",
+          "disponibilite": "Masqué",
           "details": {
             "conditionnement": "1 seau de 2100 clames",
             "note": "Recommandées pour les bois tendres (pin) ; les clames de 33 mm conviennent aussi."
@@ -1142,7 +1142,7 @@
           "article": "Clameuse",
           "reference": "Cartouche de gaz",
           "prixUnitaireHTVA": 12,
-          "disponibilite": "En stock",
+          "disponibilite": "Masqué",
           "details": {
             "conditionnement": "Par pièce"
           }
@@ -1153,7 +1153,7 @@
           "article": "Clameuse",
           "reference": "Carton de cartouches de gaz",
           "prixUnitaireHTVA": 120,
-          "disponibilite": "En stock",
+          "disponibilite": "Masqué",
           "details": {
             "conditionnement": "Carton de 12 cartouches (10 €/pièce)"
           }
@@ -1181,7 +1181,7 @@
           "label": "Dérouleuse de grillage — Pour mini pelles et autres",
           "article": "Dérouleuse de grillage",
           "reference": "Pour mini pelles et autres",
-          "prixUnitaireHTVA": 7200,
+          "prixUnitaireHTVA": 7500,
           "disponibilite": "En stock",
           "details": {}
         },
