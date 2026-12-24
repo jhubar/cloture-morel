@@ -827,6 +827,16 @@
         "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
       }
+    ],
+    "outillage-et-accessoires-clotures::Protech Evo": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18m5e8b7k2.jpg",
+        "alt": "Milieu forestier / milieu agricole aucun problème"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18naej9umt.jpg",
+        "alt": "Chenilles extensibles en largeur pour une meilleure stabilité au sol"
+      }
     ]
   },
   "removed": {
@@ -1797,6 +1807,40 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel::autoporteur": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
+        "alt": "Autoporteur télécommandé avec une panoplie d'outils nécessaire à la réalisation des clôtures"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
+        "alt": "Dérouleuse de barbelé montée sur une protech evo 220 B"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
+        "alt": "Tarrière / enfonce pieux / rock spike / auto level"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
+        "alt": "Chargeur frontal capable de lever 2 tonnes"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
+        "alt": "Dérouleuse de grillage télécommandé"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp",
+        "alt": "Enfonce pieux adapté à toutes les têtes de piquets"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
+        "alt": "Attelage Euro sur le chargeur frontal"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp",
+        "alt": "Polyvalence même en travaillant seul"
+      }
+    ],
     "materiel::location": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
@@ -1865,6 +1909,16 @@
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Cloche de battage pour brise roche": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/cloche-pour-brise-roche/1.webp",
+        "alt": "Cloche 150 mm intérieur pour adapter sur brise roche"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/cloche-pour-brise-roche/2.webp",
+        "alt": "150 mm intérieur"
       }
     ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
@@ -1939,6 +1993,48 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
         "alt": "Dérouleuse de grillage — vue 10"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Protech Evo": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
+        "alt": "Autoporteur télécommandé avec une panoplie d'outils nécessaire à la réalisation des clôtures"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
+        "alt": "Dérouleuse de barbelé montée sur une protech evo 220 B"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
+        "alt": "Tarrière / enfonce pieux / rock spike / auto level"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
+        "alt": "Chargeur frontal capable de lever 2 tonnes"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
+        "alt": "Dérouleuse de grillage télécommandé"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp",
+        "alt": "Enfonce pieux adapté à toutes les têtes de piquets"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
+        "alt": "Attelage Euro sur le chargeur frontal"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp",
+        "alt": "Polyvalence même en travaillant seul"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18m5e8b7k2.jpg",
+        "alt": "Milieu forestier / milieu agricole aucun problème"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18naej9umt.jpg",
+        "alt": "Chenilles extensibles en largeur pour une meilleure stabilité au sol"
       }
     ],
     "outillage-et-accessoires-clotures::Stockade ST315I": [
