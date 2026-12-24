@@ -138,6 +138,20 @@ describe("ajout d'un article", () => {
     expect(source.categories[2].products[1].prixCamionCompletHTVA).toBeUndefined();
   });
 
+  it("ne recopie pas la clé photo du modèle", () => {
+    const source = catalog();
+    source.categories[2].products[0].photoKey = "Paire de gonds";
+    applyArticleAdditions(source, [
+      {
+        categoryId: "quincailleries",
+        article: "Quincailleries",
+        reference: "Levier de fermeture",
+        prixUnitaireHTVA: 23.84,
+      },
+    ]);
+    expect(source.categories[2].products[1].photoKey).toBeUndefined();
+  });
+
   it("ajoute l'article après un changement de longueur, sans l'effacer", () => {
     const next = applyCatalogPatch(
       catalog(),

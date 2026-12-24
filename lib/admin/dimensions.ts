@@ -2,12 +2,15 @@ import type { AdminRow } from "@/lib/admin/rows";
 import {
   applyPricePatch,
   PricePatchError,
+  rememberPhotoKey,
   type DescriptionChange,
   type PriceChange,
   type PriceDraft,
 } from "@/lib/admin/prices";
 import { applyArticleAdditions, applyArticleRemovals, type ArticleAddition, type ArticleRemoval } from "@/lib/admin/article-additions";
+import { applyProductOrders, type ProductOrderChange } from "@/lib/admin/outillage";
 import { parsePiquetReference } from "@/lib/product-variants";
+import { readEquestreFile, type EquestreFile } from "@/lib/equestre-config";
 import type { Catalog, Product } from "@/lib/types";
 
 export interface DimensionCombination {
@@ -490,6 +493,7 @@ export function applyDimensionChanges(catalog: Catalog, changes: DimensionChange
           previousReference,
           reference,
         );
+        rememberPhotoKey(existing, previousReference, reference, category.id);
         existing.reference = reference;
         applyPieces(existing, combination.pieces);
         nextManaged.push(existing);
@@ -505,6 +509,7 @@ export function applyDimensionChanges(catalog: Catalog, changes: DimensionChange
       const created = structuredClone(template);
       created.id = combination.productId;
       created.reference = reference;
+      delete created.photoKey;
       created.label = composedLabel(template.article, reference);
       created.disponibilite = "Sur commande";
       applyPieces(created, combination.pieces);
@@ -536,13 +541,16 @@ export function applyCatalogPatch(
   dimensions: DimensionChange[] = [],
   articles: ArticleAddition[] = [],
   removals: ArticleRemoval[] = [],
+  productOrders: ProductOrderChange[] = [],
+  file: EquestreFile = readEquestreFile(),
 ): Catalog {
   if (
     changes.length === 0 &&
     descriptions.length === 0 &&
     dimensions.length === 0 &&
     articles.length === 0 &&
-    removals.length === 0
+    removals.length === 0 &&
+    productOrders.length === 0
   ) {
     throw new PricePatchError("Aucune modification.");
   }
@@ -551,10 +559,11 @@ export function applyCatalogPatch(
   if (dimensions.length > 0) applyDimensionChanges(next, dimensions);
   if (articles.length > 0) applyArticleAdditions(next, articles);
   if (removals.length > 0) applyArticleRemovals(next, removals);
-  if (articles.length > 0 || dimensions.length > 0 || removals.length > 0) {
+  if (productOrders.length > 0) applyProductOrders(next, productOrders);
+  if (articles.length > 0 || dimensions.length > 0 || removals.length > 0 || productOrders.length > 0) {
     next.generatedAt = new Date().toISOString();
     next.source = "admin";
   }
   if (changes.length === 0 && descriptions.length === 0) return next;
-  return applyPricePatch(next, changes, descriptions);
+  return applyPricePatch(next, changes, descriptions, file);
 }

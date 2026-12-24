@@ -4,6 +4,7 @@
  * L'ordre affiché peut être surchargé par data/image-order.json (page admin).
  */
 
+import catalogData from "@/data/catalog.json";
 import { isEquestreOptionGallery } from "@/lib/equestre-photos";
 import { composeGallery, isAdminUploadSrc, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
 import {
@@ -13,6 +14,7 @@ import {
   poseFenceCatalogueGalleryId,
   poseFenceGalleryId,
 } from "@/lib/pose-journey";
+import type { Catalog, Product } from "@/lib/types";
 
 export type ImageSlot = {
   /** Public URL path, e.g. "/images/site/...webp". Null = placeholder shown. */
@@ -539,6 +541,49 @@ const categoryImagesBySelectionKey: Record<
   },
 };
 
+type SelectionGalleryConfig = (typeof categoryImagesBySelectionKey)[string];
+
+function selectionLookupKeys(config: SelectionGalleryConfig): string[] {
+  return config.lookupKeys ?? [config.axisKey];
+}
+
+function productLookupValue(product: Pick<Product, "reference" | "photoKey" | "details">, key: string): string {
+  if (key === "reference") return product.photoKey?.trim() || product.reference?.trim() || "";
+  return product.details?.[key]?.trim() || "";
+}
+
+/** Clé de galerie d'un article : d'abord une galerie existante, sinon la référence ou l'axe. */
+function productSelectionGalleryKey(
+  config: SelectionGalleryConfig,
+  product: Pick<Product, "reference" | "photoKey" | "details">,
+): string | null {
+  const keys = selectionLookupKeys(config);
+  for (const key of keys) {
+    const value = productLookupValue(product, key);
+    if (value && config.galleries[value]) return value;
+  }
+  if (keys.includes("reference")) {
+    const reference = productLookupValue(product, "reference");
+    if (reference) return reference;
+  }
+  return productLookupValue(product, config.axisKey) || null;
+}
+
+/** Chaque article d'une gamme à galeries a sa propre clé, même sans photo d'origine. */
+function ensureCatalogSelectionGalleries(): void {
+  const catalog = catalogData as Catalog;
+  for (const category of catalog.categories) {
+    const config = categoryImagesBySelectionKey[category.id];
+    if (!config) continue;
+    for (const product of category.products) {
+      const key = productSelectionGalleryKey(config, product);
+      if (key && !config.galleries[key]) config.galleries[key] = [];
+    }
+  }
+}
+
+ensureCatalogSelectionGalleries();
+
 /** object-contain pour les photos produit petites (évite le flou au sur-étirement). */
 const categoryGalleryFit: Record<string, "cover" | "contain"> = {
   "quincailleries-pour-barrieres-galvanisees": "contain",
@@ -584,11 +629,66 @@ export function getCategoryImages(categoryId: string): ImageSlot[] {
 }
 
 function orderedSelectionGallery(categoryId: string, label: string, images: ImageSlot[]): ImageSlot[] {
-  return composeGallery(
+  const ordered = composeGallery(
     images.filter((slot) => slot.src),
     savedImageLibrary(),
     `${categoryId}::${label}`,
   );
+  if (ordered.length > 0) return ordered;
+  return [{ src: null, alt: label, hint: label }];
+}
+
+function missingSelectionGallery(categoryId: string, label: string): ImageSlot[] {
+  return orderedSelectionGallery(categoryId, label, []);
+}
+
+/** Vrai si cette gamme a des galeries photo par option. */
+export function categoryUsesSelectionGalleries(categoryId: string): boolean {
+  return Boolean(categoryImagesBySelectionKey[categoryId]);
+}
+
+/** Vrai si cette valeur correspond à une galerie photo de la gamme. */
+export function hasSelectionGallery(categoryId: string, value: string): boolean {
+  const key = value.trim();
+  return Boolean(key && categoryImagesBySelectionKey[categoryId]?.galleries[key]);
+}
+
+/** Crée une galerie vide pour un article dont la clé n'existait pas au démarrage. */
+export function registerSelectionGallery(categoryId: string, key: string): boolean {
+  const config = categoryImagesBySelectionKey[categoryId];
+  const galleryKey = key.trim();
+  if (!config || !galleryKey) return false;
+  if (!config.galleries[galleryKey]) config.galleries[galleryKey] = [];
+  return true;
+}
+
+/** Enregistre les galeries des articles du catalogue, y compris ceux ajoutés ensuite. */
+export function registerCatalogSelectionGalleries(catalog: Catalog): void {
+  for (const category of catalog.categories) {
+    const config = categoryImagesBySelectionKey[category.id];
+    if (!config) continue;
+    for (const product of category.products) {
+      const key = productSelectionGalleryKey(config, product);
+      if (key) registerSelectionGallery(category.id, key);
+    }
+  }
+}
+
+/**
+ * Remplace la référence affichée par la clé photo stable, quand l'article a été renommé.
+ * Les autres axes (format, modèle) restent inchangés.
+ */
+export function selectionForProductPhotos(
+  categoryId: string,
+  selection: Record<string, string>,
+  product?: { photoKey?: string; reference?: string },
+): Record<string, string> {
+  const photoKey = product?.photoKey?.trim();
+  if (!photoKey || !hasSelectionGallery(categoryId, photoKey)) return selection;
+  const config = categoryImagesBySelectionKey[categoryId];
+  const keys = config?.lookupKeys ?? (config ? [config.axisKey] : []);
+  if (!keys.includes("reference")) return selection;
+  return { ...selection, reference: photoKey };
 }
 
 /**
@@ -615,6 +715,9 @@ export function getCategoryImagesForSelection(
     return orderedSelectionGallery(categoryId, axisValue, config.galleries[axisValue]);
   }
 
+  const requested = keysToTry.map((key) => selection[key]?.trim()).find(Boolean) || axisValue;
+  if (requested) return missingSelectionGallery(categoryId, requested);
+
   const fallback = Object.entries(config.galleries)[0];
   return fallback ? orderedSelectionGallery(categoryId, fallback[0], fallback[1]) : [];
 }
@@ -630,6 +733,19 @@ export interface AdminGallery {
 
 function visibleSlots(slots: ImageSlot[]): { src: string; alt: string }[] {
   return slots.flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+}
+
+function adminGalleryLabel(
+  categoryId: string,
+  galleryKey: string,
+  products: { categoryId: string; reference: string; photoKey?: string }[],
+): string {
+  const match = products.find((product) => {
+    if (product.categoryId !== categoryId) return false;
+    const key = product.photoKey?.trim() || product.reference.trim();
+    return key === galleryKey;
+  });
+  return match?.reference.trim() || galleryKey;
 }
 
 function coverIndexFor(categoryId: string, count: number): number {
@@ -711,12 +827,14 @@ export function galleryCanonicalSrcs(galleryId: string): string[] | null {
   const label = galleryId.slice(separator + 2);
   const images = categoryImagesBySelectionKey[categoryId]?.galleries[label];
   if (!images) return null;
-  const srcs = images.flatMap((slot) => (slot.src ? [slot.src] : []));
-  return srcs.length > 0 ? srcs : null;
+  return images.flatMap((slot) => (slot.src ? [slot.src] : []));
 }
 
 /** Galeries que le client voit, dans l'ordre enregistré. */
-export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()): AdminGallery[] {
+export function listAdminGalleries(
+  library: ImageLibrary = savedImageLibrary(),
+  products: { categoryId: string; reference: string; photoKey?: string }[] = [],
+): AdminGallery[] {
   const categoryIds = new Set([
     ...Object.keys(categoryImages),
     ...Object.keys(categoryImagesBySelectionKey),
@@ -729,11 +847,10 @@ export function listAdminGalleries(library: ImageLibrary = savedImageLibrary()):
       for (const [label, slots] of Object.entries(config.galleries)) {
         const canonical = visibleSlots(slots);
         const images = composeGallery(canonical, library, `${categoryId}::${label}`);
-        if (canonical.length === 0 && images.length === 0) continue;
         galleries.push({
           id: `${categoryId}::${label}`,
           categoryId,
-          label,
+          label: adminGalleryLabel(categoryId, label, products),
           coverIndex: coverIndexFor(categoryId, images.length),
           images,
         });

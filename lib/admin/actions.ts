@@ -15,6 +15,7 @@ import {
 } from "@/lib/admin/session";
 import { applyCatalogPatch } from "@/lib/admin/dimensions";
 import { applyImageOrders, removedAdminUploads } from "@/lib/admin/images";
+import { registerCatalogSelectionGalleries } from "@/lib/assets";
 import { assertJpegPhoto } from "@/lib/admin/jpeg";
 import { isAdminUploadSrc } from "@/lib/image-order";
 import { modelToFile } from "@/lib/admin/equestre-model";
@@ -106,13 +107,15 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
     const dimensions = parsed.data.dimensions ?? [];
     const articles = parsed.data.articles ?? [];
     const removals = parsed.data.removals ?? [];
+    const productOrders = parsed.data.productOrders ?? [];
     const imageOrders = parsed.data.imageOrders ?? [];
     const hasCatalog =
       parsed.data.changes.length > 0 ||
       descriptions.length > 0 ||
       dimensions.length > 0 ||
       articles.length > 0 ||
-      removals.length > 0;
+      removals.length > 0 ||
+      productOrders.length > 0;
     const hasImages = imageOrders.length > 0;
     const hasEquestre = parsed.data.equestre != null;
     const hasPages = parsed.data.pages != null;
@@ -127,22 +130,30 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
           message: "Le catalogue a été modifié entre-temps, recharge la page.",
         };
       }
+      const remoteEquestre = await readRemoteEquestre();
+      const equestreFile =
+        parsed.data.equestre != null ? modelToFile(parsed.data.equestre) : remoteEquestre.file;
+      const catalog = applyCatalogPatch(
+        remote.catalog,
+        parsed.data.changes,
+        descriptions,
+        dimensions,
+        articles,
+        removals,
+        productOrders,
+        equestreFile,
+      );
+      registerCatalogSelectionGalleries(catalog);
       preparedCatalog = {
         sha: remote.sha,
-        catalog: applyCatalogPatch(
-          remote.catalog,
-          parsed.data.changes,
-          descriptions,
-          dimensions,
-          articles,
-          removals,
-        ),
+        catalog,
         count:
           parsed.data.changes.length +
           descriptions.length +
           dimensions.length +
           articles.length +
-          removals.length,
+          removals.length +
+          productOrders.length,
       };
     }
 
@@ -160,6 +171,11 @@ export async function publishPrices(input: unknown): Promise<AdminActionResult> 
           ok: false,
           message: "Les photos ont été modifiées entre-temps, recharge la page.",
         };
+      }
+      if (preparedCatalog) registerCatalogSelectionGalleries(preparedCatalog.catalog);
+      else {
+        const remoteCatalog = await readRemoteCatalog();
+        registerCatalogSelectionGalleries(remoteCatalog.catalog);
       }
       const uploads = (parsed.data.uploads ?? []).map((upload) => ({
         src: upload.src,

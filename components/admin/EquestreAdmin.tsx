@@ -69,9 +69,10 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
       <div>
         <h2 className="font-display text-xl font-semibold text-forest-dark">Clôtures équestres</h2>
         <p className="mt-1 text-sm text-bark-muted">
-          Les choix se règlent ici. Le prix se règle dans Prix, sur chaque gamme. Ajoutez une photo
-          au type de poteau, à chaque tête et à chaque lisse : le client la voit dès qu’il choisit
-          cette option.
+          Les choix se règlent ici. Le prix se règle dans Prix, sur chaque gamme, y compris celles
+          encore sans tarif catalogue : elles apparaissent en Sur demande tant qu’aucun prix n’est
+          saisi. Ajoutez une photo au type de poteau, à chaque tête et à chaque lisse : le client la
+          voit dès qu’il choisit cette option.
         </p>
       </div>
       {error && <p className="text-sm text-terracotta">{error}</p>}

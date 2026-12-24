@@ -7,6 +7,7 @@ import {
 } from "@/lib/installation-project";
 import { poseFenceImage } from "@/lib/assets";
 import { getFenceType } from "@/lib/fence-types";
+import { getPoseJourney } from "@/lib/pose-journey";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import type { InstallationFormState } from "@/components/forms/installation/types";
 
@@ -44,12 +45,17 @@ export function ReviewSummary({ state, className }: ReviewSummaryProps) {
   const aerialCount = state.photos.filter((p) => p.kind === "aerienne").length;
   const terrainCount = state.photos.filter((p) => p.kind === "terrain").length;
 
-  const terrainChips = [
-    BARRIERS_LABEL[state.hasBarriers],
-    ACCESS_LABEL[state.siteAccess],
-    CLEARED_LABEL[state.terrainCleared],
-    SLOPE_LABEL[state.slope],
-  ].filter(Boolean) as string[];
+  const chipByQuestion: Record<string, Record<string, string>> = {
+    hasBarriers: BARRIERS_LABEL,
+    siteAccess: ACCESS_LABEL,
+    terrainCleared: CLEARED_LABEL,
+    slope: SLOPE_LABEL,
+  };
+  const terrainChips = getPoseJourney().questions.flatMap((question) => {
+    const value = String(state[question.id as keyof InstallationFormState] ?? "");
+    const chip = chipByQuestion[question.id]?.[value];
+    return chip ? [chip] : [];
+  });
 
   return (
     <div

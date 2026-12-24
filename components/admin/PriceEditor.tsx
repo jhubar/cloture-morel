@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArticleAdder, type ArticleDraft } from "@/components/admin/ArticleAdder";
+import { OutillageAdmin, pendingOutillageId } from "@/components/admin/OutillageAdmin";
 import { DimensionEditor } from "@/components/admin/DimensionEditor";
 import { EquestreAdmin } from "@/components/admin/EquestreAdmin";
 import { equestreOptionGalleryIds } from "@/lib/equestre-photos";
@@ -17,6 +18,27 @@ import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGal
 import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
 import { logout, publishPrices } from "@/lib/admin/actions";
 import { articleProductId, sameArticleIdentity } from "@/lib/admin/article-additions";
+import { initialDraft } from "@/lib/admin/drafts";
+import {
+  canReorderProducts,
+  isOutillageFormat,
+  moveFamilyOrder,
+  moveItemInFamily,
+  movePendingGalleryOrders,
+  outillageGalleryId,
+  pendingOutillagePublishError,
+  syncItemOrder,
+  usesDedicatedArticleAdmin,
+} from "@/lib/admin/outillage";
+import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
+import {
+  adminPendingMatchesSearch,
+  adminRowMatchesSearch,
+  adminSearchIsActive,
+  dedicatedCategoryOrderKeys,
+  resolveAdminCategoryId,
+  suggestedAdminFamily,
+} from "@/lib/admin/search";
 import {
   createDimensionId,
   dimensionDraftError,
@@ -33,13 +55,22 @@ import {
   type ArticleDimensionDraft,
   type DiameterDraft,
 } from "@/lib/admin/dimensions";
-import type { AdminEditorData, AdminRow } from "@/lib/admin/rows";
+import {
+  adminCategoryOptionLabel,
+  adminIdentityFieldLabel,
+  adminShowsFallbackTaille,
+  displayAdminIdentity,
+  equestreDetailsLine,
+  rowSelectionGalleryKeys,
+  selectionGalleryId,
+  type AdminEditorData,
+  type AdminRow,
+} from "@/lib/admin/rows";
 import {
   evaluateDescription,
   evaluateDraft,
-  formatBelgianAmount,
   AVAILABILITY_VALUES,
-  isPriceLabel,
+  normalizeAvailability,
   parseBelgianAmount,
   PricePatchError,
   roundCents,
@@ -48,7 +79,14 @@ import {
 } from "@/lib/admin/prices";
 import { sameImageOrder } from "@/lib/image-order";
 import { equestreModelError } from "@/lib/equestre-draft";
-import { galleryCanonicalSrcs, materielGalleryId, relinkPosePhotos } from "@/lib/assets";
+import {
+  categoryUsesSelectionGalleries,
+  galleryCanonicalSrcs,
+  materielGalleryId,
+  registerSelectionGallery,
+  relinkPosePhotos,
+  type AdminGallery,
+} from "@/lib/assets";
 import { FENCE_TYPES } from "@/lib/fence-types";
 import { normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
@@ -67,37 +105,17 @@ const fenceBaseline = FENCE_TYPES.map((type) => ({
   text: type.helper,
 }));
 
-function initialDraft(row: AdminRow): PriceDraft {
-  const truck =
-    row.prixCamionCompletHTVA != null ? formatBelgianAmount(row.prixCamionCompletHTVA) : "";
-  const identity = {
-    label: row.label,
-    dimension: row.reference,
-    quantity:
-      (row.piecesPerPalette != null && /^\d+$/.test(row.piecesPerPalette.trim())
-        ? row.piecesPerPalette
-        : undefined) ??
-      (row.quantitePack != null && /^\d+$/.test(row.quantitePack.trim()) ? row.quantitePack : undefined),
-    carton: row.quantiteCarton ?? undefined,
-    availability: row.disponibilite ?? "",
-  };
-  if (typeof row.prixUnitaireHTVA === "string" && isPriceLabel(row.prixUnitaireHTVA)) {
-    return { ...identity, mode: row.prixUnitaireHTVA, amount: "", truck };
-  }
-  return {
-    ...identity,
-    mode: "amount",
-    amount: typeof row.prixUnitaireHTVA === "number" ? formatBelgianAmount(row.prixUnitaireHTVA) : "",
-    truck,
-  };
-}
-
 function denominationOf(label: string, dimension: string): { text: string; tied: boolean } {
   const suffix = dimension.trim() ? ` — ${dimension.trim()}` : "";
   if (suffix && label.trim().endsWith(suffix)) {
     return { text: label.trim().slice(0, -suffix.length), tied: true };
   }
   return { text: label, tied: false };
+}
+
+function equestreDenominationOf(label: string, article: string): string {
+  const head = label.split(" — ")[0]?.trim();
+  return head || article;
 }
 
 function orderArticle(article: ArticleDimensionDraft): ArticleDimensionDraft {
@@ -139,6 +157,14 @@ function previewCustomer(row: AdminRow, draft: PriceDraft, pieces?: string): str
   return `${formatEUR(pricing.unitPrice)} / ${pricing.unitLabel}`;
 }
 
+function ordersFromRows(rows: AdminRow[]): Record<string, string[]> {
+  const orders: Record<string, string[]> = {};
+  for (const row of rows) {
+    (orders[row.categoryId] ??= []).push(row.id);
+  }
+  return orders;
+}
+
 function photoAltsFromGalleries(galleries: AdminEditorData["galleries"]): Record<string, string> {
   const alts: Record<string, string> = {};
   for (const gallery of galleries) {
@@ -152,9 +178,11 @@ function photoAltsFromGalleries(galleries: AdminEditorData["galleries"]): Record
 export function PriceEditor({ data }: { data: AdminEditorData }) {
   const router = useRouter();
   const [baseline, setBaseline] = useState(data.rows);
-  const [articles, setArticles] = useState<Array<ArticleDraft & { categoryId: string; categoryTitle: string }>>(
-    [],
-  );
+  const [productOrders, setProductOrders] = useState(() => ordersFromRows(data.rows));
+  const [savedProductOrders, setSavedProductOrders] = useState(() => ordersFromRows(data.rows));
+  const [articles, setArticles] = useState<
+    Array<ArticleDraft & { id?: string; categoryId: string; categoryTitle: string }>
+  >([]);
   const [removals, setRemovals] = useState<
     Array<{ id: string; categoryId: string; categoryTitle: string; label: string }>
   >([]);
@@ -272,10 +300,24 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       if (sameImageOrder(next, saved) && !captionDirty(next)) return [];
       return [{ id, categoryId: "page-materiel", label: "Photos" }];
     });
-    return [...known, ...extras];
-  }, [data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
+    const pendingGalleries = articles.flatMap((item) => {
+      const format = baseline.find((row) => row.categoryId === item.categoryId)?.format ?? "";
+      const dedicated = usesDedicatedArticleAdmin(item.categoryId, format);
+      if (!dedicated && !categoryUsesSelectionGalleries(item.categoryId)) return [];
+      const id = dedicated
+        ? outillageGalleryId(item.categoryId, item.reference)
+        : selectionGalleryId(item.categoryId, item.reference);
+      if (knownIds.has(id) || extraIds.has(id)) return [];
+      const next = imageOrders[id] ?? [];
+      const saved = savedImageOrders[id] ?? [];
+      if (sameImageOrder(next, saved) && !captionDirty(next)) return [];
+      return [{ id, categoryId: item.categoryId, label: item.reference }];
+    });
+    return [...known, ...extras, ...pendingGalleries];
+  }, [articles, baseline, data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
+  const orderDirty = JSON.stringify(productOrders) !== JSON.stringify(savedProductOrders);
   const equestreError = equestreModelError(equestre);
   const modificationCount =
     changes.length +
@@ -285,7 +327,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     articles.length +
     removals.length +
     (equestreDirty ? 1 : 0) +
-    (pagesDirty ? 1 : 0);
+    (pagesDirty ? 1 : 0) +
+    (orderDirty ? 1 : 0);
   const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
   const materielPriceError = pages.materiel.reduce<string | null>((found, machine) => {
     if (found) return found;
@@ -298,6 +341,12 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }, null);
   const journeyMessage = poseJourneyError(pages.poseJourney);
   const pdfMessage = pdfDocumentsError(pages.pdfDocuments);
+  const pendingOutillageMessage = articles.reduce<string | null>((found, item) => {
+    if (found) return found;
+    const format = baseline.find((row) => row.categoryId === item.categoryId)?.format ?? "";
+    if (!usesDedicatedArticleAdmin(item.categoryId, format)) return found;
+    return pendingOutillagePublishError(item);
+  }, null);
   const blockMessage =
     descriptionMessage ??
     photoMessage ??
@@ -307,6 +356,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     equestreError ??
     journeyMessage ??
     pdfMessage ??
+    pendingOutillageMessage ??
     "Corrigez les champs en rouge avant de publier.";
   const blocked =
     hasInvalid ||
@@ -317,7 +367,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     Boolean(equestreError) ||
     Boolean(materielPriceError) ||
     Boolean(journeyMessage) ||
-    Boolean(pdfMessage);
+    Boolean(pdfMessage) ||
+    Boolean(pendingOutillageMessage);
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -330,10 +381,17 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }, [modificationCount]);
 
   const groups = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = search.trim();
     const grouped = new Map<
       string,
-      { categoryId: string; title: string; format: string; parentTitle: string | null; rows: AdminRow[] }
+      {
+        categoryId: string;
+        title: string;
+        format: string;
+        parentTitle: string | null;
+        subParentTitle: string | null;
+        rows: AdminRow[];
+      }
     >();
     for (const category of data.categories) {
       grouped.set(category.id, {
@@ -341,23 +399,105 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         title: category.title,
         format: category.format,
         parentTitle: category.parentTitle,
+        subParentTitle: category.subParentTitle ?? null,
         rows: [],
       });
     }
     for (const row of baseline) {
       if (query) {
-        const haystack = `${drafts[row.id]?.label ?? row.label} ${row.reference} ${row.categoryTitle}`.toLowerCase();
-        if (!haystack.includes(query)) continue;
+        const category = data.categories.find((item) => item.id === row.categoryId);
+        if (
+          !adminRowMatchesSearch(
+            {
+              label: drafts[row.id]?.label ?? row.label,
+              article: row.article,
+              reference: drafts[row.id]?.dimension ?? row.reference,
+              categoryTitle: row.categoryTitle,
+              parentTitle: row.parentTitle ?? category?.parentTitle,
+              subParentTitle: row.subParentTitle ?? category?.subParentTitle,
+            },
+            query,
+          )
+        ) {
+          continue;
+        }
       }
       const current = grouped.get(row.categoryId);
       if (!current) continue;
       current.rows.push(row);
     }
     const listed = [...grouped.values()];
-    return query ? listed.filter((group) => group.rows.length > 0) : listed;
-  }, [baseline, data.categories, drafts, search]);
+    if (!query) return listed;
+    return listed.filter((group) => {
+      if (group.rows.length > 0) return true;
+      return articles.some(
+        (item) =>
+          item.categoryId === group.categoryId &&
+          adminPendingMatchesSearch(item, group, query),
+      );
+    });
+  }, [articles, baseline, data.categories, drafts, search]);
 
-  const activeCategory = groups.find((group) => group.categoryId === categoryId) ?? groups[0];
+  const resolvedCategoryId = resolveAdminCategoryId(categoryId, groups);
+  const activeCategory = groups.find((group) => group.categoryId === resolvedCategoryId);
+
+  useEffect(() => {
+    if (!resolvedCategoryId || resolvedCategoryId === categoryId) return;
+    setCategoryId(resolvedCategoryId);
+  }, [categoryId, resolvedCategoryId]);
+
+  const dirtyCategoryIds = useMemo(() => {
+    const ids = new Set<string>();
+    const removed = new Set(removals.map((item) => item.id));
+    for (const row of baseline) {
+      if (removed.has(row.id)) continue;
+      if (evaluations.get(row.id)?.dirty) ids.add(row.categoryId);
+    }
+    for (const item of descriptions) {
+      if (descriptionEvaluations.get(item.categoryId)?.dirty) ids.add(item.categoryId);
+    }
+    for (const edit of dimensionEdits) ids.add(edit.categoryId);
+    for (const edit of imageEdits) {
+      if (edit.categoryId && edit.categoryId !== "page-materiel") ids.add(edit.categoryId);
+    }
+    for (const item of articles) ids.add(item.categoryId);
+    for (const item of removals) ids.add(item.categoryId);
+    for (const [orderCategoryId, keys] of Object.entries(productOrders)) {
+      if (JSON.stringify(keys) !== JSON.stringify(savedProductOrders[orderCategoryId] ?? [])) {
+        ids.add(orderCategoryId);
+      }
+    }
+    return ids;
+  }, [
+    articles,
+    baseline,
+    descriptionEvaluations,
+    descriptions,
+    dimensionEdits,
+    evaluations,
+    imageEdits,
+    productOrders,
+    removals,
+    savedProductOrders,
+  ]);
+  const currentCategoryDirty = Boolean(activeCategory && dirtyCategoryIds.has(activeCategory.categoryId));
+  const otherCategoriesDirty = [...dirtyCategoryIds].some((id) => id !== activeCategory?.categoryId);
+  const gammeDraftNotice = currentCategoryDirty
+    ? otherCategoriesDirty
+      ? "Cette gamme et d’autres gammes ont des modifications non publiées. Elles restent en brouillon jusqu’à publication ou rechargement."
+      : "Cette gamme a des modifications non publiées. Elles restent en brouillon jusqu’à publication ou rechargement."
+    : otherCategoriesDirty
+      ? "D’autres gammes ont des modifications non publiées. Elles restent en brouillon jusqu’à publication ou rechargement."
+      : null;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.scrollPaddingBottom;
+    root.style.scrollPaddingBottom = "13rem";
+    return () => {
+      root.style.scrollPaddingBottom = previous;
+    };
+  }, []);
 
   function updateDraft(id: string, patch: Partial<PriceDraft>) {
     setPublished(false);
@@ -652,6 +792,16 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
 
   function onDenomination(row: AdminRow, value: string) {
     const draft = drafts[row.id] ?? initialDraft(row);
+    if (row.format === "equestre") {
+      const nextArticle = value.trim();
+      const currentArticle = equestreDenominationOf(draft.label, row.article);
+      const nextLabel =
+        currentArticle && draft.label.startsWith(currentArticle)
+          ? `${nextArticle}${draft.label.slice(currentArticle.length)}`
+          : nextArticle;
+      updateDraft(row.id, { label: nextLabel });
+      return;
+    }
     const dimension = draft.dimension ?? row.reference;
     const current = denominationOf(draft.label, dimension);
     updateDraft(row.id, {
@@ -911,7 +1061,26 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     }));
   }
 
+  function movePages(groupId: string, index: number, direction: -1 | 1) {
+    if (groupId !== "poseProjects" && groupId !== "poseActivities") return;
+    setPublished(false);
+    setError(null);
+    setPages((current) => {
+      const items = [...current[groupId]];
+      const target = index + direction;
+      if (target < 0 || target >= items.length) return current;
+      const [moved] = items.splice(index, 1);
+      if (!moved) return current;
+      items.splice(target, 0, moved);
+      return { ...current, [groupId]: items };
+    });
+  }
+
   async function onPublish() {
+    if (pendingOutillageMessage) {
+      setError(pendingOutillageMessage);
+      return;
+    }
     setPending(true);
     setError(null);
     let pageFile: ReturnType<typeof toPageCopyFile> | undefined;
@@ -938,8 +1107,41 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         prixUnitaireHTVA: item.prixUnitaireHTVA,
         ...(item.prixCamionCompletHTVA != null ? { prixCamionCompletHTVA: item.prixCamionCompletHTVA } : {}),
         ...(item.metres ? { metresParRlx: item.metres } : {}),
+        ...(item.disponibilite !== undefined
+          ? { disponibilite: normalizeAvailability(item.disponibilite) }
+          : {}),
+        ...(item.packagingMode ? { packagingMode: item.packagingMode } : {}),
+        ...(item.conditionnement ? { conditionnement: item.conditionnement } : {}),
+        ...(item.contenu ? { contenu: item.contenu } : {}),
+        ...(item.quantitePack != null ? { quantitePack: item.quantitePack } : {}),
+        ...(item.quantiteCarton != null ? { quantiteCarton: item.quantiteCarton } : {}),
+        ...(item.note ? { note: item.note } : {}),
       })),
       removals: removals.map((item) => ({ categoryId: item.categoryId, productId: item.id })),
+      productOrders: orderDirty
+        ? Object.entries(productOrders).flatMap(([orderCategoryId, keys]) => {
+            const format =
+              baseline.find((row) => row.categoryId === orderCategoryId)?.format ??
+              data.categories.find((category) => category.id === orderCategoryId)?.format ??
+              "";
+            if (!canReorderProducts(orderCategoryId, format)) return [];
+            if (JSON.stringify(keys) === JSON.stringify(savedProductOrders[orderCategoryId] ?? [])) return [];
+            const items: Array<{ productId?: string; article?: string; reference?: string }> = [];
+            for (const key of keys) {
+              if (removedIds.has(key)) continue;
+              const row = baseline.find((item) => item.id === key);
+              if (row) {
+                items.push({ productId: row.id });
+                continue;
+              }
+              const pending = articles.find(
+                (item) => (item.id ?? pendingOutillageId(item.article, item.reference)) === key,
+              );
+              if (pending) items.push({ article: pending.article, reference: pending.reference });
+            }
+            return items.length > 0 ? [{ categoryId: orderCategoryId, items }] : [];
+          })
+        : undefined,
       imageOrders: imageEdits.map((edit) => {
         const srcs = gallerySrcs(edit.id);
         return {
@@ -982,8 +1184,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     setSavedPhotoAlts(photoAlts);
     setPhotoUploads({});
     setPhotoPreviews({});
-    setBaseline((current) => {
-      const next = current.map((row) => {
+    const publishedBaseline = (() => {
+      const next = baseline.map((row) => {
         const change = changes.find((entry) => entry.row.id === row.id)?.change;
         if (!change) return row;
         return {
@@ -992,11 +1194,34 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           reference: change.reference ?? row.reference,
           piecesPerPalette:
             change.piecesPerPalette != null ? String(change.piecesPerPalette) : row.piecesPerPalette,
-          quantitePack: change.quantitePack != null ? String(change.quantitePack) : row.quantitePack,
-          quantiteCarton: change.quantiteCarton != null ? String(change.quantiteCarton) : row.quantiteCarton,
+          quantitePack:
+            change.packagingMode === "unit"
+              ? null
+              : change.packagingMode === "descriptive"
+                ? change.contenu && change.contenu !== (row.contenu ?? "")
+                  ? null
+                  : row.quantitePack
+                : change.quantitePack != null
+                  ? String(change.quantitePack)
+                  : row.quantitePack,
+          quantiteCarton:
+            change.quantiteCarton === null || change.packagingMode === "unit" || change.packagingMode === "descriptive"
+              ? null
+              : change.quantiteCarton != null
+                ? String(change.quantiteCarton)
+                : row.quantiteCarton,
           prixUnitaireHTVA: change.prixUnitaireHTVA,
           prixCamionCompletHTVA: change.prixCamionCompletHTVA ?? row.prixCamionCompletHTVA,
           disponibilite: change.disponibilite !== undefined ? change.disponibilite : row.disponibilite,
+          conditionnement:
+            change.conditionnement !== undefined
+              ? change.conditionnement
+              : change.contenu
+                ? change.contenu
+                : row.conditionnement,
+          note: change.note !== undefined ? change.note : row.note,
+          packagingMode: change.packagingMode ?? row.packagingMode,
+          contenu: change.packagingMode === "descriptive" ? change.contenu ?? row.contenu : null,
         };
       });
       const ids = new Set(next.map((row) => row.id));
@@ -1008,6 +1233,10 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         const pieces = sibling?.piecesPerPalette ?? null;
         const pieceCount = pieces && /^\d+$/.test(pieces.trim()) ? Number(pieces) : null;
         const palette = pieceCount != null && pieceCount > 1;
+        const outillage = isOutillageFormat(sibling?.format ?? "");
+        const quincaillerie = isQuincaillerieCategoryId(item.categoryId);
+        const dedicated = outillage || quincaillerie;
+        const packPrice = typeof item.prixUnitaireHTVA === "number" ? item.prixUnitaireHTVA : null;
         const row: AdminRow = {
           id: articleProductId(item.categoryId, item.article, item.reference, ids),
           categoryId: item.categoryId,
@@ -1017,21 +1246,90 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           label: `${item.article} — ${item.reference}`,
           reference: item.reference,
           prixUnitaireHTVA: item.prixUnitaireHTVA,
-          truckEnabled: Boolean(sibling?.truckEnabled),
-          prixCamionCompletHTVA: sibling?.truckEnabled ? item.prixCamionCompletHTVA ?? null : null,
-          piecesPerPalette: sibling?.piecesPerPalette ?? null,
-          quantitePack: sibling?.quantitePack ?? null,
-          quantiteCarton: sibling?.quantiteCarton ?? null,
+          truckEnabled: Boolean(sibling?.truckEnabled) && !dedicated,
+          prixCamionCompletHTVA: sibling?.truckEnabled && !dedicated ? item.prixCamionCompletHTVA ?? null : null,
+          piecesPerPalette: dedicated ? null : sibling?.piecesPerPalette ?? null,
+          quantitePack: outillage
+            ? item.packagingMode === "pack" && item.quantitePack != null
+              ? String(item.quantitePack)
+              : null
+            : dedicated
+              ? null
+              : sibling?.quantitePack ?? null,
+          quantiteCarton: outillage
+            ? item.packagingMode === "pack" && item.quantiteCarton != null
+              ? String(item.quantiteCarton)
+              : null
+            : dedicated
+              ? null
+              : sibling?.quantiteCarton ?? null,
           customerUnitPrice:
-            palette && pieceCount != null ? roundCents(item.prixUnitaireHTVA * pieceCount) : item.prixUnitaireHTVA,
-          customerUnitLabel: palette ? "palette" : sibling?.customerUnitLabel || "unité",
+            palette && pieceCount != null && packPrice != null
+              ? roundCents(packPrice * pieceCount)
+              : packPrice,
+          customerUnitLabel: outillage
+            ? item.packagingMode === "pack"
+              ? "sachet"
+              : "unité"
+            : dedicated
+              ? "unité"
+              : palette
+                ? "palette"
+                : sibling?.customerUnitLabel || "unité",
           parentTitle: sibling?.parentTitle ?? null,
-          disponibilite: sibling?.disponibilite ?? "En stock",
+          subParentTitle: sibling?.subParentTitle ?? null,
+          taille: sibling?.taille ?? null,
+          tailleRouleau: sibling?.tailleRouleau ?? null,
+          modele: sibling?.modele ?? null,
+          details: sibling?.details ?? null,
+          disponibilite:
+            item.disponibilite !== undefined
+              ? normalizeAvailability(item.disponibilite)
+              : sibling?.disponibilite ?? "En stock",
+          photoKey: null,
+          conditionnement: outillage ? item.conditionnement || item.contenu || null : dedicated ? null : sibling?.conditionnement ?? null,
+          note: outillage ? item.note || null : dedicated ? null : sibling?.note ?? null,
+          packagingMode: outillage ? item.packagingMode ?? "unit" : dedicated ? null : sibling?.packagingMode ?? null,
+          contenu: outillage && item.packagingMode === "descriptive" ? item.contenu || null : null,
         };
         ids.add(row.id);
         return row;
       });
-      return [...next, ...added].filter((row) => !removedIds.has(row.id));
+      const remaining = [...next, ...added].filter((row) => !removedIds.has(row.id));
+      const categoryIds = [...new Set(remaining.map((row) => row.categoryId))];
+      return categoryIds.flatMap((id) => {
+        const rows = remaining.filter((row) => row.categoryId === id);
+        const keys = productOrders[id];
+        if (!keys) return rows;
+        const leftover = [...rows];
+        const ordered: AdminRow[] = [];
+        for (const key of keys) {
+          const pending = articles.find(
+            (item) => (item.id ?? pendingOutillageId(item.article, item.reference)) === key,
+          );
+          const index = leftover.findIndex((row) =>
+            pending
+              ? sameArticleIdentity(row.article, pending.article) &&
+                sameArticleIdentity(row.reference, pending.reference)
+              : row.id === key,
+          );
+          if (index < 0) continue;
+          ordered.push(leftover.splice(index, 1)[0]!);
+        }
+        return [...ordered, ...leftover];
+      });
+    })();
+    setBaseline(publishedBaseline);
+    const publishedOrders = ordersFromRows(publishedBaseline);
+    setProductOrders(publishedOrders);
+    setSavedProductOrders(publishedOrders);
+    setDrafts((current) => {
+      const next = { ...current };
+      const previousIds = new Set(baseline.map((row) => row.id));
+      for (const row of publishedBaseline) {
+        if (!previousIds.has(row.id) || !next[row.id]) next[row.id] = initialDraft(row);
+      }
+      return next;
     });
     setArticles([]);
     setRemovals([]);
@@ -1065,7 +1363,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-36 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-[calc(13rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-[calc(10rem+env(safe-area-inset-bottom,0px))] lg:px-8 [&_a]:scroll-mb-52 [&_button]:scroll-mb-52 [&_input]:scroll-mb-52 [&_select]:scroll-mb-52 [&_textarea]:scroll-mb-52">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold text-forest-dark">Administration</h1>
@@ -1184,13 +1482,18 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                   <optgroup key={family.title} label={family.title}>
                     {family.items.map((group) => (
                       <option key={group.categoryId} value={group.categoryId}>
-                        {group.title}
+                        {adminCategoryOptionLabel(group)}
                       </option>
                     ))}
                   </optgroup>
                 ));
               })()}
             </select>
+            {gammeDraftNotice && (
+              <p role="status" className="mt-2 text-xs text-terracotta">
+                {gammeDraftNotice}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -1209,7 +1512,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           />
           <div className="mt-8">
           <PageCopyEditor
-            intro="Modifiez les cartes de la page Pose. Le parcours du devis se règle juste en dessous, étape par étape."
+            intro="Modifiez les cartes de la page Pose et changez leur ordre. Le premier de chaque liste apparaît en premier. Le parcours du devis se règle juste en dessous, étape par étape."
             groups={[
               {
                 id: "poseProjects",
@@ -1225,6 +1528,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               },
             ]}
             onChange={updatePages}
+            onMove={movePages}
           />
           <div className="mt-8">
             <PoseJourneyAdmin
@@ -1285,10 +1589,218 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           />
         ) : !activeCategory ? (
           <p className="text-bark-muted">Aucun article ne correspond.</p>
+        ) : usesDedicatedArticleAdmin(activeCategory.categoryId, activeCategory.format) ? (
+          <OutillageAdmin
+            title={activeCategory.title}
+            categoryId={activeCategory.categoryId}
+            simple={isQuincaillerieCategoryId(activeCategory.categoryId)}
+            rows={baseline.filter(
+              (row) => row.categoryId === activeCategory.categoryId && !removedIds.has(row.id),
+            )}
+            searchQuery={search}
+            parentTitle={activeCategory.parentTitle}
+            subParentTitle={activeCategory.subParentTitle}
+            visibleRowIds={
+              adminSearchIsActive(search)
+                ? activeCategory.rows.filter((row) => !removedIds.has(row.id)).map((row) => row.id)
+                : undefined
+            }
+            suggestedFamily={suggestedAdminFamily(
+              [
+                ...activeCategory.rows.filter((row) => !removedIds.has(row.id)).map((row) => row.article),
+                ...articles
+                  .filter(
+                    (item) =>
+                      item.categoryId === activeCategory.categoryId &&
+                      adminPendingMatchesSearch(item, activeCategory, search),
+                  )
+                  .map((item) => item.article),
+              ],
+              [...new Set(baseline.filter((row) => row.categoryId === activeCategory.categoryId).map((row) => row.article))],
+            )}
+            pending={articles
+              .filter((item) => item.categoryId === activeCategory.categoryId)
+              .map((item) => ({ ...item, id: item.id ?? pendingOutillageId(item.article, item.reference) }))}
+            pendingRemovals={removals.filter((item) => item.categoryId === activeCategory.categoryId)}
+            drafts={drafts}
+            dirtyIds={new Set(changes.map((entry) => entry.row.id))}
+            description={descriptionDrafts[activeCategory.categoryId] ?? ""}
+            descriptionError={descriptionEvaluations.get(activeCategory.categoryId)?.error ?? null}
+            families={[...new Set(baseline.filter((row) => row.categoryId === activeCategory.categoryId).map((row) => row.article))]}
+            order={dedicatedCategoryOrderKeys({
+              order: productOrders[activeCategory.categoryId] ?? [],
+              pendingIds: articles
+                .filter((item) => item.categoryId === activeCategory.categoryId)
+                .map((item) => item.id ?? pendingOutillageId(item.article, item.reference)),
+              rowIds: baseline
+                .filter((row) => row.categoryId === activeCategory.categoryId && !removedIds.has(row.id))
+                .map((row) => row.id),
+            })}
+            photosFor={photosFor}
+            onDescriptionChange={(value) => {
+              setPublished(false);
+              setError(null);
+              setDescriptionDrafts((current) => ({ ...current, [activeCategory.categoryId]: value }));
+            }}
+            onChange={updateDraft}
+            onPendingChange={(id, patch) => {
+              setPublished(false);
+              setError(null);
+              const currentItem = articles.find(
+                (item) => (item.id ?? pendingOutillageId(item.article, item.reference)) === id,
+              );
+              const nextPatch =
+                patch.disponibilite !== undefined
+                  ? { ...patch, disponibilite: normalizeAvailability(patch.disponibilite) }
+                  : patch;
+              if (currentItem && nextPatch.reference && nextPatch.reference !== currentItem.reference) {
+                setImageOrders((orders) =>
+                  movePendingGalleryOrders(
+                    orders,
+                    currentItem.categoryId,
+                    currentItem.reference,
+                    nextPatch.reference ?? currentItem.reference,
+                  ),
+                );
+              }
+              setArticles((current) =>
+                current.map((item) => {
+                  const itemId = item.id ?? pendingOutillageId(item.article, item.reference);
+                  if (itemId !== id) return item;
+                  return { ...item, ...nextPatch, id: itemId };
+                }),
+              );
+            }}
+            onMoveItem={(key, direction) => {
+              if (adminSearchIsActive(search)) return;
+              setPublished(false);
+              setError(null);
+              const pendingItems = articles
+                .filter((item) => item.categoryId === activeCategory.categoryId)
+                .map((item) => ({ ...item, id: item.id ?? pendingOutillageId(item.article, item.reference) }));
+              const categoryRows = baseline.filter(
+                (row) => row.categoryId === activeCategory.categoryId && !removedIds.has(row.id),
+              );
+              const familyOf = (itemKey: string) => {
+                const pendingItem = pendingItems.find((item) => item.id === itemKey);
+                if (pendingItem) return pendingItem.article;
+                const row = categoryRows.find((item) => item.id === itemKey);
+                if (!row) return "";
+                return denominationOf(drafts[row.id]?.label ?? row.label, drafts[row.id]?.dimension ?? row.reference).text;
+              };
+              setProductOrders((current) => {
+                const keys = dedicatedCategoryOrderKeys({
+                  order: current[activeCategory.categoryId] ?? [],
+                  pendingIds: pendingItems.map((item) => item.id),
+                  rowIds: categoryRows.map((row) => row.id),
+                });
+                return {
+                  ...current,
+                  [activeCategory.categoryId]: moveItemInFamily(keys, familyOf, key, direction),
+                };
+              });
+            }}
+            onMoveFamily={(family, direction) => {
+              if (adminSearchIsActive(search)) return;
+              setPublished(false);
+              setError(null);
+              const pendingItems = articles
+                .filter((item) => item.categoryId === activeCategory.categoryId)
+                .map((item) => ({ ...item, id: item.id ?? pendingOutillageId(item.article, item.reference) }));
+              const categoryRows = baseline.filter(
+                (row) => row.categoryId === activeCategory.categoryId && !removedIds.has(row.id),
+              );
+              const familyOf = (itemKey: string) => {
+                const pendingItem = pendingItems.find((item) => item.id === itemKey);
+                if (pendingItem) return pendingItem.article;
+                const row = categoryRows.find((item) => item.id === itemKey);
+                if (!row) return "";
+                return denominationOf(drafts[row.id]?.label ?? row.label, drafts[row.id]?.dimension ?? row.reference).text;
+              };
+              setProductOrders((current) => {
+                const keys = dedicatedCategoryOrderKeys({
+                  order: current[activeCategory.categoryId] ?? [],
+                  pendingIds: pendingItems.map((item) => item.id),
+                  rowIds: categoryRows.map((row) => row.id),
+                });
+                return {
+                  ...current,
+                  [activeCategory.categoryId]: moveFamilyOrder(keys, familyOf, family, direction),
+                };
+              });
+            }}
+            onAdd={(item) => {
+              setPublished(false);
+              setError(null);
+              const galleryId = outillageGalleryId(activeCategory.categoryId, item.reference);
+              setImageOrders((current) => ({ ...current, [galleryId]: current[galleryId] ?? [] }));
+              setArticles((current) => [
+                ...current,
+                {
+                  ...item,
+                  categoryId: activeCategory.categoryId,
+                  categoryTitle: activeCategory.title,
+                },
+              ]);
+              setProductOrders((current) => ({
+                ...current,
+                [activeCategory.categoryId]: syncItemOrder(current[activeCategory.categoryId] ?? [], [
+                  ...(current[activeCategory.categoryId] ?? []),
+                  item.id,
+                ]),
+              }));
+            }}
+            onCancelPending={(id) => {
+              const item = articles.find(
+                (entry) => (entry.id ?? pendingOutillageId(entry.article, entry.reference)) === id,
+              );
+              if (item) {
+                const galleryId = outillageGalleryId(item.categoryId, item.reference);
+                setImageOrders((current) => {
+                  const next = { ...current };
+                  delete next[galleryId];
+                  return next;
+                });
+              }
+              setArticles((current) =>
+                current.filter((entry) => (entry.id ?? pendingOutillageId(entry.article, entry.reference)) !== id),
+              );
+              if (item) {
+                setProductOrders((current) => ({
+                  ...current,
+                  [item.categoryId]: (current[item.categoryId] ?? []).filter((key) => key !== id),
+                }));
+              }
+            }}
+            onRemoveRow={(row) => {
+              setPublished(false);
+              setError(null);
+              setRemovals((current) =>
+                current.some((item) => item.id === row.id)
+                  ? current
+                  : [
+                      ...current,
+                      {
+                        id: row.id,
+                        categoryId: row.categoryId,
+                        categoryTitle: row.categoryTitle,
+                        label: row.label,
+                      },
+                    ],
+              );
+            }}
+            onUndoRemoval={(id) => setRemovals((current) => current.filter((item) => item.id !== id))}
+            onAddPhoto={addPhoto}
+            onMovePhoto={moveImage}
+            onRemovePhoto={removePhoto}
+            onAltPhoto={setPhotoAlt}
+          />
         ) : (
           <CategoryTable
             title={activeCategory.title}
             categoryId={activeCategory.categoryId}
+            format={activeCategory.format}
+            subParentTitle={activeCategory.subParentTitle}
             rows={activeCategory.rows.filter((row) => !removedIds.has(row.id))}
             pendingRemovals={removals.filter((item) => item.categoryId === activeCategory.categoryId)}
             onRemoveRow={(row) => {
@@ -1335,25 +1847,33 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 }
               }
             }}
-            imageEditor={(() => {
-              const galleries = data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId);
-              if (galleries.length === 0) return null;
-              return (
-                <div className="mt-6">
-                  <h3 className="font-display text-lg font-semibold text-forest-dark">Photos</h3>
-                  <div className="mt-3">
-                    <PhotoGalleryEditor
-                      galleries={galleries}
-                      photos={Object.fromEntries(galleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
-                      onMove={moveImage}
-                      onRemove={removePhoto}
-                      onAdd={addPhoto}
-                      onAlt={setPhotoAlt}
-                    />
-                  </div>
-                </div>
-              );
-            })()}
+            galleries={[
+              ...data.galleries.filter((gallery) => gallery.categoryId === activeCategory.categoryId),
+              ...articles
+                .filter(
+                  (item) =>
+                    item.categoryId === activeCategory.categoryId &&
+                    categoryUsesSelectionGalleries(item.categoryId),
+                )
+                .flatMap((item) => {
+                  const id = selectionGalleryId(item.categoryId, item.reference);
+                  if (data.galleries.some((gallery) => gallery.id === id)) return [];
+                  return [
+                    {
+                      id,
+                      categoryId: item.categoryId,
+                      label: item.reference,
+                      coverIndex: 0,
+                      images: [],
+                    } satisfies AdminGallery,
+                  ];
+                }),
+            ]}
+            photosFor={photosFor}
+            onAddPhoto={addPhoto}
+            onMovePhoto={moveImage}
+            onRemovePhoto={removePhoto}
+            onAltPhoto={setPhotoAlt}
             dimensionEditor={
               <DimensionEditor
                 articles={dimensions.filter((item) => item.categoryId === activeCategory.categoryId)}
@@ -1388,6 +1908,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               onAdd: (item) => {
                 setPublished(false);
                 setError(null);
+                if (categoryUsesSelectionGalleries(activeCategory.categoryId)) {
+                  registerSelectionGallery(activeCategory.categoryId, item.reference);
+                  const galleryId = selectionGalleryId(activeCategory.categoryId, item.reference);
+                  setImageOrders((current) => ({ ...current, [galleryId]: current[galleryId] ?? [] }));
+                }
                 setArticles((current) => [
                   ...current,
                   {
@@ -1398,6 +1923,17 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 ]);
               },
               onRemove: (article, reference) => {
+                if (categoryUsesSelectionGalleries(activeCategory.categoryId)) {
+                  const galleryId = selectionGalleryId(activeCategory.categoryId, reference);
+                  const known = data.galleries.some((gallery) => gallery.id === galleryId);
+                  if (!known) {
+                    setImageOrders((current) => {
+                      const next = { ...current };
+                      delete next[galleryId];
+                      return next;
+                    });
+                  }
+                }
                 setArticles((current) =>
                   current.filter(
                     (item) =>
@@ -1412,7 +1948,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-300 bg-sand/95 px-4 py-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand-300 bg-sand/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <p className={blocked ? "text-sm text-terracotta" : "text-sm text-forest-dark"}>
             {blocked
@@ -1510,7 +2046,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                     )}
                     {change.reference != null && change.reference !== row.reference && (
                       <>
-                        Dimension : {row.reference || "—"} → {change.reference}
+                        {adminIdentityFieldLabel(row.format, [row.reference, row.taille ?? ""])} :{" "}
+                        {displayAdminIdentity(row.reference, row.taille) || "—"} → {change.reference}
                         <br />
                       </>
                     )}
@@ -1574,9 +2111,19 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   );
 }
 
+function galleryForKeys(categoryId: string, keys: string[], galleries: AdminGallery[]): AdminGallery | undefined {
+  for (const key of keys) {
+    const gallery = galleries.find((item) => item.id === selectionGalleryId(categoryId, key));
+    if (gallery) return gallery;
+  }
+  return undefined;
+}
+
 function CategoryTable({
   title,
   categoryId,
+  format,
+  subParentTitle,
   rows,
   pendingRemovals,
   onRemoveRow,
@@ -1596,10 +2143,17 @@ function CategoryTable({
   onStructuredQuantity,
   dimensionEditor,
   addition,
-  imageEditor,
+  galleries,
+  photosFor,
+  onAddPhoto,
+  onMovePhoto,
+  onRemovePhoto,
+  onAltPhoto,
 }: {
   title: string;
   categoryId: string;
+  format: string;
+  subParentTitle: string | null;
   rows: AdminRow[];
   pendingRemovals: { id: string; label: string }[];
   onRemoveRow: (row: AdminRow) => void;
@@ -1628,9 +2182,61 @@ function CategoryTable({
     onAdd: (item: ArticleDraft) => void;
     onRemove: (article: string, reference: string) => void;
   };
-  imageEditor?: ReactNode;
+  galleries: AdminGallery[];
+  photosFor: (galleryId: string) => AdminPhoto[];
+  onAddPhoto: (galleryId: string, file: File) => void;
+  onMovePhoto: (galleryId: string, index: number, direction: -1 | 1) => void;
+  onRemovePhoto: (galleryId: string, src: string) => void;
+  onAltPhoto: (galleryId: string, src: string, alt: string) => void;
 }) {
+  const pending = addition?.pending ?? [];
   const showTruck = rows.some((row) => row.truckEnabled);
+  const identityLabel = adminIdentityFieldLabel(format, [
+    ...rows.map((row) => displayAdminIdentity(drafts[row.id]?.dimension ?? row.reference, row.taille)),
+    ...pending.map((item) => item.reference),
+  ]);
+  const matchCounts = new Map<string, number>();
+  const rowGalleries = new Map<string, AdminGallery>();
+  const pendingGalleries = new Map<string, AdminGallery>();
+  for (const row of rows) {
+    const gallery = galleryForKeys(categoryId, rowSelectionGalleryKeys(row), galleries);
+    if (!gallery) continue;
+    matchCounts.set(gallery.id, (matchCounts.get(gallery.id) ?? 0) + 1);
+    rowGalleries.set(row.id, gallery);
+  }
+  for (const item of pending) {
+    const gallery = galleries.find((entry) => entry.id === selectionGalleryId(categoryId, item.reference));
+    if (!gallery) continue;
+    matchCounts.set(gallery.id, (matchCounts.get(gallery.id) ?? 0) + 1);
+    pendingGalleries.set(`${item.article}\u0000${item.reference}`, gallery);
+  }
+  const attachedGalleryIds = new Set(
+    [...rowGalleries.values(), ...pendingGalleries.values()]
+      .filter((gallery) => matchCounts.get(gallery.id) === 1)
+      .map((gallery) => gallery.id),
+  );
+  const leftoverGalleries = galleries.filter((gallery) => !attachedGalleryIds.has(gallery.id));
+  const columnCount = showTruck ? 4 : 3;
+  const selectionGalleries = categoryUsesSelectionGalleries(categoryId);
+
+  function attachedGallery(gallery: AdminGallery | undefined): AdminGallery | undefined {
+    if (!gallery || matchCounts.get(gallery.id) !== 1) return undefined;
+    return gallery;
+  }
+
+  function photoEditor(gallery: AdminGallery) {
+    return (
+      <PhotoGalleryEditor
+        galleries={[{ ...gallery, label: "Photos" }]}
+        photos={{ [gallery.id]: photosFor(gallery.id) }}
+        onMove={onMovePhoto}
+        onRemove={onRemovePhoto}
+        onAdd={onAddPhoto}
+        onAlt={onAltPhoto}
+      />
+    );
+  }
+
   return (
     <section>
       <h2 className="font-display text-xl font-semibold text-forest-dark">{title}</h2>
@@ -1661,6 +2267,7 @@ function CategoryTable({
           rollLength={addition.rollLength}
           onAdd={addition.onAdd}
           onRemove={addition.onRemove}
+          showPendingList={false}
         />
       )}
       {pendingRemovals.length > 0 && (
@@ -1675,10 +2282,41 @@ function CategoryTable({
           ))}
         </ul>
       )}
-      {imageEditor}
+      {leftoverGalleries.length > 0 && (
+        <div className="mt-6">
+          <h3 className="font-display text-lg font-semibold text-forest-dark">
+            {leftoverGalleries.length === 1 && leftoverGalleries[0]?.id === categoryId
+              ? `Photos de la gamme ${title}`
+              : `Photos de ${title}`}
+          </h3>
+          <p className="mt-1 text-xs text-bark-muted">
+            {leftoverGalleries.length === 1 && leftoverGalleries[0]?.id === categoryId
+              ? `Ces photos appartiennent à la gamme ${title}.`
+              : `Ces photos appartiennent aux articles ou options de la gamme ${title}.`}
+          </p>
+          <div className="mt-3">
+            <PhotoGalleryEditor
+              galleries={leftoverGalleries}
+              photos={Object.fromEntries(leftoverGalleries.map((gallery) => [gallery.id, photosFor(gallery.id)]))}
+              onMove={onMovePhoto}
+              onRemove={onRemovePhoto}
+              onAdd={onAddPhoto}
+              onAlt={onAltPhoto}
+            />
+          </div>
+        </div>
+      )}
       {dimensionEditor}
+      {rows.length === 0 ? (
+        <p className="mt-4 rounded-lg bg-sand-200 px-4 py-3 text-sm text-forest-dark">
+          Les prix de {adminCategoryOptionLabel({ title, subParentTitle })} ne sont pas encore dans le
+          catalogue. Cette gamme n’a pas d’article à modifier ici.
+        </p>
+      ) : (
+        <>
       <p className="mt-4 text-sm text-bark-muted">
-        Pour chaque article : la dénomination, la dimension et la quantité se retrouvent sur le devis PDF.
+        Pour chaque article, vous pouvez modifier la dénomination, la {identityLabel.toLowerCase()}, le prix
+        et la disponibilité. Un nouvel article apparaît dans la liste avant publication ; Annuler le retire.
         Masqué le retire du site et des devis. Retirer du catalogue le supprime.
       </p>
       <div className="mt-3 overflow-x-auto rounded-xl border border-sand-300 bg-white">
@@ -1697,8 +2335,15 @@ function CategoryTable({
               const draft = drafts[row.id] ?? initialDraft(row);
               const fieldErrors = errors.get(row.id);
               const onRequest = draft.mode !== "amount";
-              const dimension = draft.dimension ?? row.reference;
-              const name = denominationOf(draft.label, dimension);
+              const storedDimension = draft.dimension ?? row.reference;
+              const showingTaille = adminShowsFallbackTaille(row.reference, row.taille);
+              const dimension = showingTaille ? storedDimension : displayAdminIdentity(storedDimension, row.taille);
+              const name =
+                row.format === "equestre"
+                  ? { text: equestreDenominationOf(draft.label, row.article), tied: false }
+                  : denominationOf(draft.label, storedDimension);
+              const detailsLine = equestreDetailsLine(row);
+              const rowGallery = attachedGallery(rowGalleries.get(row.id));
               const located = structuredPieces
                 .flatMap((article) => article.lengths)
                 .flatMap((length) => length.diameters.map((diameter) => ({ length, diameter })))
@@ -1715,8 +2360,8 @@ function CategoryTable({
                 : (draft.quantity ?? row.piecesPerPalette ?? row.quantitePack ?? "");
               const dimensionError = dimensionErrors[row.id] || located?.diameter.error || located?.length.error;
               return (
+                <Fragment key={row.id}>
                 <tr
-                  key={row.id}
                   className={cn("border-t border-sand-300", dirtyIds.has(row.id) && "bg-terracotta/10")}
                 >
                   <td className="min-w-64 px-3 py-3 align-top">
@@ -1733,6 +2378,7 @@ function CategoryTable({
                     {fieldErrors?.labelError && (
                       <p className="mt-1 text-xs text-terracotta">{fieldErrors.labelError}</p>
                     )}
+                    {detailsLine && <p className="mt-2 text-xs text-bark-muted">{detailsLine}</p>}
                     <button
                       type="button"
                       onClick={() => onRemoveRow(row)}
@@ -1740,8 +2386,25 @@ function CategoryTable({
                     >
                       Retirer du catalogue
                     </button>
+                    {showingTaille && (
+                      <>
+                        <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`taille-${row.id}`}>
+                          Dimension
+                          <input
+                            id={`taille-${row.id}`}
+                            autoComplete="off"
+                            readOnly
+                            value={row.taille ?? ""}
+                            className={cn(fieldClass, "mt-1")}
+                          />
+                        </label>
+                        <p className="mt-1 text-xs text-bark-muted">
+                          Taille indiquée sur la fiche. La référence catalogue reste vide.
+                        </p>
+                      </>
+                    )}
                     <label className="mt-2 block text-xs font-medium text-forest-dark" htmlFor={`dimension-${row.id}`}>
-                      Dimension
+                      {showingTaille ? "Référence" : identityLabel}
                       <input
                         id={`dimension-${row.id}`}
                         autoComplete="off"
@@ -1873,11 +2536,70 @@ function CategoryTable({
                   )}
                   <td className="px-3 py-3 align-top text-forest-dark">{previewCustomer(row, draft, quantityValue)}</td>
                 </tr>
+                {rowGallery && (
+                  <tr className="border-t border-sand-200 bg-sand-200/30">
+                    <td className="px-3 py-3" colSpan={columnCount}>
+                      <p className="mb-2 text-xs font-medium text-forest-dark">Photos de cet article</p>
+                      {photoEditor(rowGallery)}
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
+              );
+            })}
+            {pending.map((item) => {
+              const pendingKey = `${item.article}\u0000${item.reference}`;
+              const pendingGallery = attachedGallery(pendingGalleries.get(pendingKey));
+              return (
+                <Fragment key={`pending-${pendingKey}`}>
+                  <tr className="border-t border-sand-300 bg-forest/5">
+                    <td className="min-w-64 px-3 py-3 align-top">
+                      <p className="text-xs font-medium text-forest-dark">Nouvel article, pas encore publié</p>
+                      <p className="mt-1 text-sm text-forest-dark">{item.article}</p>
+                      <p className="mt-2 text-xs font-medium text-forest-dark">{identityLabel}</p>
+                      <p className="mt-1 text-sm text-forest-dark">{item.reference}</p>
+                      {item.metres ? <p className="mt-1 text-xs text-bark-muted">{item.metres}</p> : null}
+                      <button
+                        type="button"
+                        onClick={() => addition?.onRemove(item.article, item.reference)}
+                        className="mt-3 text-sm font-medium text-terracotta hover:underline"
+                      >
+                        Annuler
+                      </button>
+                    </td>
+                    <td className="px-3 py-3 align-top text-forest-dark">{formatPrice(item.prixUnitaireHTVA)}</td>
+                    {showTruck && (
+                      <td className="px-3 py-3 align-top text-forest-dark">
+                        {item.prixCamionCompletHTVA != null ? formatPrice(item.prixCamionCompletHTVA) : "—"}
+                      </td>
+                    )}
+                    <td className="px-3 py-3 align-top text-bark-muted">Visible après publication</td>
+                  </tr>
+                  <tr className="border-t border-sand-200 bg-sand-200/30">
+                    <td className="px-3 py-3" colSpan={columnCount}>
+                      {pendingGallery ? (
+                        <>
+                          <p className="mb-2 text-xs font-medium text-forest-dark">Photos de cet article</p>
+                          {photoEditor(pendingGallery)}
+                        </>
+                      ) : selectionGalleries ? (
+                        <p className="text-sm text-bark-muted">Aucune photo pour cet article. Ajoutez-en après publication si besoin.</p>
+                      ) : (
+                        <p className="text-sm text-bark-muted">
+                          Les photos de cet article pourront être ajoutées après la publication. Les photos de la
+                          gamme restent celles déjà présentes.
+                        </p>
+                      )}
+                    </td>
+                  </tr>
+                </Fragment>
               );
             })}
           </tbody>
         </table>
       </div>
+        </>
+      )}
     </section>
   );
 }

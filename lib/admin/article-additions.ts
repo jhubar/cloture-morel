@@ -1,11 +1,20 @@
-import type { Catalog, Product } from "@/lib/types";
+import type { Catalog, Price, Product } from "@/lib/types";
 import {
   MAX_PRICE_EUR,
   PricePatchError,
+  isPriceLabel,
+  normalizeAvailability,
   normalizeProductLabel,
   parseBelgianAmount,
   roundCents,
+  type PriceLabel,
 } from "@/lib/admin/prices";
+import {
+  isOutillageFormat,
+  packagingDetailsFromInput,
+  type OutillagePackagingMode,
+} from "@/lib/admin/outillage";
+import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 
 export interface ArticleRemoval {
   categoryId: string;
@@ -16,17 +25,31 @@ export interface ArticleAddition {
   categoryId: string;
   article: string;
   reference: string;
-  prixUnitaireHTVA: number;
+  prixUnitaireHTVA: number | PriceLabel;
   prixCamionCompletHTVA?: number;
   metresParRlx?: string;
+  disponibilite?: string | null;
+  packagingMode?: OutillagePackagingMode;
+  conditionnement?: string;
+  contenu?: string;
+  quantitePack?: number;
+  quantiteCarton?: number;
+  note?: string;
 }
 
 export interface PreparedArticle {
   article: string;
   reference: string;
-  prixUnitaireHTVA: number;
+  prixUnitaireHTVA: number | PriceLabel;
   prixCamionCompletHTVA?: number;
   metres: string;
+  disponibilite?: string | null;
+  packagingMode?: OutillagePackagingMode;
+  conditionnement?: string;
+  contenu?: string;
+  quantitePack?: number;
+  quantiteCarton?: number;
+  note?: string;
 }
 
 export function normalizeArticleText(value: string): string {
@@ -83,6 +106,16 @@ function assertPrice(amount: number, label: string): number {
     throw new PricePatchError(`${label} doit être compris entre 0,01 € et 100 000 €.`);
   }
   return price;
+}
+
+function additionPrice(value: Price, allowLabel: boolean): Price {
+  if (typeof value === "string") {
+    if (!allowLabel || !isPriceLabel(value)) {
+      throw new PricePatchError("Indiquez un prix HTVA, par exemple 175,00.");
+    }
+    return value;
+  }
+  return assertPrice(value, "Le prix");
 }
 
 export function prepareArticleAddition(
@@ -148,34 +181,74 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
       original.at(-1);
 
     const id = articleProductId(category.id, article, reference, ids);
-    const price = assertPrice(addition.prixUnitaireHTVA, "Le prix");
+    const outillage = isOutillageFormat(category.format);
+    const quincaillerie = isQuincaillerieCategoryId(category.id);
+    const price = additionPrice(addition.prixUnitaireHTVA, outillage || quincaillerie);
     const metres = normalizeArticleText(addition.metresParRlx ?? "");
     if (metres.length > 40) throw new PricePatchError("La longueur du rouleau est trop longue.");
 
-    const created: Product = template
+    const created: Product = outillage
       ? {
-          ...structuredClone(template),
           id,
           article,
           reference,
           label: normalizeProductLabel(`${article} — ${reference}`),
           prixUnitaireHTVA: price,
-          disponibilite: template.disponibilite,
-          details: { ...(template.details ?? {}) },
+          disponibilite:
+            addition.disponibilite !== undefined
+              ? normalizeAvailability(addition.disponibilite)
+              : "En stock",
+          details: packagingDetailsFromInput({
+            packagingMode: addition.packagingMode ?? "unit",
+            conditionnement: addition.conditionnement ?? "",
+            contenu: addition.contenu ?? "",
+            quantitePack: addition.quantitePack,
+            quantiteCarton: addition.quantiteCarton ?? null,
+            note: addition.note ?? "",
+          }),
         }
-      : {
-          id,
-          article,
-          reference,
-          label: normalizeProductLabel(`${article} — ${reference}`),
-          prixUnitaireHTVA: price,
-          disponibilite: "En stock",
-          details: {},
-        };
+      : quincaillerie
+        ? {
+            id,
+            article,
+            reference,
+            label: normalizeProductLabel(`${article} — ${reference}`),
+            prixUnitaireHTVA: price,
+            disponibilite:
+              addition.disponibilite !== undefined
+                ? normalizeAvailability(addition.disponibilite)
+                : "En stock",
+            details: {},
+          }
+        : template
+        ? {
+            ...structuredClone(template),
+            id,
+            article,
+            reference,
+            label: normalizeProductLabel(`${article} — ${reference}`),
+            prixUnitaireHTVA: price,
+            disponibilite: template.disponibilite,
+            details: { ...(template.details ?? {}) },
+          }
+        : {
+            id,
+            article,
+            reference,
+            label: normalizeProductLabel(`${article} — ${reference}`),
+            prixUnitaireHTVA: price,
+            disponibilite: "En stock",
+            details: {},
+          };
 
+    delete created.photoKey;
     if (metres) created.details = { ...(created.details ?? {}), metres_par_rlx: metres };
 
-    const templateHasTruck = template != null && Object.prototype.hasOwnProperty.call(template, "prixCamionCompletHTVA");
+    const templateHasTruck =
+      !outillage &&
+      !quincaillerie &&
+      template != null &&
+      Object.prototype.hasOwnProperty.call(template, "prixCamionCompletHTVA");
     if (templateHasTruck) {
       if (addition.prixCamionCompletHTVA == null) {
         throw new PricePatchError("Indiquez le prix camion HTVA.");

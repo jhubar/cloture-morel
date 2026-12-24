@@ -80,6 +80,24 @@ describe("textes Pose et Matériel", () => {
     });
   });
 
+  it("enregistre l'ordre des cartes Pose", () => {
+    const model = pageCopyModel({}, fences);
+    const [firstProject, secondProject, ...restProjects] = model.poseProjects;
+    const [firstActivity, secondActivity, ...restActivities] = model.poseActivities;
+    expect(firstProject && secondProject && firstActivity && secondActivity).toBeTruthy();
+    const next = {
+      ...model,
+      poseProjects: [secondProject!, firstProject!, ...restProjects],
+      poseActivities: [secondActivity!, firstActivity!, ...restActivities],
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.poseProjectsOrder?.[0]).toBe(secondProject!.id);
+    expect(saved.poseActivitiesOrder?.[0]).toBe(secondActivity!.id);
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.poseProjects.map((item) => item.id)).toEqual(next.poseProjects.map((item) => item.id));
+    expect(restored.poseActivities.map((item) => item.id)).toEqual(next.poseActivities.map((item) => item.id));
+  });
+
   it("enregistre un ordre différent de celui d'origine", () => {
     const model = pageCopyModel({}, fences);
     const [first, second, ...rest] = model.materiel;
@@ -99,5 +117,20 @@ describe("textes Pose et Matériel", () => {
       pagesSha: "",
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it("accepte l'ordre des cartes Pose à la publication", () => {
+    const parsed = publishPricesSchema.safeParse({
+      baseSha: "abc",
+      changes: [],
+      pages: {
+        poseProjectsOrder: ["anti-gibier", "grillage"],
+        poseActivitiesOrder: ["broyage", "ferronnerie"],
+        poseJourney: { goalOrder: ["gibier", "animaux"] },
+      },
+      pagesSha: "",
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsePageCopy(parsed.success ? parsed.data.pages : {}).poseProjectsOrder).toEqual(["anti-gibier", "grillage"]);
   });
 });

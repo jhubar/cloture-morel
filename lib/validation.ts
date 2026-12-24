@@ -137,10 +137,14 @@ export const priceChangeSchema = z
     reference: z.string().trim().max(160).optional(),
     piecesPerPalette: z.number().int().min(1).max(500).optional(),
     quantitePack: z.number().int().min(1).max(500).optional(),
-    quantiteCarton: z.number().int().min(1).max(500).optional(),
+    quantiteCarton: z.number().int().min(1).max(500).nullable().optional(),
     prixUnitaireHTVA: z.union([positivePriceSchema, priceLabelSchema]),
     prixCamionCompletHTVA: positivePriceSchema.optional(),
     disponibilite: z.enum(AVAILABILITY_VALUES).nullable().optional(),
+    packagingMode: z.enum(["unit", "pack", "descriptive"]).optional(),
+    conditionnement: z.string().trim().max(200).nullable().optional(),
+    contenu: z.string().trim().max(200).nullable().optional(),
+    note: z.string().trim().max(500).nullable().optional(),
   })
   .strict();
 
@@ -185,9 +189,16 @@ export const articleAdditionSchema = z
     categoryId: z.string().trim().regex(/^[a-z0-9-]{3,80}$/),
     article: z.string().trim().min(1).max(120),
     reference: z.string().trim().min(1).max(160),
-    prixUnitaireHTVA: positivePriceSchema,
+    prixUnitaireHTVA: z.union([positivePriceSchema, priceLabelSchema]),
     prixCamionCompletHTVA: positivePriceSchema.optional(),
     metresParRlx: z.string().trim().min(1).max(40).optional(),
+    disponibilite: z.enum(AVAILABILITY_VALUES).nullable().optional(),
+    packagingMode: z.enum(["unit", "pack", "descriptive"]).optional(),
+    conditionnement: z.string().trim().max(200).optional(),
+    contenu: z.string().trim().max(200).optional(),
+    quantitePack: z.number().int().min(2).max(500).optional(),
+    quantiteCarton: z.number().int().min(2).max(500).optional(),
+    note: z.string().trim().max(500).optional(),
   })
   .strict();
 
@@ -236,6 +247,8 @@ export const pageCopySchema = z
     poseProjects: pageCopyGroupSchema.optional(),
     poseActivities: pageCopyGroupSchema.optional(),
     poseFences: pageCopyGroupSchema.optional(),
+    poseProjectsOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
+    poseActivitiesOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     materiel: materielGroupSchema.optional(),
     materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(20).optional(),
     materielOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
@@ -271,6 +284,30 @@ export const publishPricesSchema = z
     dimensions: z.array(dimensionChangeSchema).max(20).optional(),
     articles: z.array(articleAdditionSchema).max(20).optional(),
     removals: z.array(articleRemovalSchema).max(200).optional(),
+    productOrders: z
+      .array(
+        z
+          .object({
+            categoryId: z.string().trim().regex(/^[a-z0-9-]{3,80}$/),
+            items: z
+              .array(
+                z
+                  .object({
+                    productId: z.string().trim().min(1).max(160).optional(),
+                    article: z.string().trim().min(1).max(120).optional(),
+                    reference: z.string().trim().min(1).max(160).optional(),
+                  })
+                  .strict()
+                  .refine((item) => Boolean(item.productId) || Boolean(item.article && item.reference), {
+                    message: "Article à ordonner incomplet.",
+                  }),
+              )
+              .max(200),
+          })
+          .strict(),
+      )
+      .max(8)
+      .optional(),
     imageOrders: z
       .array(
         z
@@ -440,6 +477,7 @@ export const publishPricesSchema = z
         (value.dimensions?.length ?? 0) === 0 &&
         (value.articles?.length ?? 0) === 0 &&
         (value.removals?.length ?? 0) === 0 &&
+        (value.productOrders?.length ?? 0) === 0 &&
         (value.imageOrders?.length ?? 0) === 0 &&
         value.equestre == null &&
         value.pages == null

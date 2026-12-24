@@ -1,7 +1,7 @@
 import "server-only";
 
 import catalogData from "@/data/catalog.json";
-import { listAdminGalleries } from "@/lib/assets";
+import { listAdminGalleries, registerCatalogSelectionGalleries } from "@/lib/assets";
 import { buildEquestreAdmin } from "@/lib/admin/equestre-model";
 import { readEquestreFile } from "@/lib/equestre-config";
 import type { Catalog } from "@/lib/types";
@@ -15,6 +15,16 @@ export type AdminEditorLoad =
   | { ok: true; data: AdminEditorData }
   | { ok: false; message: string };
 
+function catalogPhotoProducts(catalog: Catalog): { categoryId: string; reference: string; photoKey?: string }[] {
+  return catalog.categories.flatMap((category) =>
+    category.products.map((product) => ({
+      categoryId: category.id,
+      reference: product.reference ?? "",
+      photoKey: product.photoKey,
+    })),
+  );
+}
+
 const fenceDefaults: CopyItem[] = FENCE_TYPES.map((type) => ({
   id: type.id,
   title: type.label,
@@ -27,16 +37,17 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
     const imageOrder = await readRemoteImageOrder();
     const equestre = await readRemoteEquestre();
     const pages = await readRemotePages();
+    registerCatalogSelectionGalleries(remote.catalog);
     return {
       ok: true,
       data: {
         baseSha: remote.sha,
         canPublish: true,
         notice: null,
-        rows: toAdminRows(remote.catalog),
+        rows: toAdminRows(remote.catalog, equestre.file),
         categories: toAdminCategories(remote.catalog),
         descriptions: toAdminDescriptions(remote.catalog),
-        galleries: listAdminGalleries(imageOrder.library),
+        galleries: listAdminGalleries(imageOrder.library, catalogPhotoProducts(remote.catalog)),
         imageOrderSha: imageOrder.sha ?? "",
         equestre: buildEquestreAdmin(equestre.file),
         equestreSha: equestre.sha ?? "",
@@ -46,6 +57,8 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
     };
   } catch (error) {
     if (error instanceof MissingGitHubConfigError) {
+      const localCatalog = catalogData as Catalog;
+      registerCatalogSelectionGalleries(localCatalog);
       return {
         ok: true,
         data: {
@@ -53,10 +66,10 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
           canPublish: false,
           notice:
             "La publication n’est pas encore configurée. Les prix affichés sont ceux du site actuel, sans enregistrement possible.",
-          rows: toAdminRows(catalogData as Catalog),
-          categories: toAdminCategories(catalogData as Catalog),
-          descriptions: toAdminDescriptions(catalogData as Catalog),
-          galleries: listAdminGalleries(savedImageLibrary()),
+          rows: toAdminRows(localCatalog, readEquestreFile()),
+          categories: toAdminCategories(localCatalog),
+          descriptions: toAdminDescriptions(localCatalog),
+          galleries: listAdminGalleries(savedImageLibrary(), catalogPhotoProducts(localCatalog)),
           imageOrderSha: "",
           equestre: buildEquestreAdmin(readEquestreFile()),
           equestreSha: "",

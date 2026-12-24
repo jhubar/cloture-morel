@@ -23,6 +23,7 @@ export function ArticleAdder({
   rollLength,
   onAdd,
   onRemove,
+  showPendingList = true,
 }: {
   pending: ArticleDraft[];
   taken: { article: string; reference: string }[];
@@ -32,6 +33,7 @@ export function ArticleAdder({
   rollLength: boolean;
   onAdd: (item: ArticleDraft) => void;
   onRemove: (article: string, reference: string) => void;
+  showPendingList?: boolean;
 }) {
   const [article, setArticle] = useState(suggestedArticle);
   const [reference, setReference] = useState("");
@@ -64,8 +66,9 @@ export function ArticleAdder({
     <div className="mt-6 rounded-xl border border-sand-300 bg-sand-200/40 p-4">
       <h3 className="text-sm font-medium text-forest-dark">Ajouter un article</h3>
       <p className="mt-1 text-xs text-bark-muted">
-        Indiquez la dénomination, la référence et le prix HTVA. Les quantités et le conditionnement reprennent
-        ceux déjà présents dans la catégorie.
+        Indiquez la dénomination, la référence et le prix HTVA. Après Ajouter, l&apos;article apparaît dans la
+        liste des articles. Vous pouvez encore l&apos;annuler avant de publier. À la publication, les quantités
+        et le conditionnement reprennent ceux de l&apos;article modèle de la catégorie.
       </p>
       <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
         <label className="text-xs font-medium text-forest-dark">
@@ -132,7 +135,7 @@ export function ArticleAdder({
         </button>
       </form>
       {error && <p className="mt-2 text-xs text-terracotta">{error}</p>}
-      {pending.length > 0 && (
+      {showPendingList && pending.length > 0 && (
         <ul className="mt-3 space-y-2">
           {pending.map((item) => (
             <li

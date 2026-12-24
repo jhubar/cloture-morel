@@ -17,7 +17,7 @@ import {
   isPiquetRoundVariant,
 } from "@/lib/piquet-dimensions";
 import { groupCategoryProducts, type ProductGroup } from "@/lib/product-variants";
-import type { Category, Product } from "@/lib/types";
+import type { Catalog, Category, Product } from "@/lib/types";
 
 /**
  * Domain logic for the guided equestrian fence builder.
@@ -547,12 +547,32 @@ export function resolvePostCategory(
   };
 }
 
+function variantDetailsKey(product: Product): string {
+  return JSON.stringify(product.details ?? {});
+}
+
+function isMortisedRoundPostVariant(product: Product): boolean {
+  const mortaises = product.details?.mortaises?.trim();
+  return Boolean(mortaises && mortaises !== "Sans");
+}
+
+/** Catalogue variants the round-post configurator can price, including mortised 12/14 posts. */
+function isRoundPostCatalogVariant(product: Product, stub: ProductGroup): boolean {
+  if (isPiquetRoundVariant(product) || isMortisedRoundPostVariant(product)) return true;
+  const key = variantDetailsKey(product);
+  return stub.variants.some((variant) => variantDetailsKey(variant) === key);
+}
+
 /** Merge catalogue variants with validation stubs (catalogue SKUs win on duplicate details). */
 function mergeValidationVariants(group: ProductGroup, stub: ProductGroup): ProductGroup {
-  const key = (v: Product) => JSON.stringify(v.details ?? {});
-  const seen = new Set(group.variants.map(key));
-  const extra = stub.variants.filter((v) => !seen.has(key(v)));
+  const seen = new Set(group.variants.map(variantDetailsKey));
+  const extra = stub.variants.filter((variant) => !seen.has(variantDetailsKey(variant)));
   return { ...group, variants: [...group.variants, ...extra] };
+}
+
+function categoryFromCatalog(categoryId: string, catalog?: Catalog): Category | undefined {
+  if (catalog) return catalog.categories.find((category) => category.id === categoryId);
+  return getCategoryById(categoryId);
 }
 
 function filterGroupByMortiseCount(
@@ -573,12 +593,13 @@ function filterGroupByMortiseCount(
 export function getPostOptions(
   essence: EssenceConfig,
   file: EquestreFile = readEquestreFile(),
+  catalog?: Catalog,
 ): PartOption[] {
   const result: PartOption[] = [];
   for (const def of essence.postOptions) {
     const key = equestrePostKey(essence.key, def.categoryId, def.article);
     if (file.hiddenPostKeys.includes(key)) continue;
-    const category = getCategoryById(def.categoryId);
+    const category = categoryFromCatalog(def.categoryId, catalog);
     let group = category
       ? groupCategoryProducts(category).find((g) => g.article === def.article)
       : undefined;
@@ -592,7 +613,7 @@ export function getPostOptions(
       const stub = createPostValidationStub(def.label ?? def.article, "round");
       const catalogMatches = {
         ...group,
-        variants: group.variants.filter(isPiquetRoundVariant),
+        variants: group.variants.filter((variant) => isRoundPostCatalogVariant(variant, stub)),
       };
       group = mergeValidationVariants(catalogMatches, stub);
     } else if (group && def.validationStub) {
@@ -810,6 +831,87 @@ export function getRailMaxLengthCm(
 ): number {
   if (!isMortise) return RAIL_MAX_LENGTH_CM_FREE;
   return RAIL_MORTISE_MAX_LENGTH_CM_BY_ARTICLE[railArticle ?? ""] ?? RAIL_MAX_LENGTH_CM_MORTISE;
+}
+
+function slugStubPart(value: string): string {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || "element";
+}
+
+function uniqueStubProductId(categoryId: string, product: Product, taken: Set<string>): string {
+  const raw = [
+    categoryId,
+    product.article,
+    product.details?.section ?? product.reference,
+    product.details?.dimension,
+    product.details?.tete,
+    product.details?.mortaises,
+    product.details?.info,
+  ]
+    .filter((part): part is string => Boolean(part && part.trim()))
+    .map(slugStubPart)
+    .join("-");
+  const base = raw.slice(0, 80).replace(/-$/g, "") || `${categoryId}-stub`;
+  let id = base;
+  let suffix = 2;
+  while (taken.has(id) || id.length < 3) {
+    const tail = `-${suffix}`;
+    id = `${base.slice(0, Math.max(3, 80 - tail.length))}${tail}`;
+    suffix += 1;
+  }
+  taken.add(id);
+  return id;
+}
+
+function withStableStubIds(categoryId: string, variants: Product[], taken: Set<string>): Product[] {
+  return variants.map((variant) => ({
+    ...variant,
+    id: uniqueStubProductId(categoryId, variant, taken),
+    details: variant.details ? { ...variant.details } : undefined,
+  }));
+}
+
+/**
+ * Combinaisons connues du configurateur public pour une gamme catalogue encore vide.
+ * Les identifiants sont stables pour que l'admin puisse publier un prix.
+ */
+export function listEquestreFallbackProducts(
+  category: Category,
+  taken: Set<string> = new Set(),
+  file: EquestreFile = readEquestreFile(),
+): Product[] {
+  if (category.products.length > 0) return [];
+
+  for (const essence of getEquestreEssences(file)) {
+    const post = essence.postOptions.find((item) => item.categoryId === category.id);
+    if (post?.validationStub) {
+      let group = createPostValidationStub(post.label ?? post.article, post.validationStub);
+      group = filterGroupByMortiseCount(group, post.mortaiseCountOptions ?? essence.mortaiseCountOptions);
+      const key = equestrePostKey(essence.key, post.categoryId, post.article);
+      const axes = file.postAxes[key];
+      if (axes) {
+        const applied = applyPostOverrides(group.variants, post.headStyleRules, axes);
+        group = { ...group, variants: applied.variants };
+      }
+      return withStableStubIds(category.id, group.variants, taken);
+    }
+
+    if (!essence.railCategoryIds.includes(category.id) || !essence.validationRails) continue;
+    const rail = essence.validationRails.find((item) => item.categoryId === category.id);
+    if (!rail) continue;
+    const option = createRailValidationOption(rail, essence);
+    let variants = option.group.variants;
+    const lengths = file.railLengths[equestreRailKey(essence.key, rail.categoryId, rail.article)];
+    if (lengths) variants = applyRailLengths(variants, lengths);
+    return withStableStubIds(category.id, variants, taken);
+  }
+
+  return [];
 }
 
 

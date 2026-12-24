@@ -1117,6 +1117,7 @@
           "label": "Clameuse — Clames Senco 33 mm",
           "article": "Clameuse",
           "reference": "Clames Senco 33 mm",
+          "photoKey": "Clames 33 mm",
           "prixUnitaireHTVA": 147,
           "disponibilite": "Sur commande",
           "details": {
@@ -1129,6 +1130,7 @@
           "label": "Clameuse — Clames Senco 40 mm",
           "article": "Clameuse",
           "reference": "Clames Senco 40 mm",
+          "photoKey": "Clames 40 mm",
           "prixUnitaireHTVA": 128,
           "disponibilite": "Sur commande",
           "details": {
@@ -1141,6 +1143,7 @@
           "label": "Clameuse — Cartouche de gaz pour Senco GT 40FS",
           "article": "Clameuse",
           "reference": "Cartouche de gaz pour Senco GT 40FS",
+          "photoKey": "Cartouche de gaz",
           "prixUnitaireHTVA": 12,
           "disponibilite": "Sur commande",
           "details": {
@@ -1152,6 +1155,7 @@
           "label": "Clameuse — Carton de 12 cartouches de gaz pour Senco GT 40 FS",
           "article": "Clameuse",
           "reference": "Carton de 12 cartouches de gaz pour Senco GT 40 FS",
+          "photoKey": "Carton de cartouches de gaz",
           "prixUnitaireHTVA": 120,
           "disponibilite": "Sur commande",
           "details": {

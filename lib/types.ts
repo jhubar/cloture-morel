@@ -20,6 +20,11 @@ export interface Product {
   label: string;
   article: string;
   reference: string;
+  /**
+   * Clé stable de la galerie photo. Conservée quand la référence est renommée,
+   * pour que les images restent liées à l'article.
+   */
+  photoKey?: string;
   prixUnitaireHTVA: Price;
   /** Stock state ("En stock", "Sur commande", ...) or null when unspecified. */
   disponibilite: string | null;

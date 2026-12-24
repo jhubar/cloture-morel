@@ -1,4 +1,13 @@
+import { hasSelectionGallery } from "@/lib/assets";
 import type { Catalog, Price, Product } from "@/lib/types";
+import {
+  applyOutillagePackaging,
+  isOutillageCategoryId,
+  readOutillagePackaging,
+  type OutillagePackagingMode,
+} from "@/lib/admin/outillage";
+import { productsForAdminCategory } from "@/lib/admin/rows";
+import { readEquestreFile, type EquestreFile } from "@/lib/equestre-config";
 
 /** Libellés de prix fermés. Aucune saisie libre n'est acceptée. */
 export const PRICE_LABELS = ["Sur demande", "À convenir"] as const;
@@ -64,15 +73,23 @@ export interface PriceChange {
   reference?: string;
   /** Pièces par palette. Présent seulement si l'article en a déjà. */
   piecesPerPalette?: number;
-  /** Pièces par sachet. Présent seulement si l'article en a déjà. */
+  /** Pièces par sachet. Présent seulement si l'article en a déjà, ou si l'outillage passe en sachet. */
   quantitePack?: number;
-  /** Pièces par carton. Présent seulement si l'article en a déjà. */
-  quantiteCarton?: number;
+  /** Pièces par carton. Présent seulement si l'article en a déjà, ou si l'outillage en ajoute un. */
+  quantiteCarton?: number | null;
   prixUnitaireHTVA: number | PriceLabel;
   /** Présent seulement pour les articles qui ont déjà un prix camion. */
   prixCamionCompletHTVA?: number;
   /** Présent seulement quand la disponibilité change. null retire l'indication. */
   disponibilite?: AvailabilityValue | null;
+  /** Mode de vente outillage. Absent pour les autres gammes. */
+  packagingMode?: OutillagePackagingMode;
+  /** Texte de conditionnement. null ou vide le retire. */
+  conditionnement?: string | null;
+  /** Contenu descriptif d'un lot qui n'est pas vendu au sachet. */
+  contenu?: string | null;
+  /** Note affichée dans les caractéristiques. */
+  note?: string | null;
 }
 
 /** Réduit les espaces et refuse un intitulé vide ou trop long. */
@@ -165,28 +182,63 @@ function productIds(catalog: Catalog): string[] {
   return catalog.categories.flatMap((category) => category.products.map((product) => product.id));
 }
 
-function findProduct(catalog: Catalog, productId: string): Product | undefined {
+function findProduct(catalog: Catalog, productId: string): { categoryId: string; product: Product } | undefined {
   for (const category of catalog.categories) {
     const product = category.products.find((item) => item.id === productId);
-    if (product) return product;
+    if (product) return { categoryId: category.id, product };
   }
   return undefined;
 }
 
 /**
+ * Les gammes équestres encore vides sont tarifées dans l'admin à partir des
+ * combinaisons du configurateur. Dès qu'un de ces articles est publié, toute
+ * la gamme est écrite dans le catalogue pour que le site public garde les
+ * mêmes choix, sans inventer de prix.
+ */
+export function materializeMissingEquestreProducts(
+  catalog: Catalog,
+  changes: PriceChange[],
+  file: EquestreFile = readEquestreFile(),
+): void {
+  if (changes.length === 0) return;
+  const known = new Set(productIds(catalog));
+  const missing = changes.filter((change) => !known.has(change.productId));
+  if (missing.length === 0) return;
+
+  for (const category of catalog.categories) {
+    if (category.format !== "equestre" || category.products.length > 0) continue;
+    const { products } = productsForAdminCategory(category, new Set(known), file);
+    if (products.length === 0) continue;
+    const stubIds = new Set(products.map((product) => product.id));
+    if (!missing.some((change) => stubIds.has(change.productId))) continue;
+    category.products = products.map((product) => ({
+      ...product,
+      prixUnitaireHTVA:
+        typeof product.prixUnitaireHTVA === "number" && product.prixUnitaireHTVA > 0
+          ? product.prixUnitaireHTVA
+          : "Sur demande",
+      details: product.details ? { ...product.details } : undefined,
+    }));
+  }
+}
+
+/**
  * Applique des changements de prix et de description sur une copie du catalogue.
- * N'ajoute ni ne retire aucun article. Lève PricePatchError sinon.
+ * Peut créer les articles équestres encore absents du catalogue. Lève PricePatchError sinon.
  */
 export function applyPricePatch(
   catalog: Catalog,
   changes: PriceChange[],
   descriptions: DescriptionChange[] = [],
+  file: EquestreFile = readEquestreFile(),
 ): Catalog {
   if (changes.length === 0 && descriptions.length === 0) {
     throw new PricePatchError("Aucune modification.");
   }
 
   const next = structuredClone(catalog);
+  materializeMissingEquestreProducts(next, changes, file);
   const before = productIds(next);
   const seen = new Set<string>();
 
@@ -196,10 +248,11 @@ export function applyPricePatch(
     }
     seen.add(change.productId);
 
-    const product = findProduct(next, change.productId);
-    if (!product) {
+    const found = findProduct(next, change.productId);
+    if (!found) {
       throw new PricePatchError("Article inconnu.");
     }
+    const { categoryId, product } = found;
 
     const hasTruck = Object.prototype.hasOwnProperty.call(product, "prixCamionCompletHTVA");
     if (!hasTruck && change.prixCamionCompletHTVA != null) {
@@ -209,25 +262,36 @@ export function applyPricePatch(
       throw new PricePatchError("Le prix camion est requis pour cet article.");
     }
 
-    if (change.reference != null) applyReference(product, change.reference);
+    if (change.reference != null) applyReference(product, change.reference, categoryId);
     applyStoredCount(
       product,
       "nombre_par_palette",
       change.piecesPerPalette,
       "Cet article n'est pas vendu à la palette.",
     );
-    applyStoredCount(
-      product,
-      "quantite_pack",
-      change.quantitePack,
-      "Cet article n'est pas vendu au sachet.",
-    );
-    applyStoredCount(
-      product,
-      "quantite_carton",
-      change.quantiteCarton,
-      "Cet article n'est pas vendu au carton.",
-    );
+    if (isOutillageCategoryId(categoryId) && hasOutillagePackagingChange(change)) {
+      applyOutillagePackaging(product, {
+        packagingMode: change.packagingMode,
+        conditionnement: change.conditionnement,
+        contenu: change.contenu,
+        quantitePack: change.quantitePack,
+        quantiteCarton: change.quantiteCarton,
+        note: change.note,
+      });
+    } else {
+      applyStoredCount(
+        product,
+        "quantite_pack",
+        change.quantitePack,
+        "Cet article n'est pas vendu au sachet.",
+      );
+      applyStoredCount(
+        product,
+        "quantite_carton",
+        typeof change.quantiteCarton === "number" ? change.quantiteCarton : undefined,
+        "Cet article n'est pas vendu au carton.",
+      );
+    }
     applyLabel(product, change.label);
     product.prixUnitaireHTVA = normalizeUnitPrice(change.prixUnitaireHTVA);
     if (hasTruck && change.prixCamionCompletHTVA != null) {
@@ -286,6 +350,10 @@ export interface PriceDraft {
   truck: string;
   /** "" quand aucune disponibilité n'est affichée. */
   availability?: string;
+  packagingMode?: OutillagePackagingMode;
+  conditionnement?: string;
+  contenu?: string;
+  note?: string;
 }
 
 export function normalizeProductReference(value: string): string {
@@ -308,13 +376,36 @@ function parsePieceCount(raw: string): number {
   return value;
 }
 
-function applyReference(product: Product, raw: string): void {
+/** Conserve la clé photo d'origine quand la référence affichée change. */
+export function rememberPhotoKey(product: Product, previous: string, next: string, categoryId: string): void {
+  const from = previous.trim();
+  const to = next.trim();
+  if (!from || from === to || product.photoKey?.trim()) return;
+  if (!hasSelectionGallery(categoryId, from)) return;
+  product.photoKey = from;
+}
+
+function applyReference(product: Product, raw: string, categoryId: string): void {
   const next = normalizeProductReference(raw);
   const previous = product.reference?.trim() ?? "";
-  if (previous && next && previous !== next && product.label.includes(previous)) {
-    product.label = product.label.replace(previous, next);
+  if (previous && previous !== next) {
+    rememberPhotoKey(product, previous, next, categoryId);
+    if (next && product.label.includes(previous)) {
+      product.label = product.label.replace(previous, next);
+    }
   }
   product.reference = next;
+}
+
+function hasOutillagePackagingChange(change: PriceChange): boolean {
+  return (
+    change.packagingMode != null ||
+    change.conditionnement !== undefined ||
+    change.contenu !== undefined ||
+    change.note !== undefined ||
+    change.quantitePack != null ||
+    change.quantiteCarton !== undefined
+  );
 }
 
 function applyStoredCount(
@@ -362,6 +453,9 @@ export function evaluateDraft(
     truckEnabled: boolean;
     prixCamionCompletHTVA: number | null;
     disponibilite?: string | null;
+    format?: string;
+    conditionnement?: string | null;
+    note?: string | null;
   },
   draft: PriceDraft,
 ): DraftEvaluation {
@@ -413,10 +507,33 @@ export function evaluateDraft(
   let nextPack: number | undefined;
   let nextCarton: number | undefined;
   let quantityError: string | null = null;
+  const outillage = row.format === "outillage";
+  const packaging = outillage
+    ? readOutillagePackaging({
+        quantite_pack: row.quantitePack ?? undefined,
+        quantite_carton: row.quantiteCarton ?? undefined,
+        conditionnement: row.conditionnement ?? undefined,
+      })
+    : null;
+  const nextMode = draft.packagingMode ?? packaging?.mode;
   try {
-    if (draft.quantity != null && isPieceCount(row.piecesPerPalette)) nextPieces = parsePieceCount(draft.quantity);
-    else if (draft.quantity != null && isPieceCount(row.quantitePack)) nextPack = parsePieceCount(draft.quantity);
-    if (draft.carton != null && row.quantiteCarton != null) nextCarton = parsePieceCount(draft.carton);
+    if (!outillage) {
+      if (draft.quantity != null && isPieceCount(row.piecesPerPalette)) nextPieces = parsePieceCount(draft.quantity);
+      else if (draft.quantity != null && isPieceCount(row.quantitePack)) nextPack = parsePieceCount(draft.quantity);
+      if (draft.carton != null && row.quantiteCarton != null) nextCarton = parsePieceCount(draft.carton);
+    } else if (nextMode === "pack") {
+      nextPack = parsePieceCount(draft.quantity ?? packaging?.piecesParSachet ?? "");
+      if (nextPack < 2) throw new PricePatchError("Le sachet doit contenir entre 2 et 500 pièces.");
+      const cartonText = (draft.carton ?? packaging?.piecesParCarton ?? "").trim();
+      if (cartonText) {
+        nextCarton = parsePieceCount(cartonText);
+        if (nextCarton <= nextPack) {
+          throw new PricePatchError("Le carton doit contenir plus de pièces que le sachet.");
+        }
+      }
+    } else if (nextMode === "descriptive" && !(draft.contenu ?? packaging?.contenu ?? "").trim()) {
+      throw new PricePatchError("Indiquez le contenu du lot.");
+    }
   } catch (error) {
     quantityError = error instanceof PricePatchError ? error.message : "Nombre de pièces invalide.";
   }
@@ -424,8 +541,21 @@ export function evaluateDraft(
   const labelDirty = nextLabel != null && nextLabel !== row.label.trim();
   const referenceDirty = nextReference != null && nextReference !== (row.reference ?? "").trim();
   const piecesDirty = nextPieces != null && String(nextPieces) !== row.piecesPerPalette;
-  const packDirty = nextPack != null && String(nextPack) !== row.quantitePack;
-  const cartonDirty = nextCarton != null && String(nextCarton) !== row.quantiteCarton;
+  const packDirty = !outillage && nextPack != null && String(nextPack) !== row.quantitePack;
+  const cartonDirty = !outillage && nextCarton != null && String(nextCarton) !== row.quantiteCarton;
+  const nextConditionnement = (draft.conditionnement ?? packaging?.conditionnement ?? "").trim();
+  const nextContenu = (draft.contenu ?? packaging?.contenu ?? "").trim();
+  const nextNote = (draft.note ?? row.note ?? "").trim();
+  const packagingDirty =
+    outillage &&
+    packaging != null &&
+    (nextMode !== packaging.mode ||
+      (nextMode === "unit" && nextConditionnement !== packaging.conditionnement) ||
+      (nextMode === "descriptive" && nextContenu !== packaging.contenu) ||
+      (nextMode === "pack" &&
+        ((nextPack != null && String(nextPack) !== packaging.piecesParSachet) ||
+          (draft.carton ?? packaging.piecesParCarton).trim() !== packaging.piecesParCarton)) ||
+      nextNote !== (row.note ?? "").trim());
   const unitDirty = nextUnit != null && !samePrice(row.prixUnitaireHTVA, nextUnit);
   const truckDirty =
     row.truckEnabled && nextTruck != null && !samePrice(row.prixCamionCompletHTVA, nextTruck);
@@ -450,7 +580,8 @@ export function evaluateDraft(
     unitDirty ||
     truckDirty ||
     availabilityDirty ||
-    availabilityError != null;
+    availabilityError != null ||
+    packagingDirty;
 
   if (error || nextLabel == null || nextUnit == null || !dirty) {
     return { change: null, dirty, error, labelError, unitError, truckError };
@@ -467,6 +598,16 @@ export function evaluateDraft(
       ...(cartonDirty && nextCarton != null ? { quantiteCarton: nextCarton } : {}),
       ...(row.truckEnabled && nextTruck != null ? { prixCamionCompletHTVA: nextTruck } : {}),
       ...(availabilityDirty ? { disponibilite: nextAvailability ?? null } : {}),
+      ...(packagingDirty && nextMode
+        ? {
+            packagingMode: nextMode,
+            conditionnement: nextMode === "unit" ? nextConditionnement : nextConditionnement || null,
+            contenu: nextMode === "descriptive" ? nextContenu : null,
+            note: nextNote || null,
+            ...(nextMode === "pack" && nextPack != null ? { quantitePack: nextPack } : {}),
+            ...(nextMode === "pack" ? { quantiteCarton: nextCarton ?? null } : { quantiteCarton: null }),
+          }
+        : {}),
     },
     dirty: true,
     error: null,

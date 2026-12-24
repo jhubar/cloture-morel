@@ -35,17 +35,21 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
     <div className="space-y-6">
       <p className="text-sm text-bark-muted">
         Réglez ici le parcours du devis pose, étape par étape : questions, propositions, photos et matériel annoncé au client.
+        Utilisez Monter et Descendre pour changer l’ordre d’affichage. Le premier de chaque liste apparaît en premier.
       </p>
       <details open className="rounded-2xl border border-sand-300 bg-white p-4">
         <summary className="cursor-pointer text-lg font-semibold text-forest-dark">1. Projet</summary>
         <div className="mt-4 space-y-4">
           <StepFields journey={journey} stepId="projet" onChange={onChange} />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-bark-muted">Questions de guidage</h3>
-          {journey.goals.map((goal) => (
+          {journey.goals.map((goal, index) => (
             <GoalCard
               key={goal.id}
               goal={goal}
               fences={fences}
+              index={index}
+              total={journey.goals.length}
+              onMove={(direction) => onChange({ ...journey, goals: moveItem(journey.goals, index, direction) })}
               onChange={(next) => onChange({ ...journey, goals: journey.goals.map((item) => (item.id === goal.id ? next : item)) })}
               onHide={() => onChange({ ...journey, goals: journey.goals.filter((item) => item.id !== goal.id), hiddenGoals: [...journey.hiddenGoals, goal] })}
             />
@@ -68,16 +72,19 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenGoals: journey.hiddenGoals.filter((item) => item.id !== id),
-                goals: placeRestored([...journey.goals, goal], poseJourneyModel().goals),
+                goals: [...journey.goals, goal],
               });
             }}
           />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-bark-muted">Animaux</h3>
-          {journey.animals.map((animal) => (
+          {journey.animals.map((animal, index) => (
             <AnimalCard
               key={animal.id}
               animal={animal}
               fences={fences}
+              index={index}
+              total={journey.animals.length}
+              onMove={(direction) => onChange({ ...journey, animals: moveItem(journey.animals, index, direction) })}
               onChange={(next) => onChange({ ...journey, animals: journey.animals.map((item) => (item.id === animal.id ? next : item)) })}
               onHide={() => onChange({ ...journey, animals: journey.animals.filter((item) => item.id !== animal.id), hiddenAnimals: [...journey.hiddenAnimals, animal] })}
             />
@@ -100,16 +107,19 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenAnimals: journey.hiddenAnimals.filter((item) => item.id !== id),
-                animals: placeRestored([...journey.animals, animal], poseJourneyModel().animals),
+                animals: [...journey.animals, animal],
               });
             }}
           />
           <h3 className="text-sm font-semibold uppercase tracking-wider text-bark-muted">Propositions de clôture</h3>
-          {journey.fences.map((fence) => (
+          {journey.fences.map((fence, index) => (
             <FenceCard
               key={fence.id}
               fence={fence}
               photos={photosFor(poseFenceGalleryId(fence.id))}
+              index={index}
+              total={journey.fences.length}
+              onMove={(direction) => onChange({ ...journey, fences: moveItem(journey.fences, index, direction) })}
               onAddPhoto={onAddPhoto}
               onRemovePhoto={onRemovePhoto}
               onChange={(next) => onChange({ ...journey, fences: journey.fences.map((item) => (item.id === fence.id ? next : item)) })}
@@ -134,7 +144,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenFences: journey.hiddenFences.filter((item) => item.id !== id),
-                fences: placeRestored([...journey.fences, fence], poseJourneyModel().fences),
+                fences: [...journey.fences, fence],
               });
             }}
           />
@@ -144,10 +154,13 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
         <summary className="cursor-pointer text-lg font-semibold text-forest-dark">2. Terrain</summary>
         <div className="mt-4 space-y-4">
           <StepFields journey={journey} stepId="terrain" onChange={onChange} />
-          {journey.questions.map((question) => (
+          {journey.questions.map((question, index) => (
             <QuestionCard
               key={question.id}
               question={question}
+              index={index}
+              total={journey.questions.length}
+              onMove={(direction) => onChange({ ...journey, questions: moveItem(journey.questions, index, direction) })}
               onChange={(next) => onChange({ ...journey, questions: journey.questions.map((item) => (item.id === question.id ? next : item)) })}
             />
           ))}
@@ -197,9 +210,26 @@ function StepFields({ journey, stepId, onChange }: { journey: PoseJourneyModel; 
   );
 }
 
-function GoalCard({ goal, fences, onChange, onHide }: { goal: PoseGoal; fences: PoseFence[]; onChange: (goal: PoseGoal) => void; onHide: () => void }) {
+function GoalCard({
+  goal,
+  fences,
+  index,
+  total,
+  onMove,
+  onChange,
+  onHide,
+}: {
+  goal: PoseGoal;
+  fences: PoseFence[];
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
+  onChange: (goal: PoseGoal) => void;
+  onHide: () => void;
+}) {
   return (
     <article className="space-y-3 rounded-xl border border-sand-200 p-3">
+      <MoveButtons label={goal.label} index={index} total={total} onMove={onMove} />
       <div className="flex items-start justify-between gap-3">
         <Field label="Intitulé" value={goal.label} onChange={(label) => onChange({ ...goal, label })} />
         <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
@@ -217,9 +247,26 @@ function GoalCard({ goal, fences, onChange, onHide }: { goal: PoseGoal; fences: 
   );
 }
 
-function AnimalCard({ animal, fences, onChange, onHide }: { animal: PoseAnimal; fences: PoseFence[]; onChange: (animal: PoseAnimal) => void; onHide: () => void }) {
+function AnimalCard({
+  animal,
+  fences,
+  index,
+  total,
+  onMove,
+  onChange,
+  onHide,
+}: {
+  animal: PoseAnimal;
+  fences: PoseFence[];
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
+  onChange: (animal: PoseAnimal) => void;
+  onHide: () => void;
+}) {
   return (
     <article className="space-y-3 rounded-xl border border-sand-200 p-3">
+      <MoveButtons label={animal.label} index={index} total={total} onMove={onMove} />
       <div className="flex items-start justify-between gap-3">
         <Field label="Animal" value={animal.label} onChange={(label) => onChange({ ...animal, label })} />
         <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
@@ -234,6 +281,9 @@ function AnimalCard({ animal, fences, onChange, onHide }: { animal: PoseAnimal; 
 function FenceCard({
   fence,
   photos,
+  index,
+  total,
+  onMove,
   onAddPhoto,
   onRemovePhoto,
   onChange,
@@ -241,6 +291,9 @@ function FenceCard({
 }: {
   fence: PoseFence;
   photos: AdminPhoto[];
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
   onAddPhoto: (galleryId: string, file: File) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
   onChange: (fence: PoseFence) => void;
@@ -250,6 +303,9 @@ function FenceCard({
   const photo = photos[0];
   return (
     <article className="grid gap-3 rounded-xl border border-sand-200 p-3 sm:grid-cols-[8rem_1fr]">
+      <div className="sm:col-span-2">
+        <MoveButtons label={fence.label} index={index} total={total} onMove={onMove} />
+      </div>
       <div className="space-y-2">
         {photo?.src ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -309,20 +365,51 @@ function FenceCard({
   );
 }
 
-function QuestionCard({ question, onChange }: { question: PoseQuestion; onChange: (question: PoseQuestion) => void }) {
+function QuestionCard({
+  question,
+  index,
+  total,
+  onMove,
+  onChange,
+}: {
+  question: PoseQuestion;
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
+  onChange: (question: PoseQuestion) => void;
+}) {
   const used = new Set(question.options.map((option) => option.value));
   return (
     <article className="space-y-3 rounded-xl border border-sand-200 p-3">
+      <MoveButtons label={question.legend} index={index} total={total} onMove={onMove} />
       <Field label="Question" value={question.legend} onChange={(legend) => onChange({ ...question, legend })} />
       <Field label="Aide" value={question.helper} onChange={(helper) => onChange({ ...question, helper })} />
       <div className="space-y-2">
-        {question.options.map((option) => (
-          <div key={option.value} className="flex items-center gap-2">
+        {question.options.map((option, optionIndex) => (
+          <div key={option.value} className="flex flex-wrap items-center gap-2">
             <input
               className={fieldClass}
               value={option.label}
               onChange={(event) => onChange({ ...question, options: question.options.map((item) => (item.value === option.value ? { ...item, label: event.target.value } : item)) })}
             />
+            <button
+              type="button"
+              className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+              disabled={optionIndex === 0}
+              aria-label={`Monter ${option.label}`}
+              onClick={() => onChange({ ...question, options: moveItem(question.options, optionIndex, -1) })}
+            >
+              Monter
+            </button>
+            <button
+              type="button"
+              className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+              disabled={optionIndex === question.options.length - 1}
+              aria-label={`Descendre ${option.label}`}
+              onClick={() => onChange({ ...question, options: moveItem(question.options, optionIndex, 1) })}
+            >
+              Descendre
+            </button>
             <button
               type="button"
               className="text-sm text-terracotta-dark underline"
@@ -420,9 +507,49 @@ function Adder({ label, placeholder, onAdd }: { label: string; placeholder: stri
   );
 }
 
-function placeRestored<T extends { id: string }>(items: T[], origin: T[]): T[] {
-  const order = new Map(origin.map((item, index) => [item.id, index]));
-  return [...items].sort((left, right) => (order.get(left.id) ?? 1000) - (order.get(right.id) ?? 1000));
+function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
+  const target = index + direction;
+  if (target < 0 || target >= items.length) return items;
+  const next = [...items];
+  const [moved] = next.splice(index, 1);
+  if (!moved) return items;
+  next.splice(target, 0, moved);
+  return next;
+}
+
+function MoveButtons({
+  label,
+  index,
+  total,
+  onMove,
+}: {
+  label: string;
+  index: number;
+  total: number;
+  onMove: (direction: -1 | 1) => void;
+}) {
+  return (
+    <div className="flex flex-wrap justify-end gap-2">
+      <button
+        type="button"
+        className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+        disabled={index === 0}
+        aria-label={`Monter ${label}`}
+        onClick={() => onMove(-1)}
+      >
+        Monter
+      </button>
+      <button
+        type="button"
+        className="min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+        disabled={index === total - 1}
+        aria-label={`Descendre ${label}`}
+        onClick={() => onMove(1)}
+      >
+        Descendre
+      </button>
+    </div>
+  );
 }
 
 function RestoreList({ title, items, onRestore }: { title: string; items: { id: string; label: string }[]; onRestore: (id: string) => void }) {

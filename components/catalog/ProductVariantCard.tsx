@@ -6,8 +6,9 @@ import { Check, Plus, Truck } from "lucide-react";
 import type { Category } from "@/lib/types";
 import { formatEUR, formatPrice, isNumericPrice } from "@/lib/format";
 import { getProductPricing, getSellableUnitPlural, resolveSellablePricing, type PackUnit } from "@/lib/pricing";
-import { getCategoryImagesForSelection, getCategoryGalleryPreviewIndex, getCategoryGalleryFit, productFamilyImages } from "@/lib/assets";
+import { getCategoryImagesForSelection, getCategoryGalleryPreviewIndex, getCategoryGalleryFit, productFamilyImages, selectionForProductPhotos } from "@/lib/assets";
 import { useCartStore } from "@/lib/cart-store";
+import { ImageSlot } from "@/components/ui/ImageSlot";
 import { GalleryThumb, Lightbox } from "@/components/ui/Lightbox";
 import {
   buildDefaultSelection,
@@ -49,8 +50,8 @@ export function ProductVariantCard({
     [group.variants, category.format],
   );
   const defaultSelection = useMemo(
-    () => buildDefaultSelection(group.variants, category.format),
-    [group.variants, category.format],
+    () => buildDefaultSelection(group.variants, category.format, category.id),
+    [group.variants, category.format, category.id],
   );
   const [selection, setSelection] = useState(defaultSelection);
   const [quantity, setQuantity] = useState(1);
@@ -62,21 +63,29 @@ export function ProductVariantCard({
   const product =
     findMatchingVariant(group.variants, selection, category.format) ??
     group.variants[0];
+  const defaultProduct =
+    findMatchingVariant(group.variants, defaultSelection, category.format) ??
+    group.variants[0];
 
   const basePricing = getProductPricing(product);
   const sellablePricing = resolveSellablePricing(basePricing, packUnit);
   const conditionnement = getProductConditionnement(product);
   const hasTruckPrice = isNumericPrice(product.prixCamionCompletHTVA);
-  const catImages = getCategoryImagesForSelection(category.id, selection)
+  const imageSelection = selectionForProductPhotos(category.id, selection, product);
+  const imageSlots = getCategoryImagesForSelection(category.id, imageSelection);
+  const catImages = imageSlots
     .map((s) => ({ src: s.src ?? "", alt: s.alt }))
     .filter((img) => img.src !== "");
+  const placeholderSlot = imageSlots.find((slot) => !slot.src);
   const familyImage = familyId ? productFamilyImages[familyId] : undefined;
   const galleryImages =
     catImages.length > 0
       ? catImages
-      : familyImage?.src
-        ? [{ src: familyImage.src, alt: familyImage.alt }]
-        : [];
+      : placeholderSlot
+        ? []
+        : familyImage?.src
+          ? [{ src: familyImage.src, alt: familyImage.alt }]
+          : [];
   const unitNoun = getSellableUnitPlural(sellablePricing, quantity);
 
   const metaParts = [category.title];
@@ -84,11 +93,11 @@ export function ProductVariantCard({
 
   const galleryPreviewIndex = getCategoryGalleryPreviewIndex(
     category.id,
-    selection,
-    defaultSelection,
+    imageSelection,
+    selectionForProductPhotos(category.id, defaultSelection, defaultProduct),
   );
   const galleryFit = getCategoryGalleryFit(category.id);
-  const galleryKey = galleryImages.map((img) => img.src).join("|");
+  const galleryKey = galleryImages.map((img) => img.src).join("|") || placeholderSlot?.hint || placeholderSlot?.alt || "";
 
   useEffect(() => {
     setLightboxOpen(false);
@@ -111,6 +120,7 @@ export function ProductVariantCard({
         axis.key,
         next,
         category.format,
+        category.id,
       );
       if (!available.includes(next[axis.key] ?? "")) {
         next[axis.key] = available[0] ?? "";
@@ -132,28 +142,41 @@ export function ProductVariantCard({
 
   return (
     <article className="min-w-0 overflow-hidden rounded-card border border-sand-300 bg-white shadow-card">
-      {galleryImages.length > 0 && (
+      {(galleryImages.length > 0 || placeholderSlot) && (
         <div
           key={galleryKey}
           className="relative aspect-[16/9] w-full max-w-full min-h-[200px] overflow-hidden border-b border-sand-200 sm:min-h-[260px] lg:min-h-[300px]"
         >
-          <GalleryThumb
-            images={galleryImages}
-            index={galleryPreviewIndex}
-            fit={galleryFit}
-            className="h-full w-full"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 960px"
-            onOpen={(i) => {
-              setLightboxIndex(i);
-              setLightboxOpen(true);
-            }}
-          />
-          <Lightbox
-            images={galleryImages}
-            initialIndex={lightboxIndex}
-            open={lightboxOpen}
-            onClose={() => setLightboxOpen(false)}
-          />
+          {galleryImages.length > 0 ? (
+            <>
+              <GalleryThumb
+                images={galleryImages}
+                index={galleryPreviewIndex}
+                fit={galleryFit}
+                className="h-full w-full"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 960px"
+                onOpen={(i) => {
+                  setLightboxIndex(i);
+                  setLightboxOpen(true);
+                }}
+              />
+              <Lightbox
+                images={galleryImages}
+                initialIndex={lightboxIndex}
+                open={lightboxOpen}
+                onClose={() => setLightboxOpen(false)}
+              />
+            </>
+          ) : (
+            placeholderSlot && (
+              <ImageSlot
+                slot={placeholderSlot}
+                showHint
+                className="h-full min-h-[200px] w-full"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 960px"
+              />
+            )
+          )}
         </div>
       )}
 
@@ -191,6 +214,7 @@ export function ProductVariantCard({
                   axis.key,
                   selection,
                   category.format,
+                  category.id,
                 )}
                 onChange={(value) => handleAxisChange(axis.key, value)}
                 className="min-w-0"

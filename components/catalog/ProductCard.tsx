@@ -15,6 +15,7 @@ import {
 import {
   getCategoryImagesForSelection,
   getCategoryGalleryFit,
+  selectionForProductPhotos,
 } from "@/lib/assets";
 import { useCartStore } from "@/lib/cart-store";
 import { SellableUnitPricing } from "@/components/catalog/SellableUnitPricing";
@@ -59,7 +60,10 @@ export function ProductCard({
   const modele = product.details?.modele?.trim();
   if (modele) imageSelection.modele = modele;
 
-  const imageSlots = getCategoryImagesForSelection(category.id, imageSelection);
+  const imageSlots = getCategoryImagesForSelection(
+    category.id,
+    selectionForProductPhotos(category.id, imageSelection, product),
+  );
   const galleryFit = getCategoryGalleryFit(category.id);
   const catImages = imageSlots
     .map((s) => ({ src: s.src ?? "", alt: s.alt }))

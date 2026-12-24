@@ -102,7 +102,58 @@ describe("applyPricePatch", () => {
     const product = next.categories[0].products[0];
     expect(product.label).toBe("Piquet robinier — 180 cm");
     expect(product.reference).toBe("180 cm");
+    expect(product.photoKey).toBeUndefined();
     expect(product.details?.nombre_par_palette).toBe("70");
+  });
+
+  it("mémorise la clé photo d'une galerie liée à la référence", () => {
+    const catalog = sampleCatalog();
+    catalog.categories[0].id = "outillage-et-accessoires-clotures";
+    catalog.categories[0].products[0].reference = "Clames 33 mm";
+    catalog.categories[0].products[0].label = "Clameuse — Clames 33 mm";
+    const next = applyPricePatch(catalog, [
+      {
+        productId: "piquet-a",
+        label: "Clameuse — Clames Senco 33 mm",
+        reference: "Clames Senco 33 mm",
+        prixUnitaireHTVA: 5.29,
+        prixCamionCompletHTVA: 4.9,
+      },
+    ]);
+    expect(next.categories[0].products[0].photoKey).toBe("Clames 33 mm");
+  });
+
+  it("garde la clé photo si la référence est vidée", () => {
+    const catalog = sampleCatalog();
+    catalog.categories[0].id = "outillage-et-accessoires-clotures";
+    catalog.categories[0].products[0].reference = "Clames 33 mm";
+    const next = applyPricePatch(catalog, [
+      {
+        productId: "piquet-a",
+        label: "Piquet A",
+        reference: "",
+        prixUnitaireHTVA: 5.29,
+        prixCamionCompletHTVA: 4.9,
+      },
+    ]);
+    expect(next.categories[0].products[0].reference).toBe("");
+    expect(next.categories[0].products[0].photoKey).toBe("Clames 33 mm");
+  });
+
+  it("garde la clé photo d'origine après un second renommage", () => {
+    const catalog = sampleCatalog();
+    catalog.categories[0].products[0].photoKey = "Clames 33 mm";
+    const next = applyPricePatch(catalog, [
+      {
+        productId: "piquet-a",
+        label: "Piquet robinier — 200 cm",
+        reference: "200 cm",
+        prixUnitaireHTVA: 5.29,
+        prixCamionCompletHTVA: 4.9,
+      },
+    ]);
+    expect(next.categories[0].products[0].reference).toBe("200 cm");
+    expect(next.categories[0].products[0].photoKey).toBe("Clames 33 mm");
   });
 
   it("arrondit au centime", () => {
@@ -264,7 +315,7 @@ describe("publishPricesSchema", () => {
     expect(
       publishPricesSchema.safeParse({
         baseSha: "abc",
-        changes: [{ productId: "a", label: "Article", prixUnitaireHTVA: 2, note: "nope" }],
+        changes: [{ productId: "a", label: "Article", prixUnitaireHTVA: 2, extra: "nope" }],
       }).success,
     ).toBe(false);
 

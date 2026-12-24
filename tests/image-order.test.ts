@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { applyImageOrders } from "@/lib/admin/images";
-import { galleryCanonicalSrcs } from "@/lib/assets";
-import { composeGallery, EMPTY_IMAGE_LIBRARY, orderImages, sameImageOrder } from "@/lib/image-order";
+import {
+  galleryCanonicalSrcs,
+  getCategoryImagesForSelection,
+  listAdminGalleries,
+  selectionForProductPhotos,
+} from "@/lib/assets";
+import { composeGallery, EMPTY_IMAGE_LIBRARY, orderImages, sameImageOrder, savedImageLibrary } from "@/lib/image-order";
 import { equestreOptionGalleryId } from "@/lib/equestre-photos";
 
 describe("ordre des photos", () => {
@@ -115,5 +120,70 @@ describe("ordre des photos", () => {
       alt: "Tête plate",
       hint: "",
     });
+  });
+
+  it.each([
+    ["Clames Senco 33 mm", "Clames 33 mm", "/images/admin/outillage-et-accessoires-clotures-clames-33-mm/my17ailuizih.jpg"],
+    ["Clames Senco 40 mm", "Clames 40 mm", "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg"],
+    ["Cartouche de gaz pour Senco GT 40FS", "Cartouche de gaz", "/images/admin/outillage-et-accessoires-clotures-cartouche-de-gaz/my17e2wjwo6a.jpg"],
+    [
+      "Carton de 12 cartouches de gaz pour Senco GT 40 FS",
+      "Carton de cartouches de gaz",
+      "/images/admin/outillage-et-accessoires-clotures-carton-de-cartouches-de-ga/my17ehplssss.jpg",
+    ],
+  ])("retrouve la photo de %s grâce à la clé photo", (reference, photoKey, src) => {
+    const categoryId = "outillage-et-accessoires-clotures";
+    const renamed = getCategoryImagesForSelection(categoryId, { reference });
+    expect(renamed[0]?.src).toBeNull();
+    expect(renamed[0]?.src ?? "").not.toContain("/stockade/st-315i/");
+
+    const linked = getCategoryImagesForSelection(
+      categoryId,
+      selectionForProductPhotos(categoryId, { reference }, { reference, photoKey }),
+    );
+    expect(linked).toHaveLength(1);
+    expect(linked[0]?.src).toBe(src);
+  });
+
+  it("affiche le nom actuel de l'article sur la galerie admin", () => {
+    const gallery = listAdminGalleries(savedImageLibrary(), [
+      {
+        categoryId: "outillage-et-accessoires-clotures",
+        reference: "Clames Senco 33 mm",
+        photoKey: "Clames 33 mm",
+      },
+    ]).find((item) => item.id === "outillage-et-accessoires-clotures::Clames 33 mm");
+    expect(gallery?.label).toBe("Clames Senco 33 mm");
+  });
+
+  it("ne reprend pas la photo d'un autre article quand la galerie manque", () => {
+    const demi = getCategoryImagesForSelection("barrieres-demi-grillagees-h-120-cm", { reference: "600 cm" });
+    expect(demi[0]?.src).toBeNull();
+    expect(demi.some((slot) => slot.src?.includes("barrieres-demi-grillagees-h-120-cm-120-cm"))).toBe(false);
+
+    const kit = getCategoryImagesForSelection("ganivelles-en-robiniers-faux-acacia", {
+      reference: "Kit quincailleries pour portillons",
+    });
+    expect(kit[0]?.src).toBeNull();
+    expect(kit.some((slot) => slot.src?.includes("/ganivelles/"))).toBe(false);
+  });
+
+  it("garde une galerie admin vide pour un article sans photo d'origine", () => {
+    const galleries = listAdminGalleries(savedImageLibrary());
+    expect(galleries.some((gallery) => gallery.id === "barrieres-demi-grillagees-h-120-cm::600 cm")).toBe(true);
+    expect(galleries.some((gallery) => gallery.id === "ganivelles-en-robiniers-faux-acacia::Kit quincailleries pour portillons")).toBe(
+      true,
+    );
+    expect(galleryCanonicalSrcs("barrieres-demi-grillagees-h-120-cm::600 cm")).toEqual([]);
+    expect(galleryCanonicalSrcs("ganivelles-en-robiniers-faux-acacia::Kit quincailleries pour portillons")).toEqual([]);
+  });
+
+  it("accepte une photo ajoutée sur une galerie encore vide", () => {
+    const id = "barrieres-demi-grillagees-h-120-cm::600 cm";
+    const uploaded = "/images/admin/barrieres-demi-grillagees-h-120-cm-600-cm/photo.jpg";
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      { id, srcs: [uploaded], added: [{ src: uploaded, alt: "Demi-grillagée 600 cm" }] },
+    ]);
+    expect(library.added[id]).toEqual([{ src: uploaded, alt: "Demi-grillagée 600 cm" }]);
   });
 });

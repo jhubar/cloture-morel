@@ -54,6 +54,9 @@ export interface PageCopyFile {
   materielOrder?: string[];
   poseJourney?: PoseJourneyFile;
   pdfDocuments?: PdfDocumentsFile;
+  /** Ordre d'affichage des cartes Pose. Absent quand il reste celui d'origine. */
+  poseProjectsOrder?: string[];
+  poseActivitiesOrder?: string[];
 }
 
 export const POSE_PROJECTS: CopyItem[] = [
@@ -280,6 +283,23 @@ function cleanOrder(value: unknown): string[] | undefined {
   return ids.length > 0 ? ids.slice(0, 40) : undefined;
 }
 
+function applyCopyOrder(items: CopyItem[], order?: string[]): CopyItem[] {
+  if (!order || order.length === 0) return items;
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const ordered: CopyItem[] = [];
+  const placed = new Set<string>();
+  for (const id of order) {
+    const item = byId.get(id);
+    if (!item || placed.has(id)) continue;
+    ordered.push(item);
+    placed.add(id);
+  }
+  for (const item of items) {
+    if (!placed.has(item.id)) ordered.push(item);
+  }
+  return ordered;
+}
+
 export function parsePageCopy(raw: unknown): PageCopyFile {
   const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const file: PageCopyFile = {};
@@ -290,6 +310,8 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   const materielHidden = cleanHidden(source.materielHidden);
   const materielExtra = cleanExtra(source.materielExtra);
   const materielOrder = cleanOrder(source.materielOrder);
+  const poseProjectsOrder = cleanOrder(source.poseProjectsOrder);
+  const poseActivitiesOrder = cleanOrder(source.poseActivitiesOrder);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
@@ -297,6 +319,8 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   if (materielHidden) file.materielHidden = materielHidden;
   if (materielExtra) file.materielExtra = materielExtra;
   if (materielOrder) file.materielOrder = materielOrder;
+  if (poseProjectsOrder) file.poseProjectsOrder = poseProjectsOrder;
+  if (poseActivitiesOrder) file.poseActivitiesOrder = poseActivitiesOrder;
   const poseJourney = parsePoseJourney(source.poseJourney);
   if (Object.keys(poseJourney).length > 0) file.poseJourney = poseJourney;
   const pdfDocuments = parsePdfDocuments(source.pdfDocuments);
@@ -320,11 +344,13 @@ function merge(items: CopyItem[], overrides?: Record<string, CopyOverride>): Cop
 }
 
 export function getPoseProjects(): CopyItem[] {
-  return merge(POSE_PROJECTS, readPageCopy().poseProjects);
+  const file = readPageCopy();
+  return applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder);
 }
 
 export function getPoseActivities(): CopyItem[] {
-  return merge(POSE_ACTIVITIES, readPageCopy().poseActivities);
+  const file = readPageCopy();
+  return applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder);
 }
 
 function machineFromBase(base: CopyItem, override?: CopyOverride): MaterielMachine {
@@ -372,8 +398,8 @@ export function getMaterielMachines(): MaterielMachine[] {
 
 export function pageCopyModel(file: PageCopyFile, fences: CopyItem[]): PageCopyModel {
   return {
-    poseProjects: merge(POSE_PROJECTS, file.poseProjects),
-    poseActivities: merge(POSE_ACTIVITIES, file.poseActivities),
+    poseProjects: applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder),
+    poseActivities: applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder),
     poseFences: merge(fences, file.poseFences),
     ...splitMateriel(file),
     poseJourney: poseJourneyModel(file.poseJourney),
@@ -472,6 +498,10 @@ export function toPageCopyFile(model: PageCopyModel, fences: CopyItem[]): PageCo
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
   if (poseFences) file.poseFences = poseFences;
+  const poseProjectsOrder = model.poseProjects.map((item) => item.id);
+  const poseActivitiesOrder = model.poseActivities.map((item) => item.id);
+  if (!sameIds(poseProjectsOrder, POSE_PROJECTS.map((item) => item.id))) file.poseProjectsOrder = poseProjectsOrder;
+  if (!sameIds(poseActivitiesOrder, POSE_ACTIVITIES.map((item) => item.id))) file.poseActivitiesOrder = poseActivitiesOrder;
   const poseJourney = model.poseJourney ? toPoseJourneyFile(model.poseJourney) : {};
   if (Object.keys(poseJourney).length > 0) file.poseJourney = poseJourney;
   const pdfDocuments = model.pdfDocuments ? toPdfDocumentsFile(model.pdfDocuments) : {};

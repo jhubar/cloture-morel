@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getCatalog } from "@/lib/catalog";
 import { isPriceLabel } from "@/lib/admin/prices";
+import { categoryUsesSelectionGalleries, getCategoryImagesForSelection, hasSelectionGallery } from "@/lib/assets";
 import { isNumericPrice } from "@/lib/format";
 import { getProductPricing } from "@/lib/pricing";
 
@@ -42,6 +43,53 @@ describe("Invariants du catalogue", () => {
         round2(pricing.piecePrice * pricing.piecesPerPalette),
       );
     }
+  });
+
+  it("relie chaque clé photo à une galerie existante", () => {
+    for (const category of catalog.categories) {
+      for (const product of category.products) {
+        const photoKey = product.photoKey?.trim();
+        if (!photoKey || !categoryUsesSelectionGalleries(category.id)) continue;
+        expect(hasSelectionGallery(category.id, photoKey), product.id).toBe(true);
+      }
+    }
+  });
+
+  it("donne une galerie à chaque article des gammes photo", () => {
+    for (const category of catalog.categories) {
+      if (!categoryUsesSelectionGalleries(category.id)) continue;
+      for (const product of category.products) {
+        const photoKey = product.photoKey?.trim() || product.reference.trim();
+        const taille = product.details?.taille_rouleau?.trim() ?? "";
+        const modele = product.details?.modele?.trim() ?? "";
+        const galleryKey =
+          (taille && hasSelectionGallery(category.id, taille) && taille) ||
+          (modele && hasSelectionGallery(category.id, modele) && modele) ||
+          photoKey;
+        expect(hasSelectionGallery(category.id, galleryKey), product.id).toBe(true);
+      }
+    }
+  });
+
+  it("n'affiche pas la photo d'un autre article pour la 600 cm et le kit portillons", () => {
+    const demi = getCategoryImagesForSelection("barrieres-demi-grillagees-h-120-cm", { reference: "600 cm" });
+    expect(demi[0]?.src).toBeNull();
+
+    const kit = getCategoryImagesForSelection("ganivelles-en-robiniers-faux-acacia", {
+      reference: "Kit quincailleries pour portillons",
+    });
+    expect(kit[0]?.src).toBeNull();
+  });
+
+  it("garde les photos des consommables clameuse déjà renommés", () => {
+    const outillage = catalog.categories.find((category) => category.id === "outillage-et-accessoires-clotures");
+    const byId = new Map((outillage?.products ?? []).map((product) => [product.id, product]));
+    expect(byId.get("outillage-et-accessoires-clotures-clames-33-mm-11")?.photoKey).toBe("Clames 33 mm");
+    expect(byId.get("outillage-et-accessoires-clotures-clames-40-mm-12")?.photoKey).toBe("Clames 40 mm");
+    expect(byId.get("outillage-et-accessoires-clotures-cartouche-de-gaz-13")?.photoKey).toBe("Cartouche de gaz");
+    expect(byId.get("outillage-et-accessoires-clotures-carton-cartouches-de-gaz-14")?.photoKey).toBe(
+      "Carton de cartouches de gaz",
+    );
   });
 
   it("ne garde un prix camion que comme montant positif", () => {

@@ -1,3 +1,4 @@
+import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 import type { Category, Product } from "@/lib/types";
 
 export interface VariantAxis {
@@ -193,8 +194,12 @@ function compareTensileReferences(a: string, b: string): number {
   return a.localeCompare(b, "fr", { sensitivity: "base" });
 }
 
-function sortValues(key: string, values: string[]): string[] {
+function sortValues(key: string, values: string[], format?: string, categoryId?: string): string[] {
   const unique = [...new Set(values)];
+
+  if (key === "reference" && (format === "outillage" || isQuincaillerieCategoryId(categoryId))) {
+    return unique;
+  }
 
   if (key === "dimension" || key === "longueur" || key === "diametre") {
     return unique.sort((a, b) => {
@@ -285,6 +290,7 @@ export function getAvailableValues(
   axisKey: string,
   selection: Partial<Record<string, string>>,
   format: string,
+  categoryId?: string,
 ): string[] {
   const filtered = variants.filter((variant) =>
     Object.entries(selection).every(([key, value]) => {
@@ -297,7 +303,7 @@ export function getAvailableValues(
     .map((variant) => getVariantAttribute(variant, axisKey, format))
     .filter((value): value is string => Boolean(value));
 
-  return sortValues(axisKey, values);
+  return sortValues(axisKey, values, format, categoryId);
 }
 
 /**
@@ -310,6 +316,7 @@ export function getAxisOptions(
   axisKey: string,
   selection: Partial<Record<string, string>>,
   format: string,
+  categoryId?: string,
 ): string[] {
   const index = axes.findIndex((axis) => axis.key === axisKey);
   const upstream: Partial<Record<string, string>> = {};
@@ -318,7 +325,7 @@ export function getAxisOptions(
     const value = selection[key];
     if (value) upstream[key] = value;
   }
-  return getAvailableValues(variants, axisKey, upstream, format);
+  return getAvailableValues(variants, axisKey, upstream, format, categoryId);
 }
 
 export function findMatchingVariant(
@@ -340,12 +347,13 @@ export function findMatchingVariant(
 export function buildDefaultSelection(
   variants: Product[],
   format: string,
+  categoryId?: string,
 ): Record<string, string> {
   const axes = getVariantAxesForGroup(variants, format);
   const selection: Record<string, string> = {};
 
   for (const axis of axes) {
-    const available = getAvailableValues(variants, axis.key, selection, format);
+    const available = getAvailableValues(variants, axis.key, selection, format, categoryId);
     if (available[0]) selection[axis.key] = available[0];
   }
 

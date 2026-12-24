@@ -86,8 +86,19 @@ export interface PoseJourneyFile {
   extraFences?: Omit<PoseFence, "builtin" | "advisory" | "image">[];
   questions?: Record<
     string,
-    { legend?: string; helper?: string; options?: Record<string, string>; hiddenOptions?: string[]; extraOptions?: { value: string; label: string }[] }
+    {
+      legend?: string;
+      helper?: string;
+      options?: Record<string, string>;
+      hiddenOptions?: string[];
+      extraOptions?: { value: string; label: string }[];
+      optionOrder?: string[];
+    }
   >;
+  goalOrder?: string[];
+  animalOrder?: string[];
+  fenceOrder?: string[];
+  questionOrder?: string[];
   photoIntro?: string;
   aerialTitle?: string;
   aerialText?: string;
@@ -186,6 +197,37 @@ function idList(value: unknown): string[] {
   return ids.slice(0, 12);
 }
 
+function orderList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids: string[] = [];
+  for (const item of value) {
+    if (typeof item === "string" && /^[a-zA-Z0-9-]{2,80}$/.test(item) && !ids.includes(item)) ids.push(item);
+  }
+  return ids.slice(0, 40);
+}
+
+function applyOrder<T>(items: T[], order: string[] | undefined, key: (item: T) => string): T[] {
+  if (!order || order.length === 0) return items;
+  const byKey = new Map(items.map((item) => [key(item), item]));
+  const ordered: T[] = [];
+  const placed = new Set<string>();
+  for (const id of order) {
+    const item = byKey.get(id);
+    if (!item || placed.has(id)) continue;
+    ordered.push(item);
+    placed.add(id);
+  }
+  for (const item of items) {
+    const id = key(item);
+    if (!placed.has(id)) ordered.push(item);
+  }
+  return ordered;
+}
+
+function sameIds(left: string[], right: string[]): boolean {
+  return left.length === right.length && left.every((id, index) => id === right[index]);
+}
+
 export function parsePoseJourney(raw: unknown): PoseJourneyFile {
   const source = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const file: PoseJourneyFile = {};
@@ -193,13 +235,17 @@ export function parsePoseJourney(raw: unknown): PoseJourneyFile {
   if (source.goals && typeof source.goals === "object") file.goals = source.goals as PoseJourneyFile["goals"];
   if (Array.isArray(source.hiddenGoalIds)) file.hiddenGoalIds = idList(source.hiddenGoalIds);
   if (Array.isArray(source.extraGoals)) file.extraGoals = source.extraGoals as PoseJourneyFile["extraGoals"];
+  if (Array.isArray(source.goalOrder)) file.goalOrder = orderList(source.goalOrder);
   if (source.animals && typeof source.animals === "object") file.animals = source.animals as PoseJourneyFile["animals"];
   if (Array.isArray(source.hiddenAnimalIds)) file.hiddenAnimalIds = idList(source.hiddenAnimalIds);
   if (Array.isArray(source.extraAnimals)) file.extraAnimals = source.extraAnimals as PoseJourneyFile["extraAnimals"];
+  if (Array.isArray(source.animalOrder)) file.animalOrder = orderList(source.animalOrder);
   if (source.fences && typeof source.fences === "object") file.fences = source.fences as PoseJourneyFile["fences"];
   if (Array.isArray(source.hiddenFenceIds)) file.hiddenFenceIds = idList(source.hiddenFenceIds);
   if (Array.isArray(source.extraFences)) file.extraFences = source.extraFences as PoseJourneyFile["extraFences"];
+  if (Array.isArray(source.fenceOrder)) file.fenceOrder = orderList(source.fenceOrder);
   if (source.questions && typeof source.questions === "object") file.questions = source.questions as PoseJourneyFile["questions"];
+  if (Array.isArray(source.questionOrder)) file.questionOrder = orderList(source.questionOrder);
   if (typeof source.photoIntro === "string") file.photoIntro = source.photoIntro;
   if (typeof source.aerialTitle === "string") file.aerialTitle = source.aerialTitle;
   if (typeof source.aerialText === "string") file.aerialText = source.aerialText;
@@ -244,7 +290,11 @@ export function poseJourneyModel(file: PoseJourneyFile = {}): PoseJourneyModel {
     });
   }
   model.hiddenGoals = model.goals.filter((goal) => hiddenGoals.has(goal.id));
-  model.goals = model.goals.filter((goal) => !hiddenGoals.has(goal.id));
+  model.goals = applyOrder(
+    model.goals.filter((goal) => !hiddenGoals.has(goal.id)),
+    file.goalOrder,
+    (goal) => goal.id,
+  );
 
   const hiddenAnimals = new Set(file.hiddenAnimalIds ?? []);
   for (const animal of model.animals) {
@@ -268,7 +318,11 @@ export function poseJourneyModel(file: PoseJourneyFile = {}): PoseJourneyModel {
     });
   }
   model.hiddenAnimals = model.animals.filter((animal) => hiddenAnimals.has(animal.id));
-  model.animals = model.animals.filter((animal) => !hiddenAnimals.has(animal.id));
+  model.animals = applyOrder(
+    model.animals.filter((animal) => !hiddenAnimals.has(animal.id)),
+    file.animalOrder,
+    (animal) => animal.id,
+  );
 
   const hiddenFences = new Set(file.hiddenFenceIds ?? []);
   for (const fence of model.fences) {
@@ -298,7 +352,11 @@ export function poseJourneyModel(file: PoseJourneyFile = {}): PoseJourneyModel {
     });
   }
   model.hiddenFences = model.fences.filter((fence) => hiddenFences.has(fence.id));
-  model.fences = model.fences.filter((fence) => !hiddenFences.has(fence.id));
+  model.fences = applyOrder(
+    model.fences.filter((fence) => !hiddenFences.has(fence.id)),
+    file.fenceOrder,
+    (fence) => fence.id,
+  );
 
   for (const question of model.questions) {
     const override = file.questions?.[question.id];
@@ -314,7 +372,9 @@ export function poseJourneyModel(file: PoseJourneyFile = {}): PoseJourneyModel {
       if (!/^[a-z0-9-]{2,40}$/.test(value) || question.options.some((option) => option.value === value)) continue;
       question.options.push({ value, label: cleanText(extra.label, 80), builtin: false });
     }
+    question.options = applyOrder(question.options, orderList(override.optionOrder), (option) => option.value);
   }
+  model.questions = applyOrder(model.questions, file.questionOrder, (question) => question.id);
 
   if (file.photoIntro) model.photoIntro = cleanLines(file.photoIntro, 400) || model.photoIntro;
   if (file.aerialTitle) model.aerialTitle = cleanText(file.aerialTitle, 80) || model.aerialTitle;
@@ -371,6 +431,12 @@ export function toPoseJourneyFile(model: PoseJourneyModel): PoseJourneyFile {
   if (extraGoals.length > 0) file.extraGoals = extraGoals;
   const hiddenGoalIds = model.hiddenGoals.map((goal) => goal.id);
   if (hiddenGoalIds.length > 0) file.hiddenGoalIds = hiddenGoalIds;
+  const defaultGoalOrder = [
+    ...base.goals.filter((goal) => !hiddenGoalIds.includes(goal.id)).map((goal) => goal.id),
+    ...model.goals.filter((goal) => !goal.builtin).map((goal) => goal.id),
+  ];
+  const visibleGoalOrder = model.goals.map((goal) => goal.id);
+  if (!sameIds(visibleGoalOrder, defaultGoalOrder)) file.goalOrder = visibleGoalOrder;
 
   const animals: NonNullable<PoseJourneyFile["animals"]> = {};
   const extraAnimals: NonNullable<PoseJourneyFile["extraAnimals"]> = [];
@@ -394,6 +460,12 @@ export function toPoseJourneyFile(model: PoseJourneyModel): PoseJourneyFile {
   if (extraAnimals.length > 0) file.extraAnimals = extraAnimals;
   const hiddenAnimalIds = model.hiddenAnimals.map((animal) => animal.id);
   if (hiddenAnimalIds.length > 0) file.hiddenAnimalIds = hiddenAnimalIds;
+  const defaultAnimalOrder = [
+    ...base.animals.filter((animal) => !hiddenAnimalIds.includes(animal.id)).map((animal) => animal.id),
+    ...model.animals.filter((animal) => !animal.builtin).map((animal) => animal.id),
+  ];
+  const visibleAnimalOrder = model.animals.map((animal) => animal.id);
+  if (!sameIds(visibleAnimalOrder, defaultAnimalOrder)) file.animalOrder = visibleAnimalOrder;
 
   const fences: NonNullable<PoseJourneyFile["fences"]> = {};
   const extraFences: NonNullable<PoseJourneyFile["extraFences"]> = [];
@@ -422,6 +494,12 @@ export function toPoseJourneyFile(model: PoseJourneyModel): PoseJourneyFile {
   if (extraFences.length > 0) file.extraFences = extraFences;
   const hiddenFenceIds = model.hiddenFences.map((fence) => fence.id);
   if (hiddenFenceIds.length > 0) file.hiddenFenceIds = hiddenFenceIds;
+  const defaultFenceOrder = [
+    ...base.fences.filter((fence) => !hiddenFenceIds.includes(fence.id)).map((fence) => fence.id),
+    ...model.fences.filter((fence) => !fence.builtin).map((fence) => fence.id),
+  ];
+  const visibleFenceOrder = model.fences.map((fence) => fence.id);
+  if (!sameIds(visibleFenceOrder, defaultFenceOrder)) file.fenceOrder = visibleFenceOrder;
 
   const questions: NonNullable<PoseJourneyFile["questions"]> = {};
   for (const question of model.questions) {
@@ -447,12 +525,21 @@ export function toPoseJourneyFile(model: PoseJourneyModel): PoseJourneyFile {
     const extraOptions = question.options
       .filter((option) => !option.builtin)
       .map((option) => ({ value: option.value, label: cleanText(option.label, 80) }));
+    const defaultOptionOrder = [
+      ...origin.options.filter((option) => !hiddenOptions.includes(option.value)).map((option) => option.value),
+      ...extraOptions.map((option) => option.value),
+    ];
+    const visibleOptionOrder = question.options.map((option) => option.value);
     if (Object.keys(labels).length > 0) next.options = labels;
     if (hiddenOptions.length > 0) next.hiddenOptions = hiddenOptions;
     if (extraOptions.length > 0) next.extraOptions = extraOptions;
+    if (!sameIds(visibleOptionOrder, defaultOptionOrder)) next.optionOrder = visibleOptionOrder;
     if (Object.keys(next).length > 0) questions[question.id] = next;
   }
   if (Object.keys(questions).length > 0) file.questions = questions;
+  const defaultQuestionOrder = base.questions.map((question) => question.id);
+  const visibleQuestionOrder = model.questions.map((question) => question.id);
+  if (!sameIds(visibleQuestionOrder, defaultQuestionOrder)) file.questionOrder = visibleQuestionOrder;
 
   const photoIntro = cleanLines(model.photoIntro, 400);
   const aerialTitle = cleanText(model.aerialTitle, 80);

@@ -1,3 +1,4 @@
+import { legendLooksLikeFilename } from "@/lib/admin/photo-legend";
 import type { AdminGallery } from "@/lib/assets";
 
 export interface AdminPhoto {
@@ -58,6 +59,11 @@ export function PhotoGalleryEditor({ galleries, photos, onMove, onRemove, onAdd,
                           className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-2 py-1.5 text-sm text-bark"
                         />
                       </label>
+                      {legendLooksLikeFilename(image.alt) && (
+                        <p className="mt-1 text-xs text-terracotta">
+                          Cette légende ressemble à un nom de fichier. Elle est visible sur le site : réécrivez-la.
+                        </p>
+                      )}
                       <div className="mt-2 flex gap-1">
                         <button
                           type="button"

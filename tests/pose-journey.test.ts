@@ -4,7 +4,7 @@ import { applyImageOrders } from "@/lib/admin/images";
 import { galleryCanonicalSrcs, listAdminGalleries, resolvePoseFenceImages, storedPoseFenceImages } from "@/lib/assets";
 import { composeGallery, EMPTY_IMAGE_LIBRARY } from "@/lib/image-order";
 import { pdfDocumentsModel, toPdfDocumentsFile, visibleFields } from "@/lib/pdf-documents";
-import { poseFenceGalleryId, poseJourneyModel, toPoseJourneyFile } from "@/lib/pose-journey";
+import { parsePoseJourney, poseFenceGalleryId, poseJourneyModel, toPoseJourneyFile } from "@/lib/pose-journey";
 
 describe("parcours pose", () => {
   it("n'enregistre rien quand le parcours n'a pas changé", () => {
@@ -21,6 +21,48 @@ describe("parcours pose", () => {
     grillage!.asksHeight = false;
     const saved = poseJourneyModel(toPoseJourneyFile(model));
     expect(saved.fences.find((fence) => fence.id === "grillage")?.asksHeight).toBe(false);
+  });
+
+  it("enregistre l'ordre des questions, animaux, propositions et réponses", () => {
+    const model = poseJourneyModel();
+    const [firstGoal, secondGoal, ...restGoals] = model.goals;
+    const [firstAnimal, secondAnimal, ...restAnimals] = model.animals;
+    const [firstFence, secondFence, ...restFences] = model.fences;
+    const [firstQuestion, secondQuestion, ...restQuestions] = model.questions;
+    expect(firstGoal && secondGoal && firstAnimal && secondAnimal && firstFence && secondFence && firstQuestion && secondQuestion).toBeTruthy();
+    const question = firstQuestion!;
+    const [firstOption, secondOption, ...restOptions] = question.options;
+    expect(firstOption && secondOption).toBeTruthy();
+    const next = {
+      ...model,
+      goals: [secondGoal!, firstGoal!, ...restGoals],
+      animals: [secondAnimal!, firstAnimal!, ...restAnimals],
+      fences: [secondFence!, firstFence!, ...restFences],
+      questions: [
+        secondQuestion!,
+        { ...question, options: [secondOption!, firstOption!, ...restOptions] },
+        ...restQuestions,
+      ],
+    };
+    const saved = poseJourneyModel(parsePoseJourney(toPoseJourneyFile(next)));
+    expect(saved.goals.map((item) => item.id)).toEqual(next.goals.map((item) => item.id));
+    expect(saved.animals.map((item) => item.id)).toEqual(next.animals.map((item) => item.id));
+    expect(saved.fences.map((item) => item.id)).toEqual(next.fences.map((item) => item.id));
+    expect(saved.questions.map((item) => item.id)).toEqual(next.questions.map((item) => item.id));
+    expect(saved.questions[1]?.options.map((item) => item.value)).toEqual(next.questions[1]?.options.map((item) => item.value));
+    expect(toPoseJourneyFile(next).questionOrder?.[0]).toBe(secondQuestion!.id);
+  });
+
+  it("relit un ordre de questions dont l'identifiant contient une majuscule", () => {
+    const saved = poseJourneyModel(parsePoseJourney({
+      questionOrder: ["siteAccess", "hasBarriers", "terrainCleared", "slope"],
+    }));
+    expect(saved.questions.map((question) => question.id)).toEqual([
+      "siteAccess",
+      "hasBarriers",
+      "terrainCleared",
+      "slope",
+    ]);
   });
 
   it("retrouve les propositions liées à une question", () => {

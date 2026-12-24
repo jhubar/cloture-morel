@@ -111,6 +111,28 @@ describe("longueurs et diamètres", () => {
       "unité",
     ]);
     expect(next.categories[0].products[0].label).toBe("Piquets — 170 cm diamètre 8/10 cm");
+    expect(next.categories[0].products[0].photoKey).toBeUndefined();
+  });
+
+  it("ne recopie pas la clé photo sur une nouvelle longueur", () => {
+    const source = catalog();
+    source.categories[0].products[0].photoKey = "160 cm diamètre 8/10 cm";
+    const next = applyCatalogPatch(source, [], [], [
+      {
+        categoryId: "piquets",
+        article: "Piquets",
+        combinations: [
+          keep,
+          {
+            productId: "piquets-180-cm-diametre-8-10-cm",
+            longueur: "180",
+            diametre: "8/10",
+            templateProductId: "piquets-160-cm-diametre-8-10-cm",
+          },
+        ],
+      },
+    ]);
+    expect(next.categories[0].products[1].photoKey).toBeUndefined();
   });
 
   it("applique le prix saisi sur un diamètre ajouté", () => {

@@ -94,7 +94,10 @@ export function getProductDisplaySubtitle(product: Product): string | null {
 /** Conditionnement vendu (bobine, rouleau, palette…). */
 export function getProductConditionnement(product: Product): string | null {
   const value = product.details?.conditionnement?.trim();
-  return value || null;
+  if (value) return value;
+  const pack = product.details?.quantite_pack?.trim();
+  if (pack && !/^\d+$/.test(pack)) return pack;
+  return null;
 }
 
 /** Caractéristiques complémentaires (taille passage canadien, rouleau, palette…). */
