@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:45:55.757Z",
+  "generatedAt": "2026-12-24T06:57:48.648Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1086,7 +1086,11 @@
       "subParentTitle": null,
       "format": "outillage",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Découvrez notre gamme complète d'outillage spécialement conçue pour la réalisation de vos clôtures.",
+        "De l'outillage à main aux autoporteurs télécommandés, nous vous proposons des équipements adaptés à chaque étape de vos travaux.",
+        "Retrouvez tout le matériel nécessaire pour réaliser vos clôtures dans les meilleures conditions."
+      ],
       "products": [
         {
           "id": "outillage-et-accessoires-clotures-stockade-st315i-0",

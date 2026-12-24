@@ -803,6 +803,30 @@
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
+    ],
+    "outillage-et-accessoires-clotures::Carton de cartouches de gaz": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-carton-de-cartouches-de-ga/my17ehplssss.jpg",
+        "alt": "12 cartouches de gaz pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Cartouche de gaz": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-cartouche-de-gaz/my17e2wjwo6a.jpg",
+        "alt": "Cartouche de gaz pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Clames 33 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-33-mm/my17ailuizih.jpg",
+        "alt": "Clames 33 mm pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Clames 40 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
+        "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
+      }
     ]
   },
   "removed": {
@@ -859,6 +883,22 @@
     ],
     "grillage-a-mailles-progressives::8/80/15": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp"
+    ],
+    "outillage-et-accessoires-clotures::Carton de cartouches de gaz": [
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
+    ],
+    "outillage-et-accessoires-clotures::Cartouche de gaz": [
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
+    ],
+    "outillage-et-accessoires-clotures::Clames 33 mm": [
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
+    ],
+    "outillage-et-accessoires-clotures::Clames 40 mm": [
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
     ],
     "poteaux-en-bois-exotique-pour-barrieres-anglaises": [
       "/images/site/photos-materiaux/barrieres-en-bois/poteaux-en-bois-exotique-pour-barrieres-anglaises/2.webp"
@@ -1752,6 +1792,118 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel::location": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
+        "alt": "Enfonce-pieux thermique 50 CC"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/2.webp",
+        "alt": "Enfonce-pieux thermique 50 CC"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/3.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/4.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "materiel::stockade": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp",
+        "alt": "Image d'une Stockade ST315I"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/2.webp",
+        "alt": "Large stock de la marque stockade"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+        "alt": "Boite de consommables stockades"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
+        "alt": "La boîte comprend 1800 clames en 33 mm + 3 cartouches de gaz"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Adaptateur pour cornières métalliques": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/adaptateur-cornieres/1.webp",
+        "alt": "Adaptateur pour cornière métallique 50 x 50 mm en 5 mm épaisseur max"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Carton de cartouches de gaz": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-carton-de-cartouches-de-ga/my17ehplssss.jpg",
+        "alt": "12 cartouches de gaz pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Cartouche de gaz": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-cartouche-de-gaz/my17e2wjwo6a.jpg",
+        "alt": "Cartouche de gaz pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Clames 33 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-33-mm/my17ailuizih.jpg",
+        "alt": "Clames 33 mm pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Clames 40 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
+        "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Consommable ST 315I": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+        "alt": "Boite de consommables stockades"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
+        "alt": "La boîte comprend 1800 clames en 33 mm + 3 cartouches de gaz"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Easy Petrol Post Driver 50 CC": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
+        "alt": "Enfonce-pieux thermique 50 CC"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/2.webp",
+        "alt": "Enfonce-pieux thermique 50 CC"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/3.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/4.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
+        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Stockade ST315I": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp",
+        "alt": "Image d'une Stockade ST315I"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/2.webp",
+        "alt": "Large stock de la marque stockade"
       }
     ],
     "passage-canadien": [
