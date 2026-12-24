@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:11:25.592Z",
+  "generatedAt": "2026-12-24T08:24:13.990Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1259,7 +1259,11 @@
       "subParentTitle": null,
       "format": "ganivelles",
       "dualPricing": false,
-      "notes": [],
+      "notes": [
+        "Ganivelles en robiniers faux acacia par rouleaux de 10 mètres.",
+        "Plusieurs hauteurs de disponible.",
+        "Espacement entre les lattes standards de 4-5 cm mais possibilité d'avoir un autre espacement sur commande."
+      ],
       "products": [
         {
           "id": "ganivelles-en-robiniers-faux-acacia-h-50-cm-0",
@@ -1318,9 +1322,9 @@
         },
         {
           "id": "ganivelles-en-robiniers-faux-acacia-portillon-en-ganivelles-5",
-          "label": "Portillons — Portillon en ganivelles",
+          "label": "Portillons — H120 cm x 100 cm",
           "article": "Portillons",
-          "reference": "Portillon en ganivelles",
+          "reference": "H120 cm x 100 cm",
           "prixUnitaireHTVA": 135,
           "disponibilite": "En stock",
           "details": {
@@ -1329,9 +1333,9 @@
         },
         {
           "id": "ganivelles-en-robiniers-faux-acacia-portillon-en-ganivelles-6",
-          "label": "Portillons — Portillon en ganivelles",
+          "label": "Portillons — H120 x 200 cm",
           "article": "Portillons",
-          "reference": "Portillon en ganivelles",
+          "reference": "H120 x 200 cm",
           "prixUnitaireHTVA": 275,
           "disponibilite": "En stock",
           "details": {
@@ -1340,9 +1344,9 @@
         },
         {
           "id": "ganivelles-en-robiniers-faux-acacia-kit-quicaillerie-pour-portillons-7",
-          "label": "Portillons — Kit quicaillerie pour portillons",
+          "label": "Portillons — Kit quincailleries pour portillons",
           "article": "Portillons",
-          "reference": "Kit quicaillerie pour portillons",
+          "reference": "Kit quincailleries pour portillons",
           "prixUnitaireHTVA": 35,
           "disponibilite": "En stock",
           "details": {}
