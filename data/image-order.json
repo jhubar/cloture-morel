@@ -140,6 +140,10 @@
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my00g9w98brw.jpg",
       "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my018av1ijdr.jpg"
     ],
+    "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
+      "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
+      "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp"
+    ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp"
@@ -1595,6 +1599,16 @@
       {
         "src": "/images/admin/barrieres-fixes-en-7-tubes-h-120-cm-600-cm/my018av1ijdr.jpg",
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
+    "ganivelles-en-robiniers-faux-acacia::H.50 cm": [
+      {
+        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp",
+        "alt": "Ganivelle H.50 cm — récapitulatif"
+      },
+      {
+        "src": "/images/site/photos-materiaux/ganivelles/ganivelles/produit/1.webp",
+        "alt": "Ganivelle H.50 cm — photo produit"
       }
     ],
     "grillage-a-mailles-identiques::13/122/5": [
