@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:24:13.990Z",
+  "generatedAt": "2026-12-24T10:34:15.607Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1245,6 +1245,15 @@
           "article": "Gripple",
           "reference": "Pince de tension métallique",
           "prixUnitaireHTVA": 165.55,
+          "disponibilite": "En stock",
+          "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-120",
+          "label": "Enfonce pieux hydraulique / brise roche — HPV 120",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "HPV 120",
+          "prixUnitaireHTVA": 3500,
           "disponibilite": "En stock",
           "details": {}
         }
