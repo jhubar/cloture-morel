@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:30:50.153Z",
+  "generatedAt": "2026-12-28T11:32:06.212Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1379,7 +1379,8 @@
           "disponibilite": "En stock",
           "details": {
             "quantite_pack": "20",
-            "quantite_carton": "200"
+            "quantite_carton": "200",
+            "note": "Permet de démarrer ou de terminer une ligne avec du fil sur poteaux en bois ou en acier."
           }
         },
         {
@@ -1391,7 +1392,8 @@
           "disponibilite": "En stock",
           "details": {
             "quantite_pack": "10",
-            "quantite_carton": "140"
+            "quantite_carton": "140",
+            "note": "Permet de relier la fin d'une bobine de fil avec une nouvelle. Permet également d'être utiliser comme tendeurs grâce à la pince de tension gripple."
           }
         },
         {
@@ -1401,7 +1403,9 @@
           "reference": "Pince de tension métallique",
           "prixUnitaireHTVA": 165.55,
           "disponibilite": "En stock",
-          "details": {}
+          "details": {
+            "note": "Pince permettant d'utiliser les gripples médium et barbed comme tendeurs. Autant de force qu'une grue !"
+          }
         }
       ]
     },
