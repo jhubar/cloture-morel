@@ -1001,6 +1001,12 @@
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-200s/my73ddsactp4.jpg",
         "alt": "Enfonce pieux / brise roche VHD 200 S monté chez un client"
       }
+    ],
+    "outillage-et-accessoires-clotures::VHD 250S": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-250s/my73lxczds75.jpg",
+        "alt": "Enfonce pieux VHD 250 prêt à être livrer"
+      }
     ]
   },
   "removed": {
@@ -2433,6 +2439,12 @@
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-200s/my73ddsactp4.jpg",
         "alt": "Enfonce pieux / brise roche VHD 200 S monté chez un client"
+      }
+    ],
+    "outillage-et-accessoires-clotures::VHD 250S": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-250s/my73lxczds75.jpg",
+        "alt": "Enfonce pieux VHD 250 prêt à être livrer"
       }
     ],
     "passage-canadien": [
