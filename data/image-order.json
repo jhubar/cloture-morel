@@ -1088,6 +1088,24 @@
         "alt": "Réalisations de plusieurs dizaines de trous de fondations afin de retenir les terres des parterres"
       }
     ],
+    "materiel::materiel-terrassement": [
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2ob58vzx.jpg",
+        "alt": "Mise à niveau du sol"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2rw87xxj.jpg",
+        "alt": "Réalisation de tranchées"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2xm9bv1j.jpg",
+        "alt": "Création de mares"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l3ww5hamu.jpg",
+        "alt": "Lame de nivellement en Hardox sur relevage avant de tracteur"
+      }
+    ],
     "materiel::pelle-foresterie": [
       {
         "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
@@ -2698,6 +2716,24 @@
       {
         "src": "/images/admin/materiel-materiel-tarrieres/my7k237ivg0c.jpg",
         "alt": "Réalisations de plusieurs dizaines de trous de fondations afin de retenir les terres des parterres"
+      }
+    ],
+    "materiel::materiel-terrassement": [
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2ob58vzx.jpg",
+        "alt": "Mise à niveau du sol"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2rw87xxj.jpg",
+        "alt": "Réalisation de tranchées"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l2xm9bv1j.jpg",
+        "alt": "Création de mares"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7l3ww5hamu.jpg",
+        "alt": "Lame de nivellement en Hardox sur relevage avant de tracteur"
       }
     ],
     "materiel::pelle-foresterie": [
