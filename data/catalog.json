@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T13:02:53.345Z",
+  "generatedAt": "2026-12-28T13:04:32.021Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1377,7 +1377,7 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Clous d'ancrages permettant la fixation d'équerres et structures métalliques évitant de visser",
-            "conditionnement": "1 carton de 1250 + cartouches de gaz"
+            "conditionnement": "1 carton de 1250 clous + cartouches de gaz"
           },
           "photoKey": "Consommables clous structures métalliques 4.00 x 35 mm"
         },
