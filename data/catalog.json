@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:15:07.397Z",
+  "generatedAt": "2026-12-28T09:23:24.942Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1262,6 +1262,17 @@
           "prixUnitaireHTVA": 165.55,
           "disponibilite": "En stock",
           "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-151",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "HPV 151",
+          "label": "Enfonce pieux hydraulique / brise roche — HPV 151",
+          "prixUnitaireHTVA": 4250,
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Enfonce pieux / brise roche pour pelle de 2-3 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
+          }
         }
       ]
     },
