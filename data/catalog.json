@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:36:07.549Z",
+  "generatedAt": "2026-12-28T10:40:50.772Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1099,7 +1099,9 @@
           "reference": "Pour mini pelles et autres",
           "prixUnitaireHTVA": 7500,
           "disponibilite": "Sur commande",
-          "details": {}
+          "details": {
+            "note": "Dérouleuse de grillage avec correcteur de dévers entièrement galvanisée pouvant être montée sur pelles allant de 2,5 - 15 T"
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-90s",
