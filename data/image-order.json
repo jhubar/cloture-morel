@@ -174,6 +174,7 @@
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
     "materiel::autoporteur": [
+      "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
@@ -966,6 +967,12 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel::autoporteur": [
+      {
+        "src": "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
+        "alt": "Chantier réalisé seul"
       }
     ],
     "materiel::enfonce-pieux-hydraulique": [
@@ -2377,6 +2384,10 @@
       }
     ],
     "materiel::autoporteur": [
+      {
+        "src": "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
+        "alt": "Chantier réalisé seul"
+      },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
         "alt": "Tarrière / enfonce pieux / rock spike / auto level"
