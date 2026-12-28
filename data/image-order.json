@@ -986,6 +986,12 @@
         "alt": "Enfonce-pieux thermique 50 cc"
       }
     ],
+    "materiel::location": [
+      {
+        "src": "/images/admin/materiel-location/my7kq3sp0lit.jpg",
+        "alt": "Location avec ou sans opérateur de l'ensemble de notre matériel"
+      }
+    ],
     "materiel::materiel-broyage": [
       {
         "src": "/images/admin/materiel-materiel-broyage/my7imxvrytkn.jpg",
@@ -1454,6 +1460,13 @@
     "materiel::derouleuses": [
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
+    ],
+    "materiel::location": [
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/3.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp"
     ],
     "materiel::pelle-foresterie": [
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/1.webp",
@@ -2515,6 +2528,20 @@
         "alt": "Polyvalence même en travaillant seul"
       }
     ],
+    "materiel::deneigement": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/deneigement/1.webp",
+        "alt": "Lame frontale de 3 mètres"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/deneigement/2.webp",
+        "alt": "Semoir à sel avec débit proportionnel à l'avancement (DPA)"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/deneigement/3.webp",
+        "alt": "Déneigement de parking"
+      }
+    ],
     "materiel::derouleuses": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
@@ -2573,24 +2600,8 @@
     ],
     "materiel::location": [
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
-        "alt": "Enfonce-pieux thermique 50 CC"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/2.webp",
-        "alt": "Enfonce-pieux thermique 50 CC"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/3.webp",
-        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/4.webp",
-        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
-        "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+        "src": "/images/admin/materiel-location/my7kq3sp0lit.jpg",
+        "alt": "Location avec ou sans opérateur de l'ensemble de notre matériel"
       }
     ],
     "materiel::materiel-broyage": [
