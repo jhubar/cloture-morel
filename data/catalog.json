@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:32:06.212Z",
+  "generatedAt": "2026-12-28T11:38:33.230Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1405,6 +1405,17 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Pince permettant d'utiliser les gripples médium et barbed comme tendeurs. Autant de force qu'une grue !"
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-gripple-pince-coupante-pour-cables-de-1-5-a-4",
+          "article": "Gripple",
+          "reference": "Pince coupante pour câbles de 1,5 à 4 mm",
+          "label": "Gripple — Pince coupante pour câbles de 1,5 à 4 mm",
+          "prixUnitaireHTVA": 39.33,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Pince idéal pour couper les fils galvanisés facilement grâce au ressort d'ouverture sans devoir forcer"
           }
         }
       ]
