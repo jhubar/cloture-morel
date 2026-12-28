@@ -923,6 +923,12 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel::pelle-foresterie": [
+      {
+        "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
+        "alt": "Pelles à l'enfoncement de pieux de 4,5 mètres pour un enclos pour les ours"
+      }
+    ],
     "outillage-et-accessoires-clotures::Adapté pour bull et chargeur de tracteur": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-adapt-pour-bull-et-chargeu/my74pryh1avb.jpg",
@@ -1229,6 +1235,14 @@
     ],
     "grillage-a-mailles-progressives::8/80/15": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp"
+    ],
+    "materiel::pelle-foresterie": [
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/3.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/6.webp"
     ],
     "outillage-et-accessoires-clotures::Carton de cartouches de gaz": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
@@ -2302,6 +2316,20 @@
         "alt": "Dérouleuse de grillage — vue 11"
       }
     ],
+    "materiel::enfonce-pieux-hydraulique": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/1.webp",
+        "alt": "Enfonce-pieux hydraulique avec attelage déporté"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/2.webp",
+        "alt": "Enfonce-pieu hydraulique pour chantier RESA de 25 km"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/3.webp",
+        "alt": "Enfonce-pieux mécanique sur notre porte outils télécommandé"
+      }
+    ],
     "materiel::location": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/1.webp",
@@ -2322,6 +2350,12 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
         "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "materiel::pelle-foresterie": [
+      {
+        "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
+        "alt": "Pelles à l'enfoncement de pieux de 4,5 mètres pour un enclos pour les ours"
       }
     ],
     "materiel::stockade": [
