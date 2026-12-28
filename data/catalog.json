@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:11:21.939Z",
+  "generatedAt": "2026-12-28T11:11:59.094Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1110,7 +1110,7 @@
           "reference": "VHD 90S",
           "label": "Enfonce pieux hydraulique / brise roche — VHD 90S",
           "prixUnitaireHTVA": 3350,
-          "disponibilite": "En stock",
+          "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 0,75 - 2 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
           }
