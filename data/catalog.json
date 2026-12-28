@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:21:12.451Z",
+  "generatedAt": "2026-12-28T11:24:09.402Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1246,6 +1246,15 @@
           "details": {}
         },
         {
+          "id": "outillage-et-accessoires-clotures-protech-evo-6",
+          "label": "Autoporteur télécommandé — Protech Evo",
+          "article": "Autoporteur télécommandé",
+          "reference": "Protech Evo",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {}
+        },
+        {
           "id": "outillage-et-accessoires-clotures-easy-petrol-post-driver-50-cc-2",
           "label": "Enfonce pieux thermique — Easy Petrol Post Driver 50 CC",
           "article": "Enfonce pieux thermique",
@@ -1376,15 +1385,6 @@
           "reference": "Pince de tension métallique",
           "prixUnitaireHTVA": 165.55,
           "disponibilite": "En stock",
-          "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-protech-evo-6",
-          "label": "Autoporteur télécommandé — Protech Evo",
-          "article": "Autoporteur télécommandé",
-          "reference": "Protech Evo",
-          "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
           "details": {}
         }
       ]
