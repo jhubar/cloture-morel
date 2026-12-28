@@ -173,6 +173,16 @@
       "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
+    "materiel::autoporteur": [
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp"
+    ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp"
@@ -969,7 +979,7 @@
     ],
     "outillage-et-accessoires-clotures::Clames 40 mm": [
       {
-        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my7cuf9ibmzs.jpg",
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
       }
     ],
@@ -2238,16 +2248,16 @@
     ],
     "materiel::autoporteur": [
       {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
+        "alt": "Tarrière / enfonce pieux / rock spike / auto level"
+      },
+      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
         "alt": "Autoporteur télécommandé avec une panoplie d'outils nécessaires à la réalisation des clôtures"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
         "alt": "Dérouleuse de barbelé montée sur une protech evo 220 B"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
-        "alt": "Tarrière / enfonce pieux / rock spike / auto level"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
@@ -2422,7 +2432,7 @@
     ],
     "outillage-et-accessoires-clotures::Clames 40 mm": [
       {
-        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg",
+        "src": "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my7cuf9ibmzs.jpg",
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
       }
     ],
