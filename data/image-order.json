@@ -986,6 +986,40 @@
         "alt": "Enfonce-pieux thermique 50 cc"
       }
     ],
+    "materiel::materiel-broyage": [
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imxvrytkn.jpg",
+        "alt": "Broyage de branches"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imjt6k0cf.jpg",
+        "alt": "Broyage de haies"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7ilv9tl9a6.jpg",
+        "alt": "Gyrobroyage de ronces"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imrkdeeqw.jpg",
+        "alt": "Remise en état d'une parcelle agricole"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7iwqv0tt73.jpg",
+        "alt": "Entretien de haies"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j43jc5btn.jpg",
+        "alt": "Réalisation de nailles de chasse"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j50pvlcv4.jpg",
+        "alt": "Nettoyage de bords de champs"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j5d2nvqot.jpg",
+        "alt": "Remise en état d'un terrain abandonné"
+      }
+    ],
     "materiel::materiel-cisaille-forestiere": [
       {
         "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7h4378uisw.jpg",
@@ -2527,6 +2561,40 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
         "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "materiel::materiel-broyage": [
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imxvrytkn.jpg",
+        "alt": "Broyage de branches"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imjt6k0cf.jpg",
+        "alt": "Broyage de haies"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7ilv9tl9a6.jpg",
+        "alt": "Gyrobroyage de ronces"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7imrkdeeqw.jpg",
+        "alt": "Remise en état d'une parcelle agricole"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7iwqv0tt73.jpg",
+        "alt": "Entretien de haies"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j43jc5btn.jpg",
+        "alt": "Réalisation de nailles de chasse"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j50pvlcv4.jpg",
+        "alt": "Nettoyage de bords de champs"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-broyage/my7j5d2nvqot.jpg",
+        "alt": "Remise en état d'un terrain abandonné"
       }
     ],
     "materiel::materiel-cisaille-forestiere": [
