@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:19:44.418Z",
+  "generatedAt": "2026-12-28T12:24:17.572Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1359,9 +1359,9 @@
         },
         {
           "id": "outillage-et-accessoires-clotures-cloueuse-paslode-paslode-combi-xi",
-          "article": "Cloueuse paslode",
+          "article": "Cloueur paslode",
           "reference": "Paslode Combi XI",
-          "label": "Cloueuse paslode — Paslode Combi XI",
+          "label": "Cloueur paslode — Paslode Combi XI",
           "prixUnitaireHTVA": 990,
           "disponibilite": "En stock",
           "details": {
