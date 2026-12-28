@@ -194,6 +194,12 @@
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp"
     ],
+    "materiel::enfonce-pieux-hydraulique": [
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/3.webp",
+      "/images/admin/materiel-enfonce-pieux-hydraulique/my7czr0sj85d.jpg"
+    ],
     "materiel::stockade": [
       "/images/admin/materiel-stockade/my7e7c4xhdfp.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp",
@@ -2457,12 +2463,12 @@
     ],
     "materiel::enfonce-pieux-hydraulique": [
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/1.webp",
-        "alt": "Enfonce-pieux hydraulique avec attelage déporté"
-      },
-      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/2.webp",
         "alt": "Enfonce-pieux hydraulique pour chantier RESA de 25 km"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/1.webp",
+        "alt": "Enfonce-pieux hydraulique avec attelage déporté"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/3.webp",
