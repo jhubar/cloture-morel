@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:03:06.647Z",
+  "generatedAt": "2026-12-28T10:04:49.009Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1142,7 +1142,7 @@
           "reference": "VHD 250S",
           "label": "Enfonce pieux hydraulique / brise roche — VHD 250S",
           "prixUnitaireHTVA": 5650,
-          "disponibilite": "En stock",
+          "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 4-5,5 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
           }
@@ -1153,7 +1153,7 @@
           "reference": "VHD 333S",
           "label": "Enfonce pieux hydraulique / brise roche — VHD 333S",
           "prixUnitaireHTVA": 6050,
-          "disponibilite": "En stock",
+          "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 5,5-6,5 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
           }
