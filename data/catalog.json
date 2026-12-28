@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:12:17.358Z",
+  "generatedAt": "2026-12-28T10:18:51.160Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1102,6 +1102,17 @@
           "details": {}
         },
         {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-90s",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "VHD 90S",
+          "label": "Enfonce pieux hydraulique / brise roche — VHD 90S",
+          "prixUnitaireHTVA": 3350,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Enfonce pieux / brise roche pour pelle de 0,75 - 2 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
+          }
+        },
+        {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-120",
           "label": "Enfonce pieux hydraulique / brise roche — VHD 120S",
           "article": "Enfonce pieux hydraulique / brise roche",
@@ -1156,6 +1167,17 @@
           "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 5,5-6,5 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-450s",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "VHD 450S",
+          "label": "Enfonce pieux hydraulique / brise roche — VHD 450S",
+          "prixUnitaireHTVA": 7050,
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Enfonce pieux / brise roche pour pelle de 6,5-10 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
           }
         },
         {
@@ -1308,17 +1330,6 @@
           "prixUnitaireHTVA": 165.55,
           "disponibilite": "En stock",
           "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-450s",
-          "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "VHD 450S",
-          "label": "Enfonce pieux hydraulique / brise roche — VHD 450S",
-          "prixUnitaireHTVA": 7050,
-          "disponibilite": "Sur commande",
-          "details": {
-            "note": "Enfonce pieux / brise roche pour pelle de 6,5-10 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
-          }
         }
       ]
     },

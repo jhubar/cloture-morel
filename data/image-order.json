@@ -955,21 +955,21 @@
     "outillage-et-accessoires-clotures::HPV 120": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-120/my728avi53v4.jpg",
-        "alt": "Enfonce pieux HPV 120 à l'utilisation"
+        "alt": "Enfonce pieux VHD 120 à l'utilisation"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-120/my721kjjj7py.jpg",
-        "alt": "Enfonce pieux HPV 120 prêt à être livré"
+        "alt": "Enfonce pieux VHD 120 prêt à être livré"
       }
     ],
     "outillage-et-accessoires-clotures::HPV 151": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-151/my72sar6ya1i.jpg",
-        "alt": "Enfonce pieux HPV 151 avant préparation"
+        "alt": "Enfonce pieux VHD 151 avant préparation"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-151/my72sdi6amy2.jpg",
-        "alt": "Enfonce pieux HPV 151 prêt en montage chez notre client"
+        "alt": "Enfonce pieux VHD 151 prêt en montage chez notre client"
       }
     ],
     "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
@@ -999,7 +999,7 @@
     "outillage-et-accessoires-clotures::VHD 200S": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-200s/my73ddsactp4.jpg",
-        "alt": "Enfonce pieux / brise roche VHD 200 S monté chez un client"
+        "alt": "Enfonce pieux / brise roche VHD 200 monté chez un client"
       }
     ],
     "outillage-et-accessoires-clotures::VHD 250S": [
@@ -1011,7 +1011,7 @@
     "outillage-et-accessoires-clotures::VHD 333S": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-333s/my749et18tzn.jpg",
-        "alt": "VHD 333S"
+        "alt": "Enfonce pieux / brise roche 333"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-333s/my741n4yu7pr.jpg",
@@ -1026,6 +1026,16 @@
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-450s/my74b0weucgg.jpg",
         "alt": "Image illustrant les nombreux modèles de brises roches/enfonce pieux"
+      }
+    ],
+    "outillage-et-accessoires-clotures::VHD 90S": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-90s/my74gyj2rmr0.jpg",
+        "alt": "Enfonce pieux VHD 90S monté sur pelle de 800 kg"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-90s/my74h2bgxfyb.jpg",
+        "alt": "Enfonce pieux VHD 90S en version brise roche monté sur pelle de 800 kg"
       }
     ]
   },
@@ -2338,21 +2348,21 @@
     "outillage-et-accessoires-clotures::HPV 120": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-120/my728avi53v4.jpg",
-        "alt": "Enfonce pieux HPV 120 à l'utilisation"
+        "alt": "Enfonce pieux VHD 120 à l'utilisation"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-120/my721kjjj7py.jpg",
-        "alt": "Enfonce pieux HPV 120 prêt à être livré"
+        "alt": "Enfonce pieux VHD 120 prêt à être livré"
       }
     ],
     "outillage-et-accessoires-clotures::HPV 151": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-151/my72sar6ya1i.jpg",
-        "alt": "Enfonce pieux HPV 151 avant préparation"
+        "alt": "Enfonce pieux VHD 151 avant préparation"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-hpv-151/my72sdi6amy2.jpg",
-        "alt": "Enfonce pieux HPV 151 prêt en montage chez notre client"
+        "alt": "Enfonce pieux VHD 151 prêt en montage chez notre client"
       }
     ],
     "outillage-et-accessoires-clotures::Pince de tension métallique": [
@@ -2458,7 +2468,7 @@
     "outillage-et-accessoires-clotures::VHD 200S": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-200s/my73ddsactp4.jpg",
-        "alt": "Enfonce pieux / brise roche VHD 200 S monté chez un client"
+        "alt": "Enfonce pieux / brise roche VHD 200 monté chez un client"
       }
     ],
     "outillage-et-accessoires-clotures::VHD 250S": [
@@ -2470,7 +2480,7 @@
     "outillage-et-accessoires-clotures::VHD 333S": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-333s/my749et18tzn.jpg",
-        "alt": "VHD 333S"
+        "alt": "Enfonce pieux / brise roche 333"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-333s/my741n4yu7pr.jpg",
@@ -2485,6 +2495,16 @@
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-vhd-450s/my74b0weucgg.jpg",
         "alt": "Image illustrant les nombreux modèles de brises roches/enfonce pieux"
+      }
+    ],
+    "outillage-et-accessoires-clotures::VHD 90S": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-90s/my74gyj2rmr0.jpg",
+        "alt": "Enfonce pieux VHD 90S monté sur pelle de 800 kg"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-vhd-90s/my74h2bgxfyb.jpg",
+        "alt": "Enfonce pieux VHD 90S en version brise roche monté sur pelle de 800 kg"
       }
     ],
     "passage-canadien": [
