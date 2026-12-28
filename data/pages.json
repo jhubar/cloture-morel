@@ -31,6 +31,7 @@
     "materiel-tarrieres",
     "materiel-cisaille-forestiere",
     "materiel-broyage",
+    "materiel-pinces-de-manutention",
     "transport",
     "preparation-chantier",
     "deneigement",
@@ -53,6 +54,11 @@
       "id": "materiel-broyage",
       "title": "Broyage",
       "text": "Nous disposons de plusieurs broyeurs adaptés à une grande variété de travaux, en fonction du type de végétation, de la configuration du terrain et du résultat souhaité.\nNous réalisons le débroussaillage et la remise en état de terrains en friche, l'entretien et le nettoyage de parcelles, le broyage de végétation et de broussailles, la création et l'entretien de chemins ainsi que l'entretien des haies.\nNous réalisons le broyage de branches jusque 30 cm de diamètre.\nNos équipements, montés sur pelles ou tracteurs, nous permettent de nous adapter aux contraintes d'accès et à la nature de chaque chantier."
+    },
+    {
+      "id": "materiel-pinces-de-manutention",
+      "title": "Pinces de manutention",
+      "text": "Nous disposons d'une large gamme de pinces de manutention montées sur nos pelles, adaptées aux différents types de travaux et de matériaux à manipuler.\nDe la pince à doigts forestière à la pince de tri de démolition, nous possédons l'équipement adapté à chaque situation afin de garantir un travail efficace.\nToutes nos pinces sont équipées d'un rotor hydraulique offrant une rotation à 360 °."
     }
   ]
 }

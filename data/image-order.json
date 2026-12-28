@@ -1038,6 +1038,28 @@
         "alt": "Vue de la cabine"
       }
     ],
+    "materiel::materiel-pinces-de-manutention": [
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jraes8lg4.jpg",
+        "alt": "Pinces en milieu forestier"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jrue1bkyz.jpg",
+        "alt": "Démontage de clôtures"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jsf0g2b5x.jpg",
+        "alt": "Mise en tas de troncs"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jtfqpn4xd.jpg",
+        "alt": "Disposition de piquets"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jyjzomklk.jpg",
+        "alt": "Enlèvements de blocs et poteaux en béton"
+      }
+    ],
     "materiel::materiel-tarrieres": [
       {
         "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
@@ -2617,6 +2639,28 @@
       {
         "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7jen5or20e.jpg",
         "alt": "Vue de la cabine"
+      }
+    ],
+    "materiel::materiel-pinces-de-manutention": [
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jraes8lg4.jpg",
+        "alt": "Pinces en milieu forestier"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jrue1bkyz.jpg",
+        "alt": "Démontage de clôtures"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jsf0g2b5x.jpg",
+        "alt": "Mise en tas de troncs"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jtfqpn4xd.jpg",
+        "alt": "Disposition de piquets"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-pinces-de-manutention/my7jyjzomklk.jpg",
+        "alt": "Enlèvements de blocs et poteaux en béton"
       }
     ],
     "materiel::materiel-tarrieres": [
