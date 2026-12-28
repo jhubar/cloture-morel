@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:38:33.230Z",
+  "generatedAt": "2026-12-28T11:41:37.550Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1416,6 +1416,17 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Pince idéal pour couper les fils galvanisés facilement grâce au ressort d'ouverture sans devoir forcer"
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-gripple-pince-coupante-pour-cables-de-4-a-6-mm",
+          "article": "Gripple",
+          "reference": "Pince coupante pour câbles de 4 à 6 mm",
+          "label": "Gripple — Pince coupante pour câbles de 4 à 6 mm",
+          "prixUnitaireHTVA": 75.92,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Pince idéal pour couper les gros câbles sans devoir forcer grâce aux grands bras de levier"
           }
         }
       ]

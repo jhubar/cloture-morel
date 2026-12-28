@@ -1016,6 +1016,16 @@
         "alt": "Pince ouverte"
       }
     ],
+    "outillage-et-accessoires-clotures::Pince coupante pour câbles de 4 à 6 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pince-coupante-pour-c-bles/my77i76i55bq.jpg",
+        "alt": "Pince fermée"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pince-coupante-pour-c-bles/my77i74zqhgb.jpg",
+        "alt": "Pince ouverte"
+      }
+    ],
     "outillage-et-accessoires-clotures::Pour chargeur et tracteur": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-pour-chargeur-et-tracteur/my76eakyxh7o.jpg",
@@ -2466,6 +2476,16 @@
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-pince-coupante-pour-c-bles/my77ed10ep26.jpg",
+        "alt": "Pince ouverte"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Pince coupante pour câbles de 4 à 6 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pince-coupante-pour-c-bles/my77i76i55bq.jpg",
+        "alt": "Pince fermée"
+      },
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-pince-coupante-pour-c-bles/my77i74zqhgb.jpg",
         "alt": "Pince ouverte"
       }
     ],
