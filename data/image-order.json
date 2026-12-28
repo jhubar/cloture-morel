@@ -194,6 +194,13 @@
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp"
     ],
+    "materiel::stockade": [
+      "/images/admin/materiel-stockade/my7e7c4xhdfp.jpg",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp"
+    ],
     "materiel::transport": [
       "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/1.webp",
       "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
@@ -972,6 +979,12 @@
       {
         "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
         "alt": "Pelles à l'enfoncement de pieux de 4,5 mètres pour un enclos pour les ours"
+      }
+    ],
+    "materiel::stockade": [
+      {
+        "src": "/images/admin/materiel-stockade/my7e7c4xhdfp.jpg",
+        "alt": "Clamage et non agrafage du grillage"
       }
     ],
     "materiel::transport": [
@@ -2480,6 +2493,10 @@
       }
     ],
     "materiel::stockade": [
+      {
+        "src": "/images/admin/materiel-stockade/my7e7c4xhdfp.jpg",
+        "alt": "Clamage et non agrafage du grillage"
+      },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp",
         "alt": "Image d'une clameuse Stockade ST315I"
