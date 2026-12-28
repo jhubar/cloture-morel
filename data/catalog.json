@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:40:50.772Z",
+  "generatedAt": "2026-12-28T11:11:21.939Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1094,14 +1094,15 @@
       "products": [
         {
           "id": "outillage-et-accessoires-clotures-pour-mini-pelles-et-autres-4",
-          "label": "Dérouleuse de grillage — Pour mini pelles et autres",
+          "label": "Dérouleuse de grillage — Pour pelles",
           "article": "Dérouleuse de grillage",
-          "reference": "Pour mini pelles et autres",
+          "reference": "Pour pelles",
           "prixUnitaireHTVA": 7500,
           "disponibilite": "Sur commande",
           "details": {
             "note": "Dérouleuse de grillage avec correcteur de dévers entièrement galvanisée pouvant être montée sur pelles allant de 2,5 - 15 T"
-          }
+          },
+          "photoKey": "Pour mini pelles et autres"
         },
         {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-90s",
@@ -1363,6 +1364,17 @@
           "prixUnitaireHTVA": 100,
           "disponibilite": "Sur commande",
           "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-derouleuse-de-grillage-pour-chargeur-et-tracte",
+          "article": "Dérouleuse de grillage",
+          "reference": "Pour chargeur et tracteur",
+          "label": "Dérouleuse de grillage — Pour chargeur et tracteur",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Dérouleuse de grillage adaptée pour chargeur et tracteur. Entièrement personnalisable."
+          }
         }
       ]
     },
