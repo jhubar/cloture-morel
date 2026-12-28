@@ -986,6 +986,20 @@
         "alt": "Enfonce-pieux thermique 50 cc"
       }
     ],
+    "materiel::materiel-cisaille-forestiere": [
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7h4378uisw.jpg",
+        "alt": "Déboisement"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7hml7j9n9b.jpg",
+        "alt": "Elagage"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7hmpft7m56.jpg",
+        "alt": "Abattage sécurisé"
+      }
+    ],
     "materiel::materiel-tarrieres": [
       {
         "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
@@ -2513,6 +2527,20 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
         "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "materiel::materiel-cisaille-forestiere": [
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7h4378uisw.jpg",
+        "alt": "Déboisement"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7hml7j9n9b.jpg",
+        "alt": "Elagage"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-cisaille-forestiere/my7hmpft7m56.jpg",
+        "alt": "Abattage sécurisé"
       }
     ],
     "materiel::materiel-tarrieres": [

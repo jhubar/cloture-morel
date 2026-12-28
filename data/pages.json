@@ -29,6 +29,7 @@
     "enfonce-pieux-hydraulique",
     "derouleuses",
     "materiel-tarrieres",
+    "materiel-cisaille-forestiere",
     "transport",
     "preparation-chantier",
     "deneigement",
@@ -41,6 +42,11 @@
       "id": "materiel-tarrieres",
       "title": "Tarrières",
       "text": "Nous proposons différentes tarières équipées de mèches adaptées à tous types de sols, du plus meuble au plus compact.\nPour les terrains extrêmement rocheux, nous disposons également de mèche en tungstène, avec des diamètre allant de 100 à 600 mm.\nNos tarières sont conçues pour être montées sur notre porteur télécommandé et nos pelles, garantissant une utilisation pratique et efficace.\nNous réalisons tous types de forage circulaires, avec une profondeur pouvant atteindre 120 cm, selon la nature du terrain."
+    },
+    {
+      "id": "materiel-cisaille-forestiere",
+      "title": "Cisaille forestière",
+      "text": "Notre cisaille forestière TMK 300 est conçue pour faciliter et optimiser les travaux d'abattage. Elle permet de couper des arbres jusqu'à 30 cm de diamètre, tout en offrant une excellente efficacité sur le terrain.\nEquipée d'un doigt récolteur, elle permet de saisir et de couper plusieurs petits arbres en une seule opération. Cette fonctionnalité évite les mouvements inutiles de la grue, réduit rotations et permet ainsi de gagner un temps précieux sur chaque chantier.\nParticulièrement adaptée aux travaux de déboisement, d'entretien des terrains et aux interventions dans les zones difficiles d'accès, elle constitue également une solution idéale lorsque l'abattage manuel présente des risques pour les opérateurs."
     }
   ]
 }
