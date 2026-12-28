@@ -219,6 +219,7 @@
       "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19xh2zjov5.jpg"
     ],
     "outillage-et-accessoires-clotures::Stockade ST315I": [
+      "/images/admin/outillage-et-accessoires-clotures-stockade-st315i/my79hsxfrr71.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/1.webp"
     ],
@@ -1104,6 +1105,12 @@
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-protech-evo/my18naej9umt.jpg",
         "alt": "Chenilles extensibles en largeur pour une meilleure stabilité au sol"
+      }
+    ],
+    "outillage-et-accessoires-clotures::Stockade ST315I": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-stockade-st315i/my79hsxfrr71.jpg",
+        "alt": "Utilisation sur bois dur tel que des poteaux en robiniers faux acacia"
       }
     ],
     "outillage-et-accessoires-clotures::VHD 200S": [
@@ -2676,6 +2683,10 @@
       }
     ],
     "outillage-et-accessoires-clotures::Stockade ST315I": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-stockade-st315i/my79hsxfrr71.jpg",
+        "alt": "Utilisation sur bois dur tel que des poteaux en robiniers faux acacia"
+      },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/st-315i/2.webp",
         "alt": "Large stock de la marque stockade"
