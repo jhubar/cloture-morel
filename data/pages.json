@@ -1,11 +1,11 @@
 {
   "materiel": {
-    "autoporteur": {
-      "text": "Notre autoporteur télécommandé est la machine phare pour l'enfoncement de pieux en terrain difficile. Puissant, précis et autonome, il intervient sur les grands chantiers là où les machines classiques peinent à accéder.\nGrâce à son rock spike, aucun sol ne lui résiste en terme d'enfoncement."
-    },
     "pelle-foresterie": {
       "title": "Pelles forestières de 6,5 tonnes",
-      "text": "Pelle mécanique professionnelle équipée pour les travaux forestiers et la préparation de chantier. Blindée et protégée pour intervenir en milieu exigeant, y compris sur terrains sensibles.\nPelles équipés de patins en hardox anti déchenillement + chenilles métalliques et surpatins en caoutchouc."
+      "text": "Pelles équipées d'une panoplie d'accessoires. Blindées et protégées pour intervenir en milieu exigeant, y compris sur terrains sensibles.\nPelles équipés de patins en hardox anti déchenillement + chenilles métalliques et surpatins en caoutchouc."
+    },
+    "autoporteur": {
+      "text": "Notre autoporteur télécommandé est la machine phare pour l'enfoncement de pieux en terrain difficile. Puissant, précis et autonome, il intervient sur les grands chantiers là où les machines classiques peinent à accéder.\nGrâce à son rock spike, aucun sol ne lui résiste en terme d'enfoncement."
     },
     "enfonce-pieux-hydraulique": {
       "title": "Enfonce-pieux hydraulique / enfonce-pieux mécanique / enfonce-pieux thermique",
@@ -18,5 +18,17 @@
     "preparation-chantier": {
       "title": "Travaux autres et/ou préparations de chantiers"
     }
-  }
+  },
+  "materielOrder": [
+    "pelle-foresterie",
+    "autoporteur",
+    "enfonce-pieux-hydraulique",
+    "derouleuses",
+    "stockade",
+    "transport",
+    "preparation-chantier",
+    "deneigement",
+    "location",
+    "atelier"
+  ]
 }

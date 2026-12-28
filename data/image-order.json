@@ -179,7 +179,6 @@
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
-      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp"
     ],
@@ -1340,6 +1339,9 @@
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp"
     ],
+    "materiel::autoporteur": [
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp"
+    ],
     "materiel::derouleuses": [
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
@@ -2394,10 +2396,6 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
         "alt": "Dérouleuse de grillage télécommandée"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp",
-        "alt": "Enfonce pieux adapté à toutes les têtes de piquets"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
