@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:32:24.953Z",
+  "generatedAt": "2026-12-28T10:36:07.549Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1352,6 +1352,15 @@
           "details": {
             "note": "Montage d'une pince afin de faciliter la manutention sur le dessus des enfonces pieux / brise roche adaptable sur chaque modèle"
           }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-choix-de",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "Choix de la couleur personnalisable",
+          "label": "Enfonce pieux hydraulique / brise roche — Choix de la couleur personnalisable",
+          "prixUnitaireHTVA": 100,
+          "disponibilite": "Sur commande",
+          "details": {}
         }
       ]
     },
