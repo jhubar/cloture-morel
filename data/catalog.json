@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:11:59.094Z",
+  "generatedAt": "2026-12-28T11:14:05.294Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1105,6 +1105,17 @@
           "photoKey": "Pour mini pelles et autres"
         },
         {
+          "id": "outillage-et-accessoires-clotures-derouleuse-de-grillage-pour-chargeur-et-tracte",
+          "article": "Dérouleuse de grillage",
+          "reference": "Pour chargeur et tracteur",
+          "label": "Dérouleuse de grillage — Pour chargeur et tracteur",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Dérouleuse de grillage adaptée pour chargeur et tracteur. Entièrement personnalisable."
+          }
+        },
+        {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-vhd-90s",
           "article": "Enfonce pieux hydraulique / brise roche",
           "reference": "VHD 90S",
@@ -1184,6 +1195,64 @@
           }
         },
         {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-adapte-p",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "Adapté pour bull et chargeur de tracteur",
+          "label": "Enfonce pieux hydraulique / brise roche — Adapté pour bull et chargeur de tracteur",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Adapté pour chargeur de tracteur et bull. Sur mat coulissant ou en attelage direct"
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-option-p",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "Option pince de manutention (Multi Utility)",
+          "label": "Enfonce pieux hydraulique / brise roche — Option pince de manutention (Multi Utility)",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Montage d'une pince afin de faciliter la manutention sur le dessus des enfonces pieux / brise roche adaptable sur chaque modèle"
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-choix-de",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "Choix de la couleur personnalisable",
+          "label": "Enfonce pieux hydraulique / brise roche — Choix de la couleur personnalisable",
+          "prixUnitaireHTVA": 100,
+          "disponibilite": "Sur commande",
+          "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-cloche-de-battage-pour-brise-roche-5",
+          "label": "Cloche enfonce pieux — Cloche de battage pour brise roche",
+          "article": "Cloche enfonce pieux",
+          "reference": "Cloche de battage pour brise roche",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-easy-petrol-post-driver-50-cc-2",
+          "label": "Enfonce pieux thermique — Easy Petrol Post Driver 50 CC",
+          "article": "Enfonce pieux thermique",
+          "reference": "Easy Petrol Post Driver 50 CC",
+          "prixUnitaireHTVA": 3125,
+          "disponibilite": "En stock",
+          "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-adaptateur-pour-cornieres-metalliques-3",
+          "label": "Enfonce pieux thermique — Adaptateur pour cornières métalliques",
+          "article": "Enfonce pieux thermique",
+          "reference": "Adaptateur pour cornières métalliques",
+          "prixUnitaireHTVA": 117,
+          "disponibilite": "En stock",
+          "details": {}
+        },
+        {
           "id": "outillage-et-accessoires-clotures-stockade-st315i-0",
           "label": "Clameuse — Stockade ST315I",
           "article": "Clameuse",
@@ -1254,42 +1323,6 @@
           }
         },
         {
-          "id": "outillage-et-accessoires-clotures-easy-petrol-post-driver-50-cc-2",
-          "label": "Enfonce pieux thermique — Easy Petrol Post Driver 50 CC",
-          "article": "Enfonce pieux thermique",
-          "reference": "Easy Petrol Post Driver 50 CC",
-          "prixUnitaireHTVA": 3125,
-          "disponibilite": "En stock",
-          "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-adaptateur-pour-cornieres-metalliques-3",
-          "label": "Enfonce pieux thermique — Adaptateur pour cornières métalliques",
-          "article": "Enfonce pieux thermique",
-          "reference": "Adaptateur pour cornières métalliques",
-          "prixUnitaireHTVA": 117,
-          "disponibilite": "En stock",
-          "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-cloche-de-battage-pour-brise-roche-5",
-          "label": "Cloche enfonce pieux — Cloche de battage pour brise roche",
-          "article": "Cloche enfonce pieux",
-          "reference": "Cloche de battage pour brise roche",
-          "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
-          "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-protech-evo-6",
-          "label": "Autoporteur télécommandé — Protech Evo",
-          "article": "Autoporteur télécommandé",
-          "reference": "Protech Evo",
-          "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
-          "details": {}
-        },
-        {
           "id": "outillage-et-accessoires-clotures-gripple-plus-medium-7",
           "label": "Gripple — Gripple plus médium",
           "article": "Gripple",
@@ -1335,46 +1368,13 @@
           "details": {}
         },
         {
-          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-adapte-p",
-          "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "Adapté pour bull et chargeur de tracteur",
-          "label": "Enfonce pieux hydraulique / brise roche — Adapté pour bull et chargeur de tracteur",
+          "id": "outillage-et-accessoires-clotures-protech-evo-6",
+          "label": "Autoporteur télécommandé — Protech Evo",
+          "article": "Autoporteur télécommandé",
+          "reference": "Protech Evo",
           "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
-          "details": {
-            "note": "Adapté pour chargeur de tracteur et bull. Sur mat coulissant ou en attelage direct"
-          }
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-option-p",
-          "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "Option pince de manutention (Multi Utility)",
-          "label": "Enfonce pieux hydraulique / brise roche — Option pince de manutention (Multi Utility)",
-          "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
-          "details": {
-            "note": "Montage d'une pince afin de faciliter la manutention sur le dessus des enfonces pieux / brise roche adaptable sur chaque modèle"
-          }
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-choix-de",
-          "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "Choix de la couleur personnalisable",
-          "label": "Enfonce pieux hydraulique / brise roche — Choix de la couleur personnalisable",
-          "prixUnitaireHTVA": 100,
           "disponibilite": "Sur commande",
           "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-derouleuse-de-grillage-pour-chargeur-et-tracte",
-          "article": "Dérouleuse de grillage",
-          "reference": "Pour chargeur et tracteur",
-          "label": "Dérouleuse de grillage — Pour chargeur et tracteur",
-          "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "Sur commande",
-          "details": {
-            "note": "Dérouleuse de grillage adaptée pour chargeur et tracteur. Entièrement personnalisable."
-          }
         }
       ]
     },
