@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:27:19.611Z",
+  "generatedAt": "2026-12-28T09:37:47.453Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1103,25 +1103,27 @@
         },
         {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-120",
-          "label": "Enfonce pieux hydraulique / brise roche — HPV 120",
+          "label": "Enfonce pieux hydraulique / brise roche — VHD 120S",
           "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "HPV 120",
+          "reference": "VHD 120S",
           "prixUnitaireHTVA": 3700,
           "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 1,5 - 2 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
-          }
+          },
+          "photoKey": "HPV 120"
         },
         {
           "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-151",
           "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "HPV 151",
-          "label": "Enfonce pieux hydraulique / brise roche — HPV 151",
+          "reference": "VHD 151S",
+          "label": "Enfonce pieux hydraulique / brise roche — VHD 151S",
           "prixUnitaireHTVA": 4250,
           "disponibilite": "Sur commande",
           "details": {
             "note": "Enfonce pieux / brise roche pour pelle de 2-3 tonnes (prix inclus cloche monobloc de 150 mm intérieur + pic brise roche)."
-          }
+          },
+          "photoKey": "HPV 151"
         },
         {
           "id": "outillage-et-accessoires-clotures-stockade-st315i-0",
