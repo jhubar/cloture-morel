@@ -40,8 +40,9 @@
     "materiel-broyage",
     "materiel-pinces-de-manutention",
     "materiel-terrassement",
-    "transport",
     "deneigement",
+    "transport",
+    "materiel-quads-vehicules-tout-terrain-et-remorque",
     "stockade",
     "location",
     "atelier"
@@ -71,6 +72,11 @@
       "id": "materiel-terrassement",
       "title": "Terrassement",
       "text": "Nous disposons de plusieurs bacs de terrassement adaptés à différents types de travaux, disponible avec ou sans inclinaison hydraulique.\nIdéals pour le creusement de tranchées, le nivellement de terrains, le déplacement de terres ainsi que les travaux de finition.\nNous proposons également une lame frontale en Hardox montée sur l'avant du tracteur. Elle est idéale pour la réfection et l'entretien de chemins, le tassage des silons, le nivellement des terres ainsi que la remise en état de terrains."
+    },
+    {
+      "id": "materiel-quads-vehicules-tout-terrain-et-remorque",
+      "title": "Quads, véhicules tout-terrain et remorques",
+      "text": "Nous disposons de plusieurs véhicules tout-terrain adaptés aux déplacements et aux interventions sur tous types de terrains.\nNotre parc comprend des quads 6x6 et 4x4 ainsi que plusieurs jeep tout-terrain, permettant d'accéder facilement aux zones difficiles d'accès.\nNous possédons également de nombreuses remorques dédiés à tous les usages pouvant basculées ou non qui peuvent s'atteler derrière tous nos véhicules."
     }
   ]
 }

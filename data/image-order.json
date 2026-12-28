@@ -209,6 +209,7 @@
     "materiel::transport": [
       "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/1.webp",
       "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
+      "/images/admin/materiel-transport/my7mkh74nb0g.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/3.webp",
       "/images/admin/materiel-transport/my7d7eyvkahh.jpg",
       "/images/admin/materiel-transport/my7drq49b1to.jpg",
@@ -1066,6 +1067,36 @@
         "alt": "Enlèvements de blocs et poteaux en béton"
       }
     ],
+    "materiel::materiel-quads-vehicules-tout-terrain-et-remorque": [
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mazqg489s.jpg",
+        "alt": "Chantier en zone humide avec Can Am 1000 6X6"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7m9m7uocry.jpg",
+        "alt": "Sous la neige"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mck3qrgwa.jpg",
+        "alt": "Livraison avec plateau Ifor Williams 3 essieux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mbyx6mlbr.jpg",
+        "alt": "Hilux avec Happert 3 essieux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mdsc59xia.jpg",
+        "alt": "GYamaha Grizzly 700"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mdxxxs11s.jpg",
+        "alt": "Chantier hors norme sur des rochers proche des Lébioles"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7melpsbvbk.jpg",
+        "alt": "Can am 1000 6x6 porteur"
+      }
+    ],
     "materiel::materiel-tarrieres": [
       {
         "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
@@ -1104,6 +1135,14 @@
       {
         "src": "/images/admin/materiel-materiel-terrassement/my7l3ww5hamu.jpg",
         "alt": "Lame de nivellement en Hardox sur relevage avant de tracteur"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7mjfsdlmdu.jpg",
+        "alt": "Chargement d'empierrement à la carrière"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7mjztnnvrc.jpg",
+        "alt": "Etalement et compactage"
       }
     ],
     "materiel::pelle-foresterie": [
@@ -1122,6 +1161,10 @@
       {
         "src": "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
         "alt": "Livraison de piquets avec Fastrac"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7mkh74nb0g.jpg",
+        "alt": "Transport de notre automoteur télécommandé"
       },
       {
         "src": "/images/admin/materiel-transport/my7d7eyvkahh.jpg",
@@ -2696,6 +2739,36 @@
         "alt": "Enlèvements de blocs et poteaux en béton"
       }
     ],
+    "materiel::materiel-quads-vehicules-tout-terrain-et-remorque": [
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mazqg489s.jpg",
+        "alt": "Chantier en zone humide avec Can Am 1000 6X6"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7m9m7uocry.jpg",
+        "alt": "Sous la neige"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mck3qrgwa.jpg",
+        "alt": "Livraison avec plateau Ifor Williams 3 essieux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mbyx6mlbr.jpg",
+        "alt": "Hilux avec Happert 3 essieux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mdsc59xia.jpg",
+        "alt": "GYamaha Grizzly 700"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7mdxxxs11s.jpg",
+        "alt": "Chantier hors norme sur des rochers proche des Lébioles"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-quads-vehicules-tout-terrain-et-remorque/my7melpsbvbk.jpg",
+        "alt": "Can am 1000 6x6 porteur"
+      }
+    ],
     "materiel::materiel-tarrieres": [
       {
         "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
@@ -2734,6 +2807,14 @@
       {
         "src": "/images/admin/materiel-materiel-terrassement/my7l3ww5hamu.jpg",
         "alt": "Lame de nivellement en Hardox sur relevage avant de tracteur"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7mjfsdlmdu.jpg",
+        "alt": "Chargement d'empierrement à la carrière"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-terrassement/my7mjztnnvrc.jpg",
+        "alt": "Etalement et compactage"
       }
     ],
     "materiel::pelle-foresterie": [
@@ -2772,6 +2853,10 @@
       {
         "src": "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
         "alt": "Livraison de piquets avec Fastrac"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7mkh74nb0g.jpg",
+        "alt": "Transport de notre automoteur télécommandé"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/3.webp",
