@@ -933,6 +933,12 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel::enfonce-pieux-hydraulique": [
+      {
+        "src": "/images/admin/materiel-enfonce-pieux-hydraulique/my7czr0sj85d.jpg",
+        "alt": "Enfonce-pieux thermique 50 cc"
+      }
+    ],
     "materiel::pelle-foresterie": [
       {
         "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
@@ -2338,6 +2344,10 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-hydraulique/3.webp",
         "alt": "Enfonce-pieux mécanique sur notre porte outils télécommandé"
+      },
+      {
+        "src": "/images/admin/materiel-enfonce-pieux-hydraulique/my7czr0sj85d.jpg",
+        "alt": "Enfonce-pieux thermique 50 cc"
       }
     ],
     "materiel::location": [
