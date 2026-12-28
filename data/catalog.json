@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:24:09.402Z",
+  "generatedAt": "2026-12-28T11:30:50.153Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1234,7 +1234,9 @@
           "label": "Enfonce pieux hydraulique / brise roche — Choix de la couleur personnalisable",
           "prixUnitaireHTVA": 100,
           "disponibilite": "Sur commande",
-          "details": {}
+          "details": {
+            "note": "Possibilité d'avoir un ral personnalisable"
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-cloche-de-battage-pour-brise-roche-5",
@@ -1243,7 +1245,9 @@
           "reference": "Cloche de battage pour brise roche",
           "prixUnitaireHTVA": "Sur demande",
           "disponibilite": "Sur commande",
-          "details": {}
+          "details": {
+            "note": "Cloche indestructible pouvant être fabriquée pour n'importe quel type de brise roche de marque connue"
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-protech-evo-6",
@@ -1252,7 +1256,9 @@
           "reference": "Protech Evo",
           "prixUnitaireHTVA": "Sur demande",
           "disponibilite": "Sur commande",
-          "details": {}
+          "details": {
+            "note": "Porte outils télécommandé entièrement modulable (enfonce pieux, tarrière, rock spike, chenilles extensibles, chargeur, poste à souder,...)"
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-easy-petrol-post-driver-50-cc-2",
@@ -1261,7 +1267,9 @@
           "reference": "Easy Petrol Post Driver 50 CC",
           "prixUnitaireHTVA": 3125,
           "disponibilite": "En stock",
-          "details": {}
+          "details": {
+            "note": "Enfonce pieux thermique avec moteur Honda de 50 cc. A ne pas comparer avec les copies chinoises..."
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-adaptateur-pour-cornieres-metalliques-3",
@@ -1270,7 +1278,9 @@
           "reference": "Adaptateur pour cornières métalliques",
           "prixUnitaireHTVA": 117,
           "disponibilite": "En stock",
-          "details": {}
+          "details": {
+            "note": "Possibilité d'avoir d'autres adapteurs pour différentes formes de piquets"
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-stockade-st315i-0",
@@ -1279,7 +1289,9 @@
           "reference": "Stockade ST315I",
           "prixUnitaireHTVA": 1190,
           "disponibilite": "En stock",
-          "details": {}
+          "details": {
+            "note": "3 ans de garantie pièce / main d'oeuvre. La clameuse la plus fiable et la plus puissante du marché."
+          }
         },
         {
           "id": "outillage-et-accessoires-clotures-consommable-st-315i-1",
@@ -1289,7 +1301,8 @@
           "prixUnitaireHTVA": 159,
           "disponibilite": "En stock",
           "details": {
-            "quantite_pack": "1800 clames + 3 cartouches de gaz"
+            "quantite_pack": "1800 clames + 3 cartouches de gaz",
+            "note": "Pack complet"
           }
         },
         {
@@ -1302,7 +1315,7 @@
           "disponibilite": "Sur commande",
           "details": {
             "conditionnement": "1 seau de 2700 clames",
-            "note": "Recommandées pour les bois durs (acacia)."
+            "note": "Nous ne voulons plus vendre Senco car manque de fiabilité. Nous continuons à vendre les consommables."
           }
         },
         {
@@ -1315,7 +1328,7 @@
           "disponibilite": "Sur commande",
           "details": {
             "conditionnement": "1 seau de 2100 clames",
-            "note": "Recommandées pour les bois tendres (pin) ; les clames de 33 mm conviennent aussi."
+            "note": "Nous ne voulons plus vendre Senco car manque de fiabilité. Nous continuons à vendre les consommables."
           }
         },
         {
@@ -1327,7 +1340,8 @@
           "prixUnitaireHTVA": 12,
           "disponibilite": "Sur commande",
           "details": {
-            "conditionnement": "Par pièce"
+            "conditionnement": "Par pièce",
+            "note": "Nous ne voulons plus vendre Senco car manque de fiabilité. Nous continuons à vendre les consommables."
           }
         },
         {
@@ -1339,7 +1353,8 @@
           "prixUnitaireHTVA": 120,
           "disponibilite": "Sur commande",
           "details": {
-            "conditionnement": "Carton de 12 cartouches (10 €/pièce)"
+            "conditionnement": "Carton de 12 cartouches (10 €/pièce)",
+            "note": "Nous ne voulons plus vendre Senco car manque de fiabilité. Nous continuons à vendre les consommables."
           }
         },
         {
@@ -1351,7 +1366,8 @@
           "disponibilite": "En stock",
           "details": {
             "quantite_pack": "20",
-            "quantite_carton": "200"
+            "quantite_carton": "200",
+            "note": "Permet de relier la fin d'une bobine de fil avec une nouvelle. Permet également d'être utiliser comme tendeurs grâce à la pince de tension gripple."
           }
         },
         {
