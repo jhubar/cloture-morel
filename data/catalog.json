@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T10:18:51.160Z",
+  "generatedAt": "2026-12-28T10:24:50.977Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1330,6 +1330,17 @@
           "prixUnitaireHTVA": 165.55,
           "disponibilite": "En stock",
           "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-adapte-p",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "Adapté pour bull et chargeur de tracteur",
+          "label": "Enfonce pieux hydraulique / brise roche — Adapté pour bull et chargeur de tracteur",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Adapté pour chargeur de tracteur et bull. Sur mat coulissant ou en attelage direct"
+          }
         }
       ]
     },
