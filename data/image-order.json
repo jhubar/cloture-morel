@@ -183,6 +183,17 @@
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp"
     ],
+    "materiel::derouleuses": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp"
+    ],
     "materiel::transport": [
       "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/1.webp",
       "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
@@ -1317,6 +1328,7 @@
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp"
     ],
     "materiel::derouleuses": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
     ],
     "materiel::pelle-foresterie": [
@@ -2385,28 +2397,24 @@
     ],
     "materiel::derouleuses": [
       {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
+        "alt": "Adapté sur tous les types de terrains"
+      },
+      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/1.webp",
-        "alt": "Dérouleuse de grillage — vue 1"
+        "alt": "Dérouleuse de grillage sur autoporteur télécommandé"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
-        "alt": "Une fois le grillage tendu, il ne reste plus qu'à le fixer aux piquets"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/3.webp",
-        "alt": "Mise sous tension"
+        "alt": "Mise en place du grillage"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/4.webp",
-        "alt": "Dérouleuse de grillage — vue 4"
+        "alt": "Dérouleuse de grillage jusque 3 mètres de haut"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/5.webp",
-        "alt": "Dérouleuse de grillage — vue 5"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/6.webp",
-        "alt": "Adapté sur tous les types de terrains"
+        "alt": "Mise sous tension du grillage de manière hydraulique"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
@@ -2414,11 +2422,11 @@
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
-        "alt": "Dérouleuse de grillage Morel. Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
+        "alt": "Dérouleuse de grillage Morel Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/9.webp",
-        "alt": "Dérouleuse de grillage — vue 9"
+        "alt": "Fabrication en série et/ou sur mesure"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
@@ -2828,7 +2836,7 @@
     "outillage-et-accessoires-clotures::Pour mini pelles et autres": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/8.webp",
-        "alt": "Dérouleuse de grillage Morel. Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
+        "alt": "Dérouleuse de grillage Morel Modèle standard pour dérouler du grillage jusque 2 mètres de haut. Possibilité d'avoir une version plus haute"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/7.webp",
@@ -2848,7 +2856,7 @@
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/2.webp",
-        "alt": "Une fois le grillage tendu, il ne reste plus qu'à le fixer aux piquets"
+        "alt": "Mise en place du grillage"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-pour-mini-pelles-et-autres/my19wb7v1e3d.jpg",
