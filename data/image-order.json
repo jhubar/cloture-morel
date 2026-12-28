@@ -183,6 +183,24 @@
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/7.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/8.webp"
     ],
+    "materiel::transport": [
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/1.webp",
+      "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/3.webp",
+      "/images/admin/materiel-transport/my7d7eyvkahh.jpg",
+      "/images/admin/materiel-transport/my7drq49b1to.jpg",
+      "/images/admin/materiel-transport/my7doy1fld95.jpg",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/6.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/7.webp",
+      "/images/admin/materiel-transport/my7d81r5ymjy.jpg",
+      "/images/admin/materiel-transport/my7dt3tt1pwa.jpg",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/5.webp",
+      "/images/admin/materiel-transport/my7d94wwr9kq.jpg",
+      "/images/admin/materiel-transport/my7duk34scnn.jpg",
+      "/images/admin/materiel-transport/my7dv5m6poch.jpg",
+      "/images/admin/materiel-transport/my7dvv53hk6j.jpg"
+    ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp"
@@ -945,6 +963,48 @@
         "alt": "Pelles à l'enfoncement de pieux de 4,5 mètres pour un enclos pour les ours"
       }
     ],
+    "materiel::transport": [
+      {
+        "src": "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
+        "alt": "IMG 8689"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d7eyvkahh.jpg",
+        "alt": "Livraion mixte par camion porte container"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7drq49b1to.jpg",
+        "alt": "Livraison empierrement 20/40 sur chantier"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7doy1fld95.jpg",
+        "alt": "Livraison avec Fastrac et porte engin 3 essieux"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d81r5ymjy.jpg",
+        "alt": "Livraison de grillage Morel Wire par camion remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dt3tt1pwa.jpg",
+        "alt": "Récupération des deux grues sur notre chantier"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d94wwr9kq.jpg",
+        "alt": "Livraison de piquets par semi remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7duk34scnn.jpg",
+        "alt": "Livraison de matériels à galvaniser chez Galvaco SA"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dv5m6poch.jpg",
+        "alt": "Livraison mixte en camion remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dvv53hk6j.jpg",
+        "alt": "Livraison mixte par semi remorque"
+      }
+    ],
     "outillage-et-accessoires-clotures::Adapté pour bull et chargeur de tracteur": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-adapt-pour-bull-et-chargeu/my74pryh1avb.jpg",
@@ -1252,6 +1312,13 @@
     "grillage-a-mailles-progressives::8/80/15": [
       "/images/site/photos-materiaux/grillage-et-barbele/grillage-a-mailles-progressives/produit/1.webp"
     ],
+    "materiel::atelier": [
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/2.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp"
+    ],
+    "materiel::derouleuses": [
+      "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp"
+    ],
     "materiel::pelle-foresterie": [
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/1.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/2.webp",
@@ -1259,6 +1326,10 @@
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/4.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/5.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/pelle-foresterie/6.webp"
+    ],
+    "materiel::transport": [
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/8.webp"
     ],
     "outillage-et-accessoires-clotures::Carton de cartouches de gaz": [
       "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/1.webp",
@@ -2252,6 +2323,32 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel::atelier": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/1.webp",
+        "alt": "Atelier de soudure — vue 1"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/4.webp",
+        "alt": "Atelier de soudure — vue 4"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/5.webp",
+        "alt": "Atelier de soudure — vue 5"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/6.webp",
+        "alt": "Atelier de soudure — vue 6"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/7.webp",
+        "alt": "Atelier de soudure — vue 7"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/8.webp",
+        "alt": "Atelier de soudure — vue 8"
+      }
+    ],
     "materiel::autoporteur": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
@@ -2326,10 +2423,6 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/10.webp",
         "alt": "Adaptable sur toutes les attaches pour pelles / bull / tracteur"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/derouleuses-de-grillage/11.webp",
-        "alt": "Dérouleuse de grillage — vue 11"
       }
     ],
     "materiel::enfonce-pieux-hydraulique": [
@@ -2394,6 +2487,72 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
         "alt": "La boîte comprend 1800 clames en 33 mm + 3 cartouches de gaz"
+      }
+    ],
+    "materiel::transport": [
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/1.webp",
+        "alt": "Livraison par semi remorque extensible"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dqx3wavlq.jpg",
+        "alt": "IMG 8689"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/3.webp",
+        "alt": "Livraison mixte avec Fastrac et porte engin"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d7eyvkahh.jpg",
+        "alt": "Livraion mixte par camion porte container"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7drq49b1to.jpg",
+        "alt": "Livraison empierrement 20/40 sur chantier"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7doy1fld95.jpg",
+        "alt": "Livraison avec Fastrac et porte engin 3 essieux"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/6.webp",
+        "alt": "Livraison avec camion et manitou"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/7.webp",
+        "alt": "Manitou sur chantier"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d81r5ymjy.jpg",
+        "alt": "Livraison de grillage Morel Wire par camion remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dt3tt1pwa.jpg",
+        "alt": "Récupération des deux grues sur notre chantier"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/2.webp",
+        "alt": "Livraison de piquets par camion plateau"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/transport-logistique/5.webp",
+        "alt": "Matériels prêts pour aller sur chantier"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7d94wwr9kq.jpg",
+        "alt": "Livraison de piquets par semi remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7duk34scnn.jpg",
+        "alt": "Livraison de matériels à galvaniser chez Galvaco SA"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dv5m6poch.jpg",
+        "alt": "Livraison mixte en camion remorque"
+      },
+      {
+        "src": "/images/admin/materiel-transport/my7dvv53hk6j.jpg",
+        "alt": "Livraison mixte par semi remorque"
       }
     ],
     "outillage-et-accessoires-clotures::Adaptateur pour cornières métalliques": [
