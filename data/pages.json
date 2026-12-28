@@ -1,4 +1,15 @@
 {
+  "poseProjects": {
+    "grillage": {
+      "text": "Clôtures pour bovins, ovins, caprins, équidés, prairies, poulaillers. Grillage à mailles progressives ou identiques."
+    },
+    "anti-gibier": {
+      "text": "Clôtures contre sangliers, cervidés, castors, blaireaux, loups. Parcs animaliers et animaux atypiques. Grillage à mailles progressives ou identiques."
+    },
+    "electrique": {
+      "text": "Installation de clôtures électriques adaptées à vos animaux et à votre terrain ou électrification de clôtures existantes."
+    }
+  },
   "materiel": {
     "autoporteur": {
       "title": "Autoporteur Protech Evo 220 B",
@@ -19,17 +30,17 @@
       "title": "Location de machines & matériels",
       "text": "Mise à disposition de l'ensemble de notre matériel professionnel avec ou sans opérateur. Idéal pour vos chantiers ponctuels ou vos projets en autonomie.\nPossibilité de conseils et de suivis sur mesure."
     },
-    "preparation-chantier": {
-      "title": "Travaux autres et/ou préparations de chantiers"
-    },
     "stockade": {
       "title": "Clameuse Stockade ST 315I",
       "text": "Machine à clamer le grillage Stockade ST 315I — Clamage professionnel et rapide pour grillage à mailles progressives ou identiques. Un outil indispensable pour une pose de qualité en série."
+    },
+    "preparation-chantier": {
+      "title": "Travaux autres et/ou préparations de chantiers"
     }
   },
   "materielHidden": [
-    "preparation-chantier",
-    "stockade"
+    "stockade",
+    "preparation-chantier"
   ],
   "materielOrder": [
     "autoporteur",
