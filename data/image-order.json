@@ -967,10 +967,16 @@
         "alt": "Clames 40 mm pour clameuse Senco GT 40 FS"
       }
     ],
+    "outillage-et-accessoires-clotures::Clous semi crantés en Inox 2,8 x 70 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clous-crant-s-en-inox-2-8-/my7aczngrgbh.jpg",
+        "alt": "Rail de clous semi crantés"
+      }
+    ],
     "outillage-et-accessoires-clotures::Consommables clous structures métalliques 4.00 x 35 mm": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-consommables-clous-structu/my79as3t23gy.jpg",
-        "alt": "Rail de clous crantés"
+        "alt": "Rail de clous d'ancrage crantés"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-consommables-clous-structu/my79as3vpyge.jpg",
@@ -2396,6 +2402,12 @@
         "alt": "150 mm intérieur"
       }
     ],
+    "outillage-et-accessoires-clotures::Clous semi crantés en Inox 2,8 x 70 mm": [
+      {
+        "src": "/images/admin/outillage-et-accessoires-clotures-clous-crant-s-en-inox-2-8-/my7aczngrgbh.jpg",
+        "alt": "Rail de clous semi crantés"
+      }
+    ],
     "outillage-et-accessoires-clotures::Consommable ST 315I": [
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/stockade/consommables/2.webp",
@@ -2409,7 +2421,7 @@
     "outillage-et-accessoires-clotures::Consommables clous structures métalliques 4.00 x 35 mm": [
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-consommables-clous-structu/my79as3t23gy.jpg",
-        "alt": "Rail de clous crantés"
+        "alt": "Rail de clous d'ancrage crantés"
       },
       {
         "src": "/images/admin/outillage-et-accessoires-clotures-consommables-clous-structu/my79as3vpyge.jpg",

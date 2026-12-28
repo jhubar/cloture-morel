@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:47:02.533Z",
+  "generatedAt": "2026-12-28T13:02:53.345Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1451,6 +1451,18 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Pince idéal pour couper les gros câbles sans devoir forcer grâce aux grands bras de levier"
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-cloueur-paslode-clous-semi-crantes-en-inox-2-8",
+          "article": "Cloueur paslode",
+          "reference": "Clous semi crantés en Inox 2,8 x 70 mm",
+          "label": "Cloueur paslode — Clous semi crantés en Inox 2,8 x 70 mm",
+          "prixUnitaireHTVA": 248.59,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Clous crantés en inox 2,8 x 70 mm pour fixation lattes / bardages / ...",
+            "conditionnement": "1 carton de 1250 clous + cartouches de gaz"
           }
         }
       ]
