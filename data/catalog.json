@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T11:34:46.493Z",
+  "generatedAt": "2026-12-28T08:57:00.834Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1093,6 +1093,24 @@
       ],
       "products": [
         {
+          "id": "outillage-et-accessoires-clotures-pour-mini-pelles-et-autres-4",
+          "label": "Dérouleuse de grillage — Pour mini pelles et autres",
+          "article": "Dérouleuse de grillage",
+          "reference": "Pour mini pelles et autres",
+          "prixUnitaireHTVA": 7500,
+          "disponibilite": "Sur commande",
+          "details": {}
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-120",
+          "label": "Enfonce pieux hydraulique / brise roche — HPV 120",
+          "article": "Enfonce pieux hydraulique / brise roche",
+          "reference": "HPV 120",
+          "prixUnitaireHTVA": 3500,
+          "disponibilite": "En stock",
+          "details": {}
+        },
+        {
           "id": "outillage-et-accessoires-clotures-stockade-st315i-0",
           "label": "Clameuse — Stockade ST315I",
           "article": "Clameuse",
@@ -1181,15 +1199,6 @@
           "details": {}
         },
         {
-          "id": "outillage-et-accessoires-clotures-pour-mini-pelles-et-autres-4",
-          "label": "Dérouleuse de grillage — Pour mini pelles et autres",
-          "article": "Dérouleuse de grillage",
-          "reference": "Pour mini pelles et autres",
-          "prixUnitaireHTVA": 7500,
-          "disponibilite": "En stock",
-          "details": {}
-        },
-        {
           "id": "outillage-et-accessoires-clotures-cloche-de-battage-pour-brise-roche-5",
           "label": "Cloche enfonce pieux — Cloche de battage pour brise roche",
           "article": "Cloche enfonce pieux",
@@ -1249,15 +1258,6 @@
           "article": "Gripple",
           "reference": "Pince de tension métallique",
           "prixUnitaireHTVA": 165.55,
-          "disponibilite": "En stock",
-          "details": {}
-        },
-        {
-          "id": "outillage-et-accessoires-clotures-enfonce-pieux-hydraulique-brise-roche-hpv-120",
-          "label": "Enfonce pieux hydraulique / brise roche — HPV 120",
-          "article": "Enfonce pieux hydraulique / brise roche",
-          "reference": "HPV 120",
-          "prixUnitaireHTVA": 3500,
           "disponibilite": "En stock",
           "details": {}
         }
