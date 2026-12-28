@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:42:59.461Z",
+  "generatedAt": "2026-12-28T12:47:02.533Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1370,15 +1370,16 @@
         },
         {
           "id": "outillage-et-accessoires-clotures-cloueuse-paslode-consommables-clous-structures",
-          "article": "Cloueuse paslode",
-          "reference": "Consommables clous structures métalliques 4.00 x 35 mm",
-          "label": "Cloueuse paslode — Consommables clous structures métalliques 4.00 x 35 mm",
+          "article": "Cloueur paslode",
+          "reference": "Clous ancrage structures métalliques 4.00 x 35 mm",
+          "label": "Cloueur paslode — Clous ancrage structures métalliques 4.00 x 35 mm",
           "prixUnitaireHTVA": 172.35,
           "disponibilite": "En stock",
           "details": {
             "note": "Clous d'ancrages permettant la fixation d'équerres et structures métalliques évitant de visser",
             "conditionnement": "1 carton de 1250 + cartouches de gaz"
-          }
+          },
+          "photoKey": "Consommables clous structures métalliques 4.00 x 35 mm"
         },
         {
           "id": "outillage-et-accessoires-clotures-gripple-plus-medium-7",
