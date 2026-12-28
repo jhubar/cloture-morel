@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:41:37.550Z",
+  "generatedAt": "2026-12-28T12:14:25.552Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1355,6 +1355,17 @@
           "details": {
             "conditionnement": "Carton de 12 cartouches (10 €/pièce)",
             "note": "Nous ne voulons plus vendre Senco car manque de fiabilité. Nous continuons à vendre les consommables."
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-cloueuse-paslode-paslode-combi-xi",
+          "article": "Cloueuse paslode",
+          "reference": "Paslode Combi XI",
+          "label": "Cloueuse paslode — Paslode Combi XI",
+          "prixUnitaireHTVA": 990,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Cloueur Paslode Combi pour assemblage bois/bois ou encore pour la fixation d'équerres métalliques sur du bois"
           }
         },
         {
