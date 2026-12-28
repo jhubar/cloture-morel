@@ -176,7 +176,6 @@
     "materiel::autoporteur": [
       "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
-      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/4.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/5.webp",
@@ -987,6 +986,24 @@
         "alt": "Enfonce-pieux thermique 50 cc"
       }
     ],
+    "materiel::materiel-tarrieres": [
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
+        "alt": "Tarrière Augertorque sur pelle"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gj7b6jnxu.jpg",
+        "alt": "Tarrière montée sur notre automotrice télécommandée"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gslt11nn1.jpg",
+        "alt": "Mèche en tungstène pour les sols rocheux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gswtq0ocv.jpg",
+        "alt": "Forage dans dalle en béton"
+      }
+    ],
     "materiel::pelle-foresterie": [
       {
         "src": "/images/admin/materiel-pelle-foresterie/my7bcnpkci68.jpg",
@@ -1353,6 +1370,7 @@
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp"
     ],
     "materiel::autoporteur": [
+      "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/6.webp"
     ],
     "materiel::derouleuses": [
@@ -2399,10 +2417,6 @@
         "alt": "Tarrière / enfonce pieux / rock spike / auto level"
       },
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
-        "alt": "Autoporteur télécommandé avec une panoplie d'outils nécessaires à la réalisation des clôtures"
-      },
-      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/2.webp",
         "alt": "Dérouleuse de barbelé montée sur une protech evo 220 B"
       },
@@ -2499,6 +2513,24 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/enfonce-pieux-thermique/50-cc/5.webp",
         "alt": "Enfonce-pieux thermique 50 CC dans sa boite sur roulette"
+      }
+    ],
+    "materiel::materiel-tarrieres": [
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gs4zlo05z.jpg",
+        "alt": "Tarrière Augertorque sur pelle"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gj7b6jnxu.jpg",
+        "alt": "Tarrière montée sur notre automotrice télécommandée"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gslt11nn1.jpg",
+        "alt": "Mèche en tungstène pour les sols rocheux"
+      },
+      {
+        "src": "/images/admin/materiel-materiel-tarrieres/my7gswtq0ocv.jpg",
+        "alt": "Forage dans dalle en béton"
       }
     ],
     "materiel::pelle-foresterie": [

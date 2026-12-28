@@ -15,12 +15,32 @@
     "derouleuses": {
       "text": "Nos dérouleuses de grillage, conçues et fabriquées au sein de notre atelier, permettent de dérouler et de mettre en tension une grande variété de grillages (noués, simples torsions, soudés,...).\n\nGrâce à leur conception robuste, elles sont capables d'exercer une force de traction pouvant atteindre 600 kg, permettant d'obtenir une tension optimale des rouleaux et de réaliser des clôtures parfaitement tendues, solides et durables.\nEquipées d'un correcteur de dévers, elles s'adaptent à tous les types de terrains, même les plus inclinés, afin de garantir un déroulage régulier et une pose de grillage homogène, quelle que soit la configuration du terrain.\nAdaptées aux grillage de 50 cm à 5 mètres de hauteur, nos dérouleuses facilitent considérablement les travaux de pose, réduisent les efforts physiques et contribuent à sécuriser les interventions des opérateurs."
     },
+    "preparation-chantier": {
+      "title": "Travaux autres et/ou préparations de chantiers"
+    },
     "stockade": {
       "title": "Clameuse Stockade ST 315I",
       "text": "Machine à clamer le grillage Stockade ST 315I — Clamage professionnel et rapide pour grillage à mailles progressives ou identiques. Un outil indispensable pour une pose de qualité en série."
-    },
-    "preparation-chantier": {
-      "title": "Travaux autres et/ou préparations de chantiers"
     }
-  }
+  },
+  "materielOrder": [
+    "autoporteur",
+    "pelle-foresterie",
+    "enfonce-pieux-hydraulique",
+    "derouleuses",
+    "materiel-tarrieres",
+    "transport",
+    "preparation-chantier",
+    "deneigement",
+    "stockade",
+    "location",
+    "atelier"
+  ],
+  "materielExtra": [
+    {
+      "id": "materiel-tarrieres",
+      "title": "Tarrières",
+      "text": "Nous proposons différentes tarières équipées de mèches adaptées à tous types de sols, du plus meuble au plus compact.\nPour les terrains extrêmement rocheux, nous disposons également de mèche en tungstène, avec des diamètre allant de 100 à 600 mm.\nNos tarières sont conçues pour être montées sur notre porteur télécommandé et nos pelles, garantissant une utilisation pratique et efficace.\nNous réalisons tous types de forage circulaires, avec une profondeur pouvant atteindre 120 cm, selon la nature du terrain."
+    }
+  ]
 }
