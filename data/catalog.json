@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T11:14:05.294Z",
+  "generatedAt": "2026-12-28T11:21:12.451Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1113,6 +1113,17 @@
           "disponibilite": "Sur commande",
           "details": {
             "note": "Dérouleuse de grillage adaptée pour chargeur et tracteur. Entièrement personnalisable."
+          }
+        },
+        {
+          "id": "outillage-et-accessoires-clotures-derouleuse-de-barbeles-pour-pelles-chargeur-et",
+          "article": "Dérouleuse de barbelés",
+          "reference": "Pour pelles / chargeur et tracteur",
+          "label": "Dérouleuse de barbelés — Pour pelles / chargeur et tracteur",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "Sur commande",
+          "details": {
+            "note": "Dérouleuse de barbelés à plusieurs rangs entièrement personnalisable"
           }
         },
         {
