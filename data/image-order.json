@@ -979,6 +979,60 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel::atelier": [
+      {
+        "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
+        "alt": "Fabrication de dérouleuses de grillage"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8oz5toh1vl.jpg",
+        "alt": "Fabrication d'une grille supportant poids lourds"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8ozovxx3aw.jpg",
+        "alt": "Réparation container"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p00cjljzy.jpg",
+        "alt": "Réalisation de barrières à fermeture automatique"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p0lok7frh.jpg",
+        "alt": "Fabrication abreuvoirs"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p0wiejuxd.jpg",
+        "alt": "Fabrication interface"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p1gnv61g9.jpg",
+        "alt": "Fabrication bac récolteur d'huiles"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
+        "alt": "Remise en état plancher remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p2ubzc7xe.jpg",
+        "alt": "Fabrication attache grue"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
+        "alt": "Fabrication d'un nouveau châssis remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
+        "alt": "Soudure d'œillets arrimage avec l'agréation"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p4rjivagx.jpg",
+        "alt": "Fabrication couvercle puit en corten"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
+        "alt": "Fabrication porte coulissante sur rail"
+      }
+    ],
     "materiel::autoporteur": [
       {
         "src": "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
@@ -1516,7 +1570,10 @@
     ],
     "materiel::atelier": [
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/2.webp",
-      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp"
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/4.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/8.webp"
     ],
     "materiel::autoporteur": [
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
@@ -2543,14 +2600,6 @@
         "alt": "Réalisation de portails sur mesure"
       },
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/4.webp",
-        "alt": "Réalisation d'un bac récolteur d'huiles"
-      },
-      {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/5.webp",
-        "alt": "Réalisation d'un parc de contention mobile"
-      },
-      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/6.webp",
         "alt": "Remise en état benne Joskin"
       },
@@ -2559,8 +2608,56 @@
         "alt": "Réalisation de barrières galvanisées"
       },
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/8.webp",
-        "alt": "Réalisation d'une grille supportant les poids lourds"
+        "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
+        "alt": "Fabrication de dérouleuses de grillage"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8oz5toh1vl.jpg",
+        "alt": "Fabrication d'une grille supportant poids lourds"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8ozovxx3aw.jpg",
+        "alt": "Réparation container"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p00cjljzy.jpg",
+        "alt": "Réalisation de barrières à fermeture automatique"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p0lok7frh.jpg",
+        "alt": "Fabrication abreuvoirs"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p0wiejuxd.jpg",
+        "alt": "Fabrication interface"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p1gnv61g9.jpg",
+        "alt": "Fabrication bac récolteur d'huiles"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
+        "alt": "Remise en état plancher remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p2ubzc7xe.jpg",
+        "alt": "Fabrication attache grue"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
+        "alt": "Fabrication d'un nouveau châssis remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
+        "alt": "Soudure d'œillets arrimage avec l'agréation"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p4rjivagx.jpg",
+        "alt": "Fabrication couvercle puit en corten"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
+        "alt": "Fabrication porte coulissante sur rail"
       }
     ],
     "materiel::autoporteur": [
