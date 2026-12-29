@@ -177,7 +177,8 @@
       "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/ferronnerie/bacs-corten/1.webp",
       "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
-      "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg"
+      "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
+      "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg"
     ],
     "materiel::autoporteur": [
       "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
@@ -989,18 +990,6 @@
       {
         "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
         "alt": "Fabrication de dérouleuses de grillage"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p9vsf0qew.jpg",
-        "alt": "Fabrication d'un parc de contention"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pa7jpytmm.jpg",
-        "alt": "Fabrication d'une porte avec bardage bois"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
-        "alt": "Réparation escalier"
       }
     ],
     "materiel::atelier-bacs-corten": [
@@ -1015,6 +1004,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
         "alt": "Fabrication d'une plancha en acier Corten sur remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
+        "alt": "Fabrication d'une porte avec bardage en douglas et cadre galvanisé"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [
@@ -1071,6 +1064,10 @@
         "alt": "Remise en état d'un plancher de porte engins"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
+        "alt": "Fabrication d'un porte outils sur remorque"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
         "alt": "Fabrication d'une grille pour poids lourds"
       },
@@ -1107,16 +1104,16 @@
         "alt": "Soudure œillets d'arrimage"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90n2dx1int.jpg",
+        "alt": "Fabrication de dérouleuses de grillage"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90i8z2gu46.jpg",
         "alt": "Equilibrage d'une tête épareuse"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90ilao1c14.jpg",
         "alt": "Equilibrage d'un rotor de gyrobroyeur"
-      },
-      {
-        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
-        "alt": "Fabrication d'un porte outils sur remorque"
       }
     ],
     "materiel::autoporteur": [
@@ -2696,18 +2693,6 @@
       {
         "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
         "alt": "Fabrication de dérouleuses de grillage"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p9vsf0qew.jpg",
-        "alt": "Fabrication d'un parc de contention"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pa7jpytmm.jpg",
-        "alt": "Fabrication d'une porte avec bardage bois"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
-        "alt": "Réparation escalier"
       }
     ],
     "materiel::atelier-bacs-corten": [
@@ -2726,6 +2711,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
         "alt": "Fabrication d'une plancha en acier Corten sur remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
+        "alt": "Fabrication d'une porte avec bardage en douglas et cadre galvanisé"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [
@@ -2782,6 +2771,10 @@
         "alt": "Remise en état d'un plancher de porte engins"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
+        "alt": "Fabrication d'un porte outils sur remorque"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
         "alt": "Fabrication d'une grille pour poids lourds"
       },
@@ -2818,16 +2811,16 @@
         "alt": "Soudure œillets d'arrimage"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90n2dx1int.jpg",
+        "alt": "Fabrication de dérouleuses de grillage"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90i8z2gu46.jpg",
         "alt": "Equilibrage d'une tête épareuse"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90ilao1c14.jpg",
         "alt": "Equilibrage d'un rotor de gyrobroyeur"
-      },
-      {
-        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
-        "alt": "Fabrication d'un porte outils sur remorque"
       }
     ],
     "materiel::autoporteur": [
