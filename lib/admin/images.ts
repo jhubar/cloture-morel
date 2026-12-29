@@ -1,4 +1,5 @@
 import { galleryCanonicalSrcs } from "@/lib/assets";
+import { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
 import { PricePatchError } from "@/lib/admin/prices";
 import {
   isAdminUploadSrc,
@@ -70,6 +71,9 @@ export function applyImageOrders(current: ImageLibrary, changes: ImageOrderChang
     }
     if (new Set(change.srcs).size !== change.srcs.length) {
       throw new PricePatchError("La même photo est indiquée deux fois.");
+    }
+    if (isAtelierGalleryId(change.id) && change.srcs.length > MAX_ATELIER_GALLERY_PHOTOS) {
+      throw new PricePatchError("Une galerie de l'atelier peut contenir au maximum 35 photos.");
     }
 
     const added = change.added ?? [];

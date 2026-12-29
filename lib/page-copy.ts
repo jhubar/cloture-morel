@@ -50,7 +50,12 @@ export interface MaterielGroup {
   machineId: string;
   title: string;
   subsections: MaterielSubsection[];
+  hiddenSubsections: MaterielSubsection[];
 }
+
+export const MAX_MATERIEL_SUBSECTIONS = 12;
+export const MAX_MATERIEL_EXTRAS = 20;
+export const MAX_MATERIEL_HIDDEN_SUBSECTIONS = 15;
 
 export interface PosePageCopy {
   heroTitle: string;
@@ -61,7 +66,9 @@ export interface PosePageCopy {
 
 export interface PageCopyModel {
   poseProjects: CopyItem[];
+  poseProjectsHidden: CopyItem[];
   poseActivities: CopyItem[];
+  poseActivitiesHidden: CopyItem[];
   poseFences: CopyItem[];
   posePage: PosePageCopy;
   materiel: MaterielMachine[];
@@ -93,11 +100,16 @@ export interface MaterielExtra {
 interface MaterielGroupOverride {
   title?: string;
   subsections?: Record<string, { title?: string; text?: string }>;
+  subsectionsHidden?: string[];
+  subsectionsExtra?: MaterielSubsection[];
+  subsectionsOrder?: string[];
 }
 
 export interface PageCopyFile {
   poseProjects?: Record<string, CopyOverride>;
   poseActivities?: Record<string, CopyOverride>;
+  poseProjectsHidden?: string[];
+  poseActivitiesHidden?: string[];
   poseFences?: Record<string, CopyOverride>;
   posePage?: Partial<PosePageCopy>;
   materiel?: Record<string, MaterielOverride>;
@@ -259,8 +271,8 @@ export const MATERIEL_ITEMS: Record<string, MaterielItem[]> = {
     { name: "Hauteur 0 à 3 m", detail: "Compatible avec tous les modèles de grillage" },
   ],
   stockade: [
-    { name: "Stockade ST 215I", detail: "Agrafage automatique du grillage" },
-    { name: "Consommables Stockade", detail: "Agrafes et pièces de rechange disponibles" },
+    { name: "Stockade ST 315I", detail: "Clamage automatique du grillage" },
+    { name: "Consommables Stockade", detail: "Clames et pièces de rechange disponibles" },
   ],
   transport: [
     { name: "Manitou Clark", detail: "Manutention et levage sur chantier" },
@@ -335,11 +347,42 @@ export const MATERIEL_GROUPS: MaterielGroup[] = [
         text: "Description à compléter.",
       },
     ],
+    hiddenSubsections: [],
   },
 ];
 
 export function materielSubsectionGalleryKey(subsectionId: string): string {
   return `atelier-${subsectionId}`;
+}
+
+export function isBuiltinMaterielSubsection(subsectionId: string): boolean {
+  return MATERIEL_GROUPS.some((group) => group.subsections.some((item) => item.id === subsectionId));
+}
+
+export function isExtraMaterielSubsectionId(subsectionId: string): boolean {
+  return /^ferronnerie-[a-z0-9-]{2,60}$/.test(subsectionId);
+}
+
+export function isMaterielSubsectionId(subsectionId: string): boolean {
+  return isBuiltinMaterielSubsection(subsectionId) || isExtraMaterielSubsectionId(subsectionId);
+}
+
+export function nextMaterielSubsectionId(title: string, used: Set<string>): string {
+  const slug = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  const base = `ferronnerie-${slug.length >= 2 ? slug : "fiche"}`;
+  let id = base;
+  let count = 2;
+  while (used.has(id) || !isExtraMaterielSubsectionId(id)) {
+    id = `${base}-${count}`;
+    count += 1;
+  }
+  return id.slice(0, 72);
 }
 
 const KNOWN = {
@@ -514,9 +557,47 @@ function cleanMaterielGroups(value: unknown): Record<string, MaterielGroupOverri
       }
       if (Object.keys(subsections).length > 0) override.subsections = subsections;
     }
-    if (override.title || override.subsections) groups[id] = override;
+    const extras = cleanMaterielSubsectionExtra(record.subsectionsExtra);
+    if (extras) override.subsectionsExtra = extras;
+    const hidden = cleanMaterielSubsectionHidden(record.subsectionsHidden, base, extras ?? []);
+    if (hidden) override.subsectionsHidden = hidden;
+    const order = cleanOrder(record.subsectionsOrder);
+    if (order) override.subsectionsOrder = order;
+    if (override.title || override.subsections || override.subsectionsHidden || override.subsectionsExtra || override.subsectionsOrder) {
+      groups[id] = override;
+    }
   }
   return Object.keys(groups).length > 0 ? groups : undefined;
+}
+
+function cleanMaterielSubsectionHidden(
+  value: unknown,
+  base: MaterielGroup,
+  extras: MaterielSubsection[],
+): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const allowed = new Set([...base.subsections.map((item) => item.id), ...extras.map((item) => item.id)]);
+  const ids = value.filter((id): id is string => typeof id === "string" && allowed.has(id));
+  return ids.length > 0 ? [...new Set(ids)] : undefined;
+}
+
+function cleanMaterielSubsectionExtra(value: unknown): MaterielSubsection[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const extras: MaterielSubsection[] = [];
+  const seen = new Set<string>();
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as Record<string, unknown>;
+    const id = typeof record.id === "string" ? record.id.trim() : "";
+    const title = typeof record.title === "string" ? record.title.trim() : "";
+    const text = typeof record.text === "string" ? record.text.trim() : "";
+    if (!isExtraMaterielSubsectionId(id) || seen.has(id) || !title || title.length > 180 || !text || text.length > 1200) {
+      continue;
+    }
+    seen.add(id);
+    extras.push({ id, title, text });
+  }
+  return extras.length > 0 ? extras.slice(0, MAX_MATERIEL_SUBSECTIONS) : undefined;
 }
 
 function mergeMaterielPage(override?: Partial<MaterielPageCopy>): MaterielPageCopy {
@@ -538,17 +619,54 @@ function mergePosePage(override?: Partial<PosePageCopy>): PosePageCopy {
   };
 }
 
+function subsectionFromBase(
+  subsection: MaterielSubsection,
+  override?: { title?: string; text?: string },
+): MaterielSubsection {
+  return {
+    id: subsection.id,
+    title: override?.title || subsection.title,
+    text: override?.text || subsection.text,
+  };
+}
+
+function applySubsectionOrder(items: MaterielSubsection[], order?: string[]): MaterielSubsection[] {
+  if (!order || order.length === 0) return items;
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const ordered: MaterielSubsection[] = [];
+  const placed = new Set<string>();
+  for (const id of order) {
+    const item = byId.get(id);
+    if (!item || placed.has(id)) continue;
+    ordered.push(item);
+    placed.add(id);
+  }
+  for (const item of items) {
+    if (!placed.has(item.id)) ordered.push(item);
+  }
+  return ordered;
+}
+
 function mergeMaterielGroups(overrides?: Record<string, MaterielGroupOverride>): MaterielGroup[] {
   return MATERIEL_GROUPS.map((group) => {
     const override = overrides?.[group.id];
+    const hiddenIds = new Set(override?.subsectionsHidden ?? []);
+    const builtins = group.subsections.map((subsection) =>
+      subsectionFromBase(subsection, override?.subsections?.[subsection.id]),
+    );
+    const extras = (override?.subsectionsExtra ?? []).map((item) => ({ ...item }));
+    const visible = applySubsectionOrder(
+      [...builtins.filter((item) => !hiddenIds.has(item.id)), ...extras.filter((item) => !hiddenIds.has(item.id))],
+      override?.subsectionsOrder,
+    );
     return {
       ...group,
       title: override?.title || group.title,
-      subsections: group.subsections.map((subsection) => ({
-        id: subsection.id,
-        title: override?.subsections?.[subsection.id]?.title || subsection.title,
-        text: override?.subsections?.[subsection.id]?.text || subsection.text,
-      })),
+      subsections: visible,
+      hiddenSubsections: [
+        ...builtins.filter((item) => hiddenIds.has(item.id)),
+        ...extras.filter((item) => hiddenIds.has(item.id)),
+      ],
     };
   });
 }
@@ -565,10 +683,22 @@ function cleanMaterielGroup(value: unknown, allowed?: Set<string>): Record<strin
   return Object.keys(group).length > 0 ? group : undefined;
 }
 
-function cleanHidden(value: unknown): string[] | undefined {
+function cleanHidden(value: unknown, allowed?: Set<string>, extraPattern?: RegExp): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const ids = value.filter((id): id is string => typeof id === "string" && KNOWN.materiel.has(id));
+  const ids = value.filter((id): id is string => {
+    if (typeof id !== "string") return false;
+    if (allowed?.has(id)) return true;
+    return Boolean(extraPattern?.test(id));
+  });
   return ids.length > 0 ? [...new Set(ids)] : undefined;
+}
+
+function splitCopyItems(items: CopyItem[], hiddenIds?: string[]): { visible: CopyItem[]; hidden: CopyItem[] } {
+  const hidden = new Set(hiddenIds ?? []);
+  return {
+    visible: items.filter((item) => !hidden.has(item.id)),
+    hidden: items.filter((item) => hidden.has(item.id)),
+  };
 }
 
 function cleanExtra(value: unknown): MaterielExtra[] | undefined {
@@ -640,7 +770,9 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   const poseFences = cleanGroup(source.poseFences);
   const posePage = cleanPosePage(source.posePage);
   const materiel = cleanMaterielGroup(source.materiel, KNOWN.materiel);
-  const materielHidden = cleanHidden(source.materielHidden);
+  const materielHidden = cleanHidden(source.materielHidden, KNOWN.materiel, /^materiel-[a-z0-9-]{2,60}$/);
+  const poseProjectsHidden = cleanHidden(source.poseProjectsHidden, KNOWN.poseProjects);
+  const poseActivitiesHidden = cleanHidden(source.poseActivitiesHidden, KNOWN.poseActivities);
   const materielExtra = cleanExtra(source.materielExtra);
   const materielPage = cleanMaterielPage(source.materielPage);
   const materielGroups = cleanMaterielGroups(source.materielGroups);
@@ -649,6 +781,8 @@ export function parsePageCopy(raw: unknown): PageCopyFile {
   const poseActivitiesOrder = cleanOrder(source.poseActivitiesOrder);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
+  if (poseProjectsHidden) file.poseProjectsHidden = poseProjectsHidden;
+  if (poseActivitiesHidden) file.poseActivitiesHidden = poseActivitiesHidden;
   if (poseFences) file.poseFences = poseFences;
   if (posePage) file.posePage = posePage;
   if (materiel) file.materiel = materiel;
@@ -683,12 +817,16 @@ function merge(items: CopyItem[], overrides?: Record<string, CopyOverride>): Cop
 
 export function getPoseProjects(): CopyItem[] {
   const file = readPageCopy();
-  return applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder);
+  return splitCopyItems(applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder), file.poseProjectsHidden)
+    .visible;
 }
 
 export function getPoseActivities(): CopyItem[] {
   const file = readPageCopy();
-  return applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder);
+  return splitCopyItems(
+    applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder),
+    file.poseActivitiesHidden,
+  ).visible;
 }
 
 function machineFromBase(base: CopyItem, override?: MaterielOverride): MaterielMachine {
@@ -713,7 +851,10 @@ export function splitMateriel(file: PageCopyFile): { materiel: MaterielMachine[]
     items: (extra.items ?? []).map((item) => ({ ...item })),
     builtin: false,
   }));
-  const visible = [...builtins.filter((machine) => !hidden.has(machine.id)), ...extras];
+  const visible = [
+    ...builtins.filter((machine) => !hidden.has(machine.id)),
+    ...extras.filter((machine) => !hidden.has(machine.id)),
+  ];
   const byId = new Map(visible.map((machine) => [machine.id, machine]));
   const ordered: MaterielMachine[] = [];
   const placed = new Set<string>();
@@ -728,7 +869,7 @@ export function splitMateriel(file: PageCopyFile): { materiel: MaterielMachine[]
   }
   return {
     materiel: ordered,
-    materielHidden: builtins.filter((machine) => hidden.has(machine.id)),
+    materielHidden: [...builtins, ...extras].filter((machine) => hidden.has(machine.id)),
   };
 }
 
@@ -749,9 +890,19 @@ export function getPosePage(): PosePageCopy {
 }
 
 export function pageCopyModel(file: PageCopyFile, fences: CopyItem[]): PageCopyModel {
+  const poseProjects = splitCopyItems(
+    applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder),
+    file.poseProjectsHidden,
+  );
+  const poseActivities = splitCopyItems(
+    applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder),
+    file.poseActivitiesHidden,
+  );
   return {
-    poseProjects: applyCopyOrder(merge(POSE_PROJECTS, file.poseProjects), file.poseProjectsOrder),
-    poseActivities: applyCopyOrder(merge(POSE_ACTIVITIES, file.poseActivities), file.poseActivitiesOrder),
+    poseProjects: poseProjects.visible,
+    poseProjectsHidden: poseProjects.hidden,
+    poseActivities: poseActivities.visible,
+    poseActivitiesHidden: poseActivities.hidden,
     poseFences: merge(fences, file.poseFences),
     posePage: mergePosePage(file.posePage),
     ...splitMateriel(file),
@@ -830,28 +981,87 @@ function diffPosePage(page: PosePageCopy): Partial<PosePageCopy> | undefined {
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
+function requireSubsection(subsection: MaterielSubsection): MaterielSubsection {
+  return {
+    id: subsection.id,
+    title: requireText(subsection.title, 180, "Le titre d'une fiche Ferronnerie est invalide."),
+    text: requireText(subsection.text, 1200, "La description d'une fiche Ferronnerie est invalide."),
+  };
+}
+
 function diffMaterielGroups(groups: MaterielGroup[]): Record<string, MaterielGroupOverride> | undefined {
   const saved: Record<string, MaterielGroupOverride> = {};
   for (const group of groups) {
     const base = MATERIEL_GROUPS.find((item) => item.id === group.id);
     if (!base) throw new PricePatchError("Élément inconnu.");
-    const title = requireText(group.title, 180, "Le titre d'un groupe Matériel est invalide.");
+    const title = requireText(group.title, 180, "Le titre de la section Ferronnerie est invalide.");
     const override: MaterielGroupOverride = {};
     if (title !== base.title) override.title = title;
     const subsections: Record<string, { title?: string; text?: string }> = {};
-    for (const subsection of group.subsections) {
+    const extras: MaterielSubsection[] = [];
+    const visibleIds = new Set<string>();
+    if (group.subsections.length > MAX_MATERIEL_SUBSECTIONS) {
+      throw new PricePatchError("Il y a trop de fiches Ferronnerie.");
+    }
+    const extraCount =
+      group.subsections.filter((item) => isExtraMaterielSubsectionId(item.id)).length +
+      (group.hiddenSubsections ?? []).filter((item) => isExtraMaterielSubsectionId(item.id)).length;
+    if (extraCount > MAX_MATERIEL_SUBSECTIONS) {
+      throw new PricePatchError("Il y a trop de fiches Ferronnerie ajoutées.");
+    }
+    if ((group.hiddenSubsections ?? []).length > MAX_MATERIEL_HIDDEN_SUBSECTIONS) {
+      throw new PricePatchError("Il y a trop de fiches Ferronnerie masquées.");
+    }
+    for (const raw of group.subsections) {
+      const subsection = requireSubsection(raw);
+      if (visibleIds.has(subsection.id)) throw new PricePatchError("Une fiche Ferronnerie est indiquée deux fois.");
+      visibleIds.add(subsection.id);
       const baseSub = base.subsections.find((item) => item.id === subsection.id);
-      if (!baseSub) throw new PricePatchError("Élément inconnu.");
-      const subTitle = requireText(subsection.title, 180, "Le titre d'une sous-fiche Matériel est invalide.");
-      const subText = requireText(subsection.text, 1200, "La description d'une sous-fiche Matériel est invalide.");
-      if (subTitle === baseSub.title && subText === baseSub.text) continue;
-      subsections[subsection.id] = {
-        ...(subTitle !== baseSub.title ? { title: subTitle } : {}),
-        ...(subText !== baseSub.text ? { text: subText } : {}),
-      };
+      if (baseSub) {
+        if (subsection.title === baseSub.title && subsection.text === baseSub.text) continue;
+        subsections[subsection.id] = {
+          ...(subsection.title !== baseSub.title ? { title: subsection.title } : {}),
+          ...(subsection.text !== baseSub.text ? { text: subsection.text } : {}),
+        };
+        continue;
+      }
+      if (!isExtraMaterielSubsectionId(subsection.id)) throw new PricePatchError("Élément inconnu.");
+      extras.push(subsection);
+    }
+    const hidden = (group.hiddenSubsections ?? [])
+      .map((item) => requireSubsection(item))
+      .filter((item) => !visibleIds.has(item.id));
+    for (const subsection of hidden) {
+      const baseSub = base.subsections.find((item) => item.id === subsection.id);
+      if (baseSub) {
+        if (subsection.title === baseSub.title && subsection.text === baseSub.text) continue;
+        subsections[subsection.id] = {
+          ...(subsection.title !== baseSub.title ? { title: subsection.title } : {}),
+          ...(subsection.text !== baseSub.text ? { text: subsection.text } : {}),
+        };
+        continue;
+      }
+      if (!isExtraMaterielSubsectionId(subsection.id)) throw new PricePatchError("Élément inconnu.");
+      extras.push(subsection);
     }
     if (Object.keys(subsections).length > 0) override.subsections = subsections;
-    if (override.title || override.subsections) saved[group.id] = override;
+    if (hidden.length > 0) override.subsectionsHidden = hidden.map((item) => item.id);
+    if (extras.length > 0) override.subsectionsExtra = extras;
+    const defaultOrder = [
+      ...base.subsections.map((item) => item.id).filter((id) => !hidden.some((item) => item.id === id)),
+      ...extras.filter((item) => !hidden.some((hiddenItem) => hiddenItem.id === item.id)).map((item) => item.id),
+    ];
+    const visibleOrder = group.subsections.map((item) => item.id);
+    if (!sameIds(visibleOrder, defaultOrder)) override.subsectionsOrder = visibleOrder;
+    if (
+      override.title ||
+      override.subsections ||
+      override.subsectionsHidden ||
+      override.subsectionsExtra ||
+      override.subsectionsOrder
+    ) {
+      saved[group.id] = override;
+    }
   }
   return Object.keys(saved).length > 0 ? saved : undefined;
 }
@@ -863,7 +1073,7 @@ function diffMateriel(
   const overrides: Record<string, MaterielOverride> = {};
   const builtins = [
     ...model.materiel.filter((machine) => machine.builtin),
-    ...model.materielHidden,
+    ...model.materielHidden.filter((machine) => machine.builtin),
   ];
   for (const machine of builtins) {
     const base = MATERIEL_MACHINES.find((item) => item.id === machine.id);
@@ -883,7 +1093,7 @@ function diffMateriel(
     if (Object.keys(override).length > 0) overrides[machine.id] = override;
   }
   const extras: MaterielExtra[] = [];
-  for (const machine of model.materiel.filter((item) => !item.builtin)) {
+  for (const machine of [...model.materiel, ...model.materielHidden].filter((item) => !item.builtin)) {
     const title = machine.title.trim();
     const text = machine.text.trim();
     const price = normalizeMaterielPrice(machine.price);
@@ -899,14 +1109,18 @@ function diffMateriel(
       ...(items.length > 0 ? { items } : {}),
     });
   }
-  const hidden = model.materielHidden.map((machine) => machine.id).filter((id) => KNOWN.materiel.has(id));
+  const extraIds = new Set(extras.map((machine) => machine.id));
+  const hidden = model.materielHidden
+    .map((machine) => machine.id)
+    .filter((id) => KNOWN.materiel.has(id) || extraIds.has(id));
   if (Object.keys(overrides).length > 0) file.materiel = overrides;
   if (hidden.length > 0) file.materielHidden = hidden;
+  if (extras.length > MAX_MATERIEL_EXTRAS) throw new PricePatchError("Il y a trop de matériels ajoutés.");
   if (extras.length > 0) file.materielExtra = extras;
   const hiddenIds = new Set(hidden);
   const defaultOrder = [
     ...MATERIEL_MACHINES.map((machine) => machine.id).filter((id) => !hiddenIds.has(id)),
-    ...extras.map((machine) => machine.id),
+    ...extras.map((machine) => machine.id).filter((id) => !hiddenIds.has(id)),
   ];
   const visibleOrder = model.materiel.map((machine) => machine.id);
   if (!sameIds(visibleOrder, defaultOrder)) file.materielOrder = visibleOrder;
@@ -916,11 +1130,17 @@ function diffMateriel(
 /** Ne garde que les textes réellement différents du site d'origine. */
 export function toPageCopyFile(model: PageCopyModel, fences: CopyItem[]): PageCopyFile {
   const file: PageCopyFile = {};
-  const poseProjects = diffGroup(model.poseProjects, POSE_PROJECTS);
-  const poseActivities = diffGroup(model.poseActivities, POSE_ACTIVITIES);
+  const poseProjects = diffGroup([...model.poseProjects, ...(model.poseProjectsHidden ?? [])], POSE_PROJECTS);
+  const poseActivities = diffGroup([...model.poseActivities, ...(model.poseActivitiesHidden ?? [])], POSE_ACTIVITIES);
   const poseFences = diffGroup(model.poseFences, fences);
   if (poseProjects) file.poseProjects = poseProjects;
   if (poseActivities) file.poseActivities = poseActivities;
+  if (model.poseProjects.length === 0) throw new PricePatchError("Il doit rester au moins une carte Pose visible.");
+  if (model.poseActivities.length === 0) throw new PricePatchError("Il doit rester au moins un service Pose visible.");
+  if ((model.poseProjectsHidden ?? []).length > 0) file.poseProjectsHidden = model.poseProjectsHidden.map((item) => item.id);
+  if ((model.poseActivitiesHidden ?? []).length > 0) {
+    file.poseActivitiesHidden = model.poseActivitiesHidden.map((item) => item.id);
+  }
   if (poseFences) file.poseFences = poseFences;
   const posePage = diffPosePage(model.posePage);
   if (posePage) file.posePage = posePage;
@@ -930,8 +1150,14 @@ export function toPageCopyFile(model: PageCopyModel, fences: CopyItem[]): PageCo
   if (materielGroups) file.materielGroups = materielGroups;
   const poseProjectsOrder = model.poseProjects.map((item) => item.id);
   const poseActivitiesOrder = model.poseActivities.map((item) => item.id);
-  if (!sameIds(poseProjectsOrder, POSE_PROJECTS.map((item) => item.id))) file.poseProjectsOrder = poseProjectsOrder;
-  if (!sameIds(poseActivitiesOrder, POSE_ACTIVITIES.map((item) => item.id))) file.poseActivitiesOrder = poseActivitiesOrder;
+  const hiddenProjects = new Set((model.poseProjectsHidden ?? []).map((item) => item.id));
+  const hiddenActivities = new Set((model.poseActivitiesHidden ?? []).map((item) => item.id));
+  if (!sameIds(poseProjectsOrder, POSE_PROJECTS.map((item) => item.id).filter((id) => !hiddenProjects.has(id)))) {
+    file.poseProjectsOrder = poseProjectsOrder;
+  }
+  if (!sameIds(poseActivitiesOrder, POSE_ACTIVITIES.map((item) => item.id).filter((id) => !hiddenActivities.has(id)))) {
+    file.poseActivitiesOrder = poseActivitiesOrder;
+  }
   const poseJourney = model.poseJourney ? toPoseJourneyFile(model.poseJourney) : {};
   if (Object.keys(poseJourney).length > 0) file.poseJourney = poseJourney;
   const pdfDocuments = model.pdfDocuments ? toPdfDocumentsFile(model.pdfDocuments) : {};

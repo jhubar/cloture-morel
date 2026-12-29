@@ -14,6 +14,7 @@ import {
   poseFenceCatalogueGalleryId,
   poseFenceGalleryId,
 } from "@/lib/pose-journey";
+import { isMaterielSubsectionId, MATERIEL_GROUPS, materielSubsectionGalleryKey } from "@/lib/page-copy";
 import type { Catalog, Product } from "@/lib/types";
 
 export type ImageSlot = {
@@ -919,6 +920,7 @@ export function galleryCanonicalSrcs(galleryId: string): string[] | null {
 export function listAdminGalleries(
   library: ImageLibrary = savedImageLibrary(),
   products: { categoryId: string; reference: string; photoKey?: string }[] = [],
+  materielSubsectionIds: string[] = [],
 ): AdminGallery[] {
   const categoryIds = new Set([
     ...Object.keys(categoryImages),
@@ -975,8 +977,19 @@ export function listAdminGalleries(
     });
   }
 
-  for (const subsectionId of ["bacs-corten", "couvre-mur-corten", "equilibrage-rotors"]) {
-    const id = `materiel::atelier-${subsectionId}`;
+  const subsectionIds = new Set([
+    ...MATERIEL_GROUPS.flatMap((group) => group.subsections.map((item) => item.id)),
+    ...materielSubsectionIds.filter((id) => isMaterielSubsectionId(id)),
+  ]);
+  for (const record of [library.added, library.galleries, library.removed, library.captions]) {
+    for (const id of Object.keys(record ?? {})) {
+      if (!id.startsWith("materiel::atelier-")) continue;
+      const subsectionId = id.slice("materiel::atelier-".length);
+      if (isMaterielSubsectionId(subsectionId)) subsectionIds.add(subsectionId);
+    }
+  }
+  for (const subsectionId of subsectionIds) {
+    const id = `materiel::${materielSubsectionGalleryKey(subsectionId)}`;
     const canonical = materielSubsectionCanonicalImages(subsectionId);
     const images = composeGallery(canonical, library, id).flatMap((image) =>
       image.src ? [{ src: image.src, alt: image.alt }] : [],
@@ -1274,10 +1287,14 @@ export function materielGalleryId(machineId: string): string {
   return `materiel::${machineId}`;
 }
 
+export { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
+
 function materielCanonicalSrcs(machineId: string): string[] | null {
   if (/^materiel-[a-z0-9-]{2,60}$/.test(machineId)) return [];
   if (machineId.startsWith("atelier-")) {
-    return materielSubsectionCanonicalImages(machineId.slice("atelier-".length)).map((image) => image.src);
+    const subsectionId = machineId.slice("atelier-".length);
+    if (!isMaterielSubsectionId(subsectionId)) return null;
+    return materielSubsectionCanonicalImages(subsectionId).map((image) => image.src);
   }
   if (!MATERIEL_MACHINE_IDS.includes(machineId as (typeof MATERIEL_MACHINE_IDS)[number])) return null;
   return materielCanonicalImages(machineId).map((image) => image.src);

@@ -17,6 +17,15 @@ import {
 const fieldClass =
   "w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30";
 
+function restoreByOrder<T extends { id: string }>(items: T[], item: T, defaults: string[]): T[] {
+  const defaultIndex = defaults.indexOf(item.id);
+  if (defaultIndex < 0) return [...items, item];
+  const later = items.findIndex((entry) => defaults.indexOf(entry.id) > defaultIndex);
+  const next = [...items];
+  next.splice(later === -1 ? next.length : later, 0, item);
+  return next;
+}
+
 interface PoseJourneyAdminProps {
   journey: PoseJourneyModel;
   photosFor: (galleryId: string) => AdminPhoto[];
@@ -73,7 +82,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenGoals: journey.hiddenGoals.filter((item) => item.id !== id),
-                goals: [...journey.goals, goal],
+                goals: restoreByOrder(journey.goals, goal, poseJourneyModel().goals.map((item) => item.id)),
               });
             }}
           />
@@ -108,7 +117,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenAnimals: journey.hiddenAnimals.filter((item) => item.id !== id),
-                animals: [...journey.animals, animal],
+                animals: restoreByOrder(journey.animals, animal, poseJourneyModel().animals.map((item) => item.id)),
               });
             }}
           />
@@ -146,7 +155,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onChange({
                 ...journey,
                 hiddenFences: journey.hiddenFences.filter((item) => item.id !== id),
-                fences: [...journey.fences, fence],
+                fences: restoreByOrder(journey.fences, fence, poseJourneyModel().fences.map((item) => item.id)),
               });
             }}
           />
@@ -172,7 +181,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
         <summary className="cursor-pointer text-lg font-semibold text-forest-dark">3. Photos</summary>
         <div className="mt-4 grid gap-3">
           <StepFields journey={journey} stepId="photos" onChange={onChange} />
-          <Field label="Texte d'introduction" value={journey.photoIntro} multiline onChange={(photoIntro) => onChange({ ...journey, photoIntro })} />
+          <Field label="Texte au-dessus des photos" value={journey.photoIntro} multiline onChange={(photoIntro) => onChange({ ...journey, photoIntro })} />
           <Field label="Titre de la vue aérienne" value={journey.aerialTitle} onChange={(aerialTitle) => onChange({ ...journey, aerialTitle })} />
           <Field label="Consigne de la vue aérienne" value={journey.aerialText} multiline onChange={(aerialText) => onChange({ ...journey, aerialText })} />
           <Field label="Titre des photos du terrain" value={journey.terrainTitle} onChange={(terrainTitle) => onChange({ ...journey, terrainTitle })} />
@@ -207,7 +216,7 @@ function StepFields({ journey, stepId, onChange }: { journey: PoseJourneyModel; 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="Nom de l'étape" value={step.label} onChange={(label) => update({ label })} />
-      <Field label="Texte d'introduction" value={step.intro} multiline onChange={(intro) => update({ intro })} />
+      <Field label="Texte d’étape" value={step.intro} multiline onChange={(intro) => update({ intro })} />
     </div>
   );
 }
@@ -232,9 +241,9 @@ function GoalCard({
   return (
     <article className="space-y-3 rounded-xl border border-sand-200 p-3">
       <MoveButtons label={goal.label} index={index} total={total} onMove={onMove} />
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <Field label="Intitulé" value={goal.label} onChange={(label) => onChange({ ...goal, label })} />
-        <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
+        <button type="button" className="min-h-11 self-start text-sm text-terracotta-dark underline sm:mt-6" onClick={onHide}>Masquer</button>
       </div>
       <Field label="Aide" value={goal.helper} multiline onChange={(helper) => onChange({ ...goal, helper })} />
       {!goal.needsAnimal && (
@@ -269,9 +278,9 @@ function AnimalCard({
   return (
     <article className="space-y-3 rounded-xl border border-sand-200 p-3">
       <MoveButtons label={animal.label} index={index} total={total} onMove={onMove} />
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <Field label="Animal" value={animal.label} onChange={(label) => onChange({ ...animal, label })} />
-        <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
+        <button type="button" className="min-h-11 self-start text-sm text-terracotta-dark underline sm:mt-6" onClick={onHide}>Masquer</button>
       </div>
       <FenceChecks selected={animal.fenceTypeIds} fences={fences} onChange={(fenceTypeIds) => onChange({ ...animal, fenceTypeIds })} />
       <Field label="Phrase affichée au client" value={animal.reason} multiline onChange={(reason) => onChange({ ...animal, reason })} />
@@ -350,7 +359,7 @@ function FenceCard({
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <Field label="Nom" value={fence.label} onChange={(label) => onChange({ ...fence, label })} />
-          <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
+          <button type="button" className="min-h-11 self-start text-sm text-terracotta-dark underline sm:mt-6" onClick={onHide}>Masquer</button>
         </div>
         <Field label="Aide" value={fence.helper} multiline onChange={(helper) => onChange({ ...fence, helper })} />
         <Field label="Pour qui" value={fence.forWhom} onChange={(forWhom) => onChange({ ...fence, forWhom })} />

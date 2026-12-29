@@ -240,6 +240,10 @@ export function OutillageAdmin({
 
   const previousDefaultFamily = useRef(defaultFamily);
   useEffect(() => {
+    if (families.length === 0) {
+      setForm((current) => (current.familyMode === "new" ? current : { ...current, familyMode: "new", article: "" }));
+      return;
+    }
     if (!defaultFamily || previousDefaultFamily.current === defaultFamily) return;
     previousDefaultFamily.current = defaultFamily;
     setForm((current) => {
@@ -247,7 +251,7 @@ export function OutillageAdmin({
       if (current.article === defaultFamily) return current;
       return { ...current, familyMode: "existing", article: defaultFamily };
     });
-  }, [defaultFamily]);
+  }, [defaultFamily, families.length]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -353,7 +357,15 @@ export function OutillageAdmin({
                 value={form.newArticle}
                 onChange={(event) => setForm((current) => ({ ...current, newArticle: event.target.value }))}
                 autoComplete="off"
-                placeholder={simple ? "Quincailleries" : "Clameuse"}
+                placeholder={
+                  categoryId.includes("electrique")
+                    ? "Électrificateur"
+                    : categoryId.includes("abris")
+                      ? "Box"
+                      : simple
+                        ? "Quincailleries"
+                        : "Clameuse"
+                }
                 className={`${fieldClass} mt-1`}
               />
             </label>
@@ -364,7 +376,15 @@ export function OutillageAdmin({
               value={form.reference}
               onChange={(event) => setForm((current) => ({ ...current, reference: event.target.value }))}
               autoComplete="off"
-              placeholder={simple ? "Paire de gonds" : "Stockade ST315I"}
+              placeholder={
+                categoryId.includes("electrique")
+                  ? "Poste secteur"
+                  : categoryId.includes("abris")
+                    ? "Abri 3 x 3 m"
+                    : simple
+                      ? "Paire de gonds"
+                      : "Stockade ST315I"
+              }
               className={`${fieldClass} mt-1`}
             />
           </label>

@@ -7,8 +7,17 @@ import {
   listAdminGalleries,
   selectionForProductPhotos,
 } from "@/lib/assets";
+import { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
 import { composeGallery, EMPTY_IMAGE_LIBRARY, orderImages, sameImageOrder, savedImageLibrary } from "@/lib/image-order";
 import { equestreOptionGalleryId } from "@/lib/equestre-photos";
+import { publishPricesSchema } from "@/lib/validation";
+
+function adminPhotos(count: number, folder: string) {
+  return Array.from({ length: count }, (_, index) => {
+    const src = `/images/admin/${folder}/photo-${String(index + 1).padStart(2, "0")}.jpg`;
+    return { src, alt: `Photo ${index + 1}` };
+  });
+}
 
 describe("ordre des photos", () => {
   it("place la photo choisie en premier et garde les autres ensuite", () => {
@@ -178,6 +187,20 @@ describe("ordre des photos", () => {
     expect(galleryCanonicalSrcs("ganivelles-en-robiniers-faux-acacia::Kit quincailleries pour portillons")).toEqual([]);
   });
 
+  it("accepte une photo sur une fiche Ferronnerie ajoutée", () => {
+    const id = "materiel::atelier-ferronnerie-portails";
+    expect(galleryCanonicalSrcs(id)).toEqual([]);
+    expect(galleryCanonicalSrcs("materiel::atelier-ferronnerie-a")).toBeNull();
+    expect(listAdminGalleries(savedImageLibrary(), [], ["ferronnerie-portails"]).some((gallery) => gallery.id === id)).toBe(
+      true,
+    );
+    const uploaded = "/images/admin/materiel-atelier-ferronnerie-portails/photo.jpg";
+    const library = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      { id, srcs: [uploaded], added: [{ src: uploaded, alt: "Portail sur mesure" }] },
+    ]);
+    expect(library.added[id]).toEqual([{ src: uploaded, alt: "Portail sur mesure" }]);
+  });
+
   it("accepte une photo ajoutée sur une galerie encore vide", () => {
     const id = "barrieres-demi-grillagees-h-120-cm::600 cm";
     const uploaded = "/images/admin/barrieres-demi-grillagees-h-120-cm-600-cm/photo.jpg";
@@ -185,5 +208,92 @@ describe("ordre des photos", () => {
       { id, srcs: [uploaded], added: [{ src: uploaded, alt: "Demi-grillagée 600 cm" }] },
     ]);
     expect(library.added[id]).toEqual([{ src: uploaded, alt: "Demi-grillagée 600 cm" }]);
+  });
+
+  it("reconnaît les galeries de l'atelier et de la ferronnerie", () => {
+    expect(isAtelierGalleryId("materiel::atelier")).toBe(true);
+    expect(isAtelierGalleryId("materiel::atelier-bacs-corten")).toBe(true);
+    expect(isAtelierGalleryId("materiel::atelier-ferronnerie-portails")).toBe(true);
+    expect(isAtelierGalleryId("materiel::autoporteur")).toBe(false);
+    expect(isAtelierGalleryId("materiel::materiel-broyeur")).toBe(false);
+  });
+
+  it("accepte 35 photos sur une galerie atelier ou ferronnerie", () => {
+    const atelierId = "materiel::atelier";
+    const canonical = galleryCanonicalSrcs(atelierId) ?? [];
+    const extra = adminPhotos(MAX_ATELIER_GALLERY_PHOTOS - canonical.length, "materiel-atelier");
+    const atelierSrcs = [...canonical, ...extra.map((photo) => photo.src)];
+    const atelier = applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id: atelierId, srcs: atelierSrcs, added: extra }]);
+    expect(atelier.added[atelierId]).toHaveLength(extra.length);
+    expect(
+      composeGallery(
+        canonical.map((src) => ({ src, alt: src })),
+        atelier,
+        atelierId,
+      ),
+    ).toHaveLength(MAX_ATELIER_GALLERY_PHOTOS);
+
+    const ferronnerieId = "materiel::atelier-ferronnerie-portails";
+    const ferronneriePhotos = adminPhotos(MAX_ATELIER_GALLERY_PHOTOS, "materiel-atelier-ferronnerie-portails");
+    const ferronnerie = applyImageOrders(EMPTY_IMAGE_LIBRARY, [
+      { id: ferronnerieId, srcs: ferronneriePhotos.map((photo) => photo.src), added: ferronneriePhotos },
+    ]);
+    expect(ferronnerie.added[ferronnerieId]).toHaveLength(MAX_ATELIER_GALLERY_PHOTOS);
+  });
+
+  it("refuse plus de 35 photos sur une galerie atelier", () => {
+    const id = "materiel::atelier-bacs-corten";
+    const photos = adminPhotos(MAX_ATELIER_GALLERY_PHOTOS + 1, "materiel-atelier-bacs-corten");
+    expect(() =>
+      applyImageOrders(EMPTY_IMAGE_LIBRARY, [{ id, srcs: photos.map((photo) => photo.src), added: photos }]),
+    ).toThrow(/35 photos/);
+  });
+
+  it("autorise 35 photos atelier à la publication et garde les plafonds des autres galeries", () => {
+    const atelierPhotos = adminPhotos(MAX_ATELIER_GALLERY_PHOTOS, "materiel-atelier-ferronnerie-portails");
+    expect(
+      publishPricesSchema.safeParse({
+        baseSha: "abc",
+        changes: [],
+        imageOrders: [
+          {
+            id: "materiel::atelier-ferronnerie-portails",
+            srcs: atelierPhotos.map((photo) => photo.src),
+            added: atelierPhotos,
+            captions: atelierPhotos,
+          },
+        ],
+      }).success,
+    ).toBe(true);
+
+    const tooMany = adminPhotos(MAX_ATELIER_GALLERY_PHOTOS + 1, "materiel-atelier");
+    expect(
+      publishPricesSchema.safeParse({
+        baseSha: "abc",
+        changes: [],
+        imageOrders: [
+          {
+            id: "materiel::atelier",
+            srcs: tooMany.map((photo) => photo.src),
+            added: tooMany,
+          },
+        ],
+      }).success,
+    ).toBe(false);
+
+    const otherPhotos = adminPhotos(21, "piquets");
+    expect(
+      publishPricesSchema.safeParse({
+        baseSha: "abc",
+        changes: [],
+        imageOrders: [
+          {
+            id: "piquets-en-robiniers-faux-acacia-ronds",
+            srcs: otherPhotos.map((photo) => photo.src),
+            added: otherPhotos,
+          },
+        ],
+      }).success,
+    ).toBe(false);
   });
 });

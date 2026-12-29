@@ -86,7 +86,7 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 - [ ] [Matériel — Atelier](http://localhost:3000/materiel#materiel-atelier)
 - [ ] [Matériel — Ferronnerie](http://localhost:3000/materiel#materiel-atelier-ferronnerie)
 
-**À vérifier :** le titre et le texte du haut de page, les points à puce de chaque fiche, les sous-fiches Ferronnerie et le bandeau du bas correspondent à l’admin Matériel. Les descriptions en plusieurs paragraphes gardent leurs retours à la ligne.
+**À vérifier :** le titre et le texte du haut de page, les points à puce de chaque fiche, les fiches Ferronnerie et le bandeau du bas correspondent à l’admin Matériel. Les descriptions en plusieurs paragraphes gardent leurs retours à la ligne. Une fiche Ferronnerie ajoutée dans l’admin apparaît sous l’atelier, avec « Photos à venir » tant qu’aucune photo n’est publiée. Une fiche retirée n’apparaît plus.
 
 **Sous-paragraphes Ferronnerie :**
 
@@ -104,7 +104,7 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 - [ ] [Pose](http://localhost:3000/pose)
 - [ ] [Pose / devis](http://localhost:3000/pose#devis)
 
-**À vérifier :** le titre de page, la galerie « Quelques réalisations » (photos, ordre, légendes) et le texte d’introduction des photos du devis correspondent à l’admin Pose. Le récapitulatif reprend les libellés des questions Terrain. Sur « Je sais déjà ce que je veux », chaque carte montre l’Aide (ex. « Bovins, ovins… ») et le texte Pour qui.
+**À vérifier :** le titre de page, les cartes Domaines d’intervention et Services complémentaires (une carte masquée dans l’admin n’apparaît plus), la galerie « Quelques réalisations » (photos, ordre, légendes) et le texte d’introduction des photos du devis correspondent à l’admin Pose. Le récapitulatif reprend les libellés des questions Terrain. Sur « Je sais déjà ce que je veux », chaque carte montre l’Aide (ex. « Bovins, ovins… ») et le texte Pour qui.
 
 Vérifier qu'un piquet est bien facturé **à la palette** et qu'un consommable Stockade est facturé **à l'unité**.
 
@@ -136,14 +136,14 @@ Les tests vérifient les invariants du catalogue (prix positif ou libellé connu
 
 Page absente du menu et du footer. Sans les variables d'environnement, l'adresse répond comme une page introuvable. Avec le mot de passe : tableau des intitulés, description de chaque gamme (une ligne = une information), longueurs et diamètres des piquets, ordre des photos, prix, recherche, saisie `5,29`, refus d'un montant négatif ou d'un intitulé vide, récapitulatif avant publication. `noindex`, absente du sitemap.
 
-**À vérifier :** dans Prix, **Matériel électrique** et **Abris et boxes** s’ouvrent avec la même gestion que l’outillage : ajout d’article, famille, modèle, prix, conditionnement, photos, Monter/Descendre.
+**À vérifier :** dans Prix, **Matériel électrique** et **Abris et boxes** s’ouvrent avec la même gestion que l’outillage : ajout d’article, famille, modèle, prix, conditionnement, photos, Monter/Descendre. Après l’outillage, le premier article d’une gamme vide propose bien le champ **Nouvelle famille**. Le lien **Voir la page Catalogue** ouvre le catalogue publié.
 
 **À vérifier :** dans Prix, chaque gamme **Barrières métal** (7 tubes, extensibles, demi-grillagées, entièrement grillagées, poteaux, quincailleries, passage canadien, sur mesure) s’ouvre avec ajout, retrait, photos et Monter/Descendre, sans conditionnement. L’ordre choisi apparaît ensuite sur le catalogue.
 
 - [ ] [Admin — Matériel](http://localhost:3000/admin)
 
-**À vérifier :** l’onglet **Matériel** montre le haut et le bas de page, chaque fiche (dénomination, description, points, prix, photos) et les sous-fiches Ferronnerie avec leurs photos. On peut modifier, ajouter, retirer et réordonner les points. Un point sans intitulé bloque la publication.
+**À vérifier :** l’onglet **Matériel** montre le haut et le bas de page, chaque fiche (dénomination, description, points, prix, photos) et la section **Ferronnerie**. Chaque fiche a **Masquer sur le site** ; une fiche masquée reste dans **Masqué sur le site** avec **Afficher sur le site**. Le lien **Aller à la ferronnerie** descend jusqu’à cette section. On peut modifier le titre de section, puis ajouter, masquer, réafficher et réordonner les fiches (titre, description, photos). Une galerie de l’atelier ou de la Ferronnerie accepte jusqu’à **35 photos**. Un point sans intitulé, ou une fiche Ferronnerie sans titre ou description, bloque la publication.
 
 - [ ] [Admin — Pose](http://localhost:3000/admin)
 
-**À vérifier :** l’onglet **Pose** permet de modifier le titre et le texte du haut de page, les cartes, la galerie des réalisations (photos, ordre, légendes) et le parcours du devis. Les photos de proposition ont une légende.
+**À vérifier :** l’onglet **Pose** permet de modifier le titre et le texte du haut de page, les cartes, la galerie des réalisations (photos, ordre, légendes) et le parcours du devis. Chaque carte Domaines d’intervention et Services complémentaires a **Masquer sur le site** ; une carte masquée reste éditable dans **Masquées sur le site** avec **Afficher sur le site**, et revient à sa place d’origine. **Remettre** une question, un animal ou une proposition du devis la replace aussi à son rang. La dernière carte visible ne peut pas être masquée. Les photos de proposition ont une légende. Le lien **PDF du devis** descend jusqu’au PDF Pose.

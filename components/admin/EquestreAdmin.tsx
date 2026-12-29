@@ -96,6 +96,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onA
                   setError("Gardez au moins une essence.");
                   return;
                 }
+                if (!window.confirm(`Retirer l’essence « ${essence.label} » ?`)) return;
                 update({ essences: model.essences.filter((item) => item.key !== essence.key) });
               }}
             >
@@ -141,6 +142,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onA
                     type="button"
                     className="text-sm text-terracotta underline-offset-2 hover:underline"
                     onClick={() => {
+                      if (!window.confirm(`Retirer le poteau « ${post.label} » ?`)) return;
                       onClearPhotos([
                         equestreOptionGalleryId("post", post.key),
                         ...post.tetes.map((tete) => equestreHeadGalleryId(post.key, tete)),
@@ -289,6 +291,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onA
                     type="button"
                     className="text-sm text-terracotta underline-offset-2 hover:underline"
                     onClick={() => {
+                      if (!window.confirm(`Retirer la lisse « ${rail.label} » ?`)) return;
                       onClearPhotos([equestreOptionGalleryId("rail", rail.key)]);
                       patchEssence(essence.key, {
                         rails: essence.rails.filter((item) => item.key !== rail.key),
@@ -518,15 +521,18 @@ function ValueList({
       <p className="text-sm font-medium text-forest-dark">{label}</p>
       <ul className="flex flex-wrap gap-2">
         {values.map((value) => (
-          <li key={value}>
+          <li key={value} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-sand-300 bg-white px-3 text-sm text-bark">
+            <span>{value}</span>
             <button
               type="button"
-              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-sand-300 bg-white px-3 text-sm text-bark"
-              onClick={() => onRemove(value)}
+              className="text-terracotta"
+              onClick={() => {
+                if (!window.confirm(`Retirer « ${value} » ?`)) return;
+                onRemove(value);
+              }}
               aria-label={`Retirer ${value}`}
             >
-              {value}
-              <span aria-hidden="true">×</span>
+              ×
             </button>
           </li>
         ))}

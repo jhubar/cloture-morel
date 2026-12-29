@@ -302,7 +302,7 @@ export function fieldEnabled(zones: PdfZone[], zoneId: string, fieldId: string):
 const SAMPLES: Record<string, Record<string, string>> = {
   catalogue: {
     marque: "Clôtures Morel",
-    slogan: "Vente et pose de clôtures",
+    slogan: "Vente, pose de clôtures et matériaux extérieurs",
     adresse: "Rue d'Esneux 220, 4140 Sprimont",
     titre: "DEMANDE DE DEVIS",
     reference: "DM-20261215-4821",
@@ -315,7 +315,7 @@ const SAMPLES: Record<string, Record<string, string>> = {
     "fournisseur.adresse": "Rue d'Esneux 220, 4140 Sprimont",
     "fournisseur.email": "info@clotures-morel.be",
     "fournisseur.telephone": "+32 497 91 77 39",
-    "fournisseur.tva": "BE 0000.000.000",
+    "fournisseur.tva": "BE 0707.588.769",
     email: "jean@example.com",
     telephone: "+32 470 00 00 00",
     denomination: "Piquets en robinier — 180 cm diamètre 10/12",
@@ -331,7 +331,7 @@ const SAMPLES: Record<string, Record<string, string>> = {
   },
   pose: {
     marque: "Clôtures Morel",
-    slogan: "Vente et pose de clôtures",
+    slogan: "Vente, pose de clôtures et matériaux extérieurs",
     adresse: "Rue d'Esneux 220, 4140 Sprimont",
     titre: "DEMANDE DE DEVIS POSE",
     date: "15 décembre 2026",

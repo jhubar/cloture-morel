@@ -87,8 +87,22 @@ import {
   relinkPosePhotos,
   type AdminGallery,
 } from "@/lib/assets";
+import { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
 import { FENCE_TYPES } from "@/lib/fence-types";
-import { normalizeMaterielItems, normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
+import {
+  isExtraMaterielSubsectionId,
+  isBuiltinMaterielSubsection,
+  materielSubsectionGalleryKey,
+  MAX_MATERIEL_SUBSECTIONS,
+  normalizeMaterielItems,
+  normalizeMaterielPrice,
+  POSE_ACTIVITIES,
+  POSE_PROJECTS,
+  toPageCopyFile,
+  type MaterielGroup,
+  type MaterielMachine,
+  type PageCopyModel,
+} from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
 import { parsePiquetReference } from "@/lib/product-variants";
 import { formatEUR, formatPrice } from "@/lib/format";
@@ -235,11 +249,17 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     const change = evaluations.get(row.id)?.change;
     return change ? [{ row, change }] : [];
   });
-  const hasInvalid = baseline.some((row) => {
+  const invalidPriceRow = baseline.find((row) => {
     if (removedIds.has(row.id)) return false;
     const evaluation = evaluations.get(row.id);
     return Boolean(evaluation?.dirty && evaluation.error);
   });
+  const hasInvalid = Boolean(invalidPriceRow);
+  const pageTitleError = !pages.posePage.heroTitle.trim()
+    ? "Indiquez un titre pour la page Pose."
+    : !pages.materielPage.introTitle.trim()
+      ? "Indiquez un titre pour la page Matériel."
+      : null;
   const descriptionEvaluations = useMemo(
     () =>
       new Map(
@@ -269,6 +289,13 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const newPhotoCount = Object.keys(photoUploads).length;
   const photoMessage =
     newPhotoCount > 16 ? "Publiez au maximum 16 nouvelles photos à la fois." : null;
+  const atelierPhotoMessage = [...new Set([...data.galleries.map((gallery) => gallery.id), ...Object.keys(imageOrders)])].some(
+    (galleryId) =>
+      isAtelierGalleryId(galleryId) &&
+      (imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? []).length > MAX_ATELIER_GALLERY_PHOTOS,
+  )
+    ? "Une galerie de l'atelier peut contenir au maximum 35 photos."
+    : null;
   const dimensionEdits = useMemo(
     () => listDimensionEdits(savedDimensions, dimensions),
     [savedDimensions, dimensions],
@@ -286,7 +313,11 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     const knownIds = new Set(data.galleries.map((gallery) => gallery.id));
     const extraIds = new Set([
       ...pages.materiel.map((machine) => materielGalleryId(machine.id)),
+      ...pages.materielHidden.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
       ...savedPages.materiel.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
+      ...savedPages.materielHidden.filter((machine) => !machine.builtin).map((machine) => materielGalleryId(machine.id)),
+      ...materielSubsectionGalleryIds(pages.materielGroups),
+      ...materielSubsectionGalleryIds(savedPages.materielGroups),
       ...equestreOptionGalleryIds(equestre),
       ...equestreOptionGalleryIds(savedEquestre),
       ...[...pages.poseJourney.fences, ...pages.poseJourney.hiddenFences].map((fence) => poseFenceGalleryId(fence.id)),
@@ -317,7 +348,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return [{ id, categoryId: item.categoryId, label: item.reference }];
     });
     return [...known, ...extras, ...pendingGalleries];
-  }, [articles, baseline, data.categories, data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
+  }, [articles, baseline, data.categories, data.galleries, equestre, imageOrders, pages.materiel, pages.materielGroups, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.materielGroups, savedPages.poseJourney, savedPhotoAlts]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
   const orderDirty = JSON.stringify(productOrders) !== JSON.stringify(savedProductOrders);
@@ -352,6 +383,29 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return `${machine.title} : ${message}`;
     }
   }, null);
+  const materielGroupsError = pages.materielGroups.reduce<string | null>((found, group) => {
+    if (found) return found;
+    if (!group.title.trim()) return `${group.title || "Ferronnerie"} : indiquez un titre pour cette section.`;
+    if (group.title.trim().length > 180) return `${group.title} : le titre de la section est trop long.`;
+    if (group.subsections.length > MAX_MATERIEL_SUBSECTIONS) {
+      return `${group.title} : il y a trop de fiches. Retirez-en une avant de publier.`;
+    }
+    const invalidVisible = group.subsections.find((subsection) => !subsection.title.trim() || !subsection.text.trim());
+    if (invalidVisible) {
+      return `${group.title} : indiquez un titre et une description pour « ${invalidVisible.title.trim() || "la fiche sans titre"} ».`;
+    }
+    const invalidHidden = (group.hiddenSubsections ?? []).find(
+      (subsection) => !subsection.title.trim() || !subsection.text.trim(),
+    );
+    if (invalidHidden) {
+      return `${group.title} : une fiche masquée n’a plus de titre ou de description.`;
+    }
+    const invalidId = [...group.subsections, ...(group.hiddenSubsections ?? [])].find(
+      (subsection) => !isBuiltinMaterielSubsection(subsection.id) && !isExtraMaterielSubsectionId(subsection.id),
+    );
+    if (invalidId) return `${group.title} : une fiche a un identifiant invalide. Retirez-la puis ajoutez-la à nouveau.`;
+    return null;
+  }, null);
   const journeyMessage = poseJourneyError(pages.poseJourney);
   const pdfMessage = pdfDocumentsError(pages.pdfDocuments);
   const pendingOutillageMessage = articles.reduce<string | null>((found, item) => {
@@ -366,27 +420,35 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const blockMessage =
     descriptionMessage ??
     photoMessage ??
+    atelierPhotoMessage ??
     dimensionError ??
     structuredDimensionError ??
     materielPriceError ??
     materielItemsError ??
+    materielGroupsError ??
     equestreError ??
     journeyMessage ??
     pdfMessage ??
     pendingOutillageMessage ??
-    "Corrigez les champs en rouge avant de publier.";
+    pageTitleError ??
+    (invalidPriceRow
+      ? `Catalogue › Prix › ${invalidPriceRow.categoryTitle} › ${invalidPriceRow.label} : prix invalide.`
+      : "Corrigez les champs en rouge avant de publier.");
   const blocked =
     hasInvalid ||
     descriptionInvalid ||
     Boolean(photoMessage) ||
+    Boolean(atelierPhotoMessage) ||
     Boolean(dimensionError) ||
     Boolean(structuredDimensionError) ||
     Boolean(equestreError) ||
     Boolean(materielPriceError) ||
     Boolean(materielItemsError) ||
+    Boolean(materielGroupsError) ||
     Boolean(journeyMessage) ||
     Boolean(pdfMessage) ||
-    Boolean(pendingOutillageMessage);
+    Boolean(pendingOutillageMessage) ||
+    Boolean(pageTitleError);
 
   useEffect(() => {
     if (modificationCount === 0) return;
@@ -540,9 +602,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }
 
   function onMaterielChange(machines: MaterielMachine[], hidden: MaterielMachine[]) {
-    const removed = pages.materiel.filter(
-      (machine) => !machine.builtin && !machines.some((item) => item.id === machine.id),
-    );
+    const kept = new Set([...machines, ...hidden].map((machine) => machine.id));
+    const removed = pages.materiel.filter((machine) => !machine.builtin && !kept.has(machine.id));
     if (removed.length > 0) {
       setImageOrders((current) => {
         const next = { ...current };
@@ -590,6 +651,10 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     setError(null);
     if (!file.type.startsWith("image/")) {
       setError("Choisissez une photo JPEG, PNG ou WebP.");
+      return;
+    }
+    if (isAtelierGalleryId(galleryId) && gallerySrcs(galleryId).length >= MAX_ATELIER_GALLERY_PHOTOS) {
+      setError("Une galerie de l'atelier peut contenir au maximum 35 photos.");
       return;
     }
     try {
@@ -1086,10 +1151,55 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     }
     setPublished(false);
     setError(null);
-    setPages((current) => ({
-      ...current,
-      [groupId]: current[groupId].map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
-    }));
+    setPages((current) => {
+      const hiddenKey =
+        groupId === "poseProjects" ? "poseProjectsHidden" : groupId === "poseActivities" ? "poseActivitiesHidden" : null;
+      return {
+        ...current,
+        [groupId]: current[groupId].map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+        ...(hiddenKey
+          ? {
+              [hiddenKey]: current[hiddenKey].map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
+            }
+          : {}),
+      };
+    });
+  }
+
+  function hidePoseCard(groupId: string, itemId: string) {
+    if (groupId !== "poseProjects" && groupId !== "poseActivities") return;
+    setPublished(false);
+    setError(null);
+    setPages((current) => {
+      const hiddenKey = groupId === "poseProjects" ? "poseProjectsHidden" : "poseActivitiesHidden";
+      const item = current[groupId].find((entry) => entry.id === itemId);
+      if (!item || current[groupId].length <= 1) return current;
+      return {
+        ...current,
+        [groupId]: current[groupId].filter((entry) => entry.id !== itemId),
+        [hiddenKey]: [...current[hiddenKey], item],
+      };
+    });
+  }
+
+  function showPoseCard(groupId: string, itemId: string) {
+    if (groupId !== "poseProjects" && groupId !== "poseActivities") return;
+    setPublished(false);
+    setError(null);
+    setPages((current) => {
+      const hiddenKey = groupId === "poseProjects" ? "poseProjectsHidden" : "poseActivitiesHidden";
+      const item = current[hiddenKey].find((entry) => entry.id === itemId);
+      if (!item) return current;
+      return {
+        ...current,
+        [groupId]: insertByDefaultOrder(
+          current[groupId],
+          item,
+          (groupId === "poseProjects" ? POSE_PROJECTS : POSE_ACTIVITIES).map((entry) => entry.id),
+        ),
+        [hiddenKey]: current[hiddenKey].filter((entry) => entry.id !== itemId),
+      };
+    });
   }
 
   function movePages(groupId: string, index: number, direction: -1 | 1) {
@@ -1448,6 +1558,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         ))}
       </div>
 
+      {area === "catalogue" && section === "prix" && (
+        <p className="mt-4 text-sm">
+          <a href="/catalogue" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
+            Voir la page Catalogue
+          </a>
+        </p>
+      )}
+
       {area === "catalogue" && (
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Rubriques">
         {(
@@ -1539,6 +1657,10 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             <a href="/pose" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
               Voir la page Pose
             </a>
+            {" · "}
+            <a href="#admin-pose-pdf" className="font-medium text-forest underline-offset-2 hover:underline">
+              PDF du devis
+            </a>
           </p>
           <section className="mt-4 rounded-xl border border-sand-300 bg-white p-4">
             <h2 className="font-display text-xl font-semibold text-forest-dark">Haut de la page Pose</h2>
@@ -1572,23 +1694,27 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           </section>
           <div className="mt-8">
           <PageCopyEditor
-            intro="Modifiez les cartes de la page Pose et changez leur ordre. Le premier de chaque liste apparaît en premier. Le parcours du devis se règle juste en dessous, étape par étape."
+            intro="Modifiez les cartes de la page Pose et changez leur ordre. Le premier de chaque liste apparaît en premier. Masquer sur le site retire la carte sans l’effacer. Le parcours du devis se règle juste en dessous, étape par étape."
             groups={[
               {
                 id: "poseProjects",
                 title: "Domaines d'intervention",
                 hint: "Les cartes de la page Pose.",
                 items: pages.poseProjects,
+                hiddenItems: pages.poseProjectsHidden,
               },
               {
                 id: "poseActivities",
                 title: "Services complémentaires",
                 hint: "Les autres activités affichées sous les réalisations.",
                 items: pages.poseActivities,
+                hiddenItems: pages.poseActivitiesHidden,
               },
             ]}
             onChange={updatePages}
             onMove={movePages}
+            onHide={hidePoseCard}
+            onShow={showPoseCard}
           />
           <section className="mt-8 rounded-xl border border-sand-300 bg-white p-4">
             <h2 className="font-display text-xl font-semibold text-forest-dark">Galerie des réalisations</h2>
@@ -1644,7 +1770,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               }}
             />
           </div>
-          <div className="mt-8">
+          <div className="mt-8" id="admin-pose-pdf">
           <PdfLayoutAdmin
             documentId="pose"
             zones={pages.pdfDocuments.pose}
@@ -1672,6 +1798,24 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               setPages((current) => ({ ...current, materielPage }));
             }}
             onGroupsChange={(materielGroups) => {
+              const previousIds = new Set(
+                pages.materielGroups.flatMap((group) =>
+                  [...group.subsections, ...(group.hiddenSubsections ?? [])].map((item) => item.id),
+                ),
+              );
+              const nextIds = new Set(
+                materielGroups.flatMap((group) =>
+                  [...group.subsections, ...(group.hiddenSubsections ?? [])].map((item) => item.id),
+                ),
+              );
+              const removed = [...previousIds].filter((id) => !nextIds.has(id) && !isBuiltinMaterielSubsection(id));
+              if (removed.length > 0) {
+                setImageOrders((current) => {
+                  const next = { ...current };
+                  for (const id of removed) next[materielGalleryId(materielSubsectionGalleryKey(id))] = [];
+                  return next;
+                });
+              }
               setPublished(false);
               setError(null);
               setPages((current) => ({ ...current, materielGroups }));
@@ -1717,6 +1861,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           <p className="text-bark-muted">Aucun article ne correspond.</p>
         ) : usesDedicatedArticleAdmin(activeCategory.categoryId, activeCategory.format) ? (
           <OutillageAdmin
+            key={activeCategory.categoryId}
             title={activeCategory.title}
             categoryId={activeCategory.categoryId}
             simple={usesSimpleArticleAdmin(activeCategory.categoryId, activeCategory.format)}
@@ -2008,7 +2153,23 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             onAltPhoto={setPhotoAlt}
             dimensionEditor={
               <DimensionEditor
-                articles={dimensions.filter((item) => item.categoryId === activeCategory.categoryId)}
+                articles={dimensions.filter((item) => {
+                  if (item.categoryId !== activeCategory.categoryId) return false;
+                  if (!adminSearchIsActive(search)) return true;
+                  const query = search.trim().toLowerCase();
+                  return (
+                    item.article.toLowerCase().includes(query) ||
+                    item.lengths.some(
+                      (length) =>
+                        length.input.toLowerCase().includes(query) ||
+                        length.committed.toLowerCase().includes(query) ||
+                        length.diameters.some(
+                          (diameter) =>
+                            diameter.input.toLowerCase().includes(query) || diameter.committed.toLowerCase().includes(query),
+                        ),
+                    )
+                  );
+                })}
                 onLengthInput={onLengthInput}
                 onDiameterInput={onDiameterInput}
                 onPiecesInput={onPiecesInput}
@@ -2115,7 +2276,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               {pagesDirty && (
                 <li className="rounded-lg bg-white px-3 py-2 text-sm">
                   <p className="font-medium text-forest-dark">Pose et matériel</p>
-                  <p className="text-bark-muted">Textes, points, ordre ou galerie modifiés</p>
+                  <p className="text-bark-muted">Textes, points, ordre, visibilité des fiches ou galerie modifiés</p>
                 </li>
               )}
               {equestreDirty && (
@@ -2240,6 +2401,23 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         </Dialog.Portal>
       </Dialog.Root>
     </div>
+  );
+}
+
+function insertByDefaultOrder<T extends { id: string }>(items: T[], item: T, defaults: string[]): T[] {
+  const defaultIndex = defaults.indexOf(item.id);
+  if (defaultIndex < 0) return [...items, item];
+  const later = items.findIndex((entry) => defaults.indexOf(entry.id) > defaultIndex);
+  const next = [...items];
+  next.splice(later === -1 ? next.length : later, 0, item);
+  return next;
+}
+
+function materielSubsectionGalleryIds(groups: MaterielGroup[]): string[] {
+  return groups.flatMap((group) =>
+    [...group.subsections, ...(group.hiddenSubsections ?? [])].map((item) =>
+      materielGalleryId(materielSubsectionGalleryKey(item.id)),
+    ),
   );
 }
 

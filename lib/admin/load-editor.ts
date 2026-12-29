@@ -31,6 +31,12 @@ const fenceDefaults: CopyItem[] = FENCE_TYPES.map((type) => ({
   text: type.helper,
 }));
 
+function materielSubsectionIds(groups: { subsections: { id: string }[]; hiddenSubsections?: { id: string }[] }[]): string[] {
+  return groups.flatMap((group) =>
+    [...group.subsections, ...(group.hiddenSubsections ?? [])].map((item) => item.id),
+  );
+}
+
 export async function loadAdminEditor(): Promise<AdminEditorLoad> {
   try {
     const remote = await readRemoteCatalog();
@@ -38,6 +44,7 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
     const equestre = await readRemoteEquestre();
     const pages = await readRemotePages();
     registerCatalogSelectionGalleries(remote.catalog);
+    const pagesModel = pageCopyModel(pages.file, fenceDefaults);
     return {
       ok: true,
       data: {
@@ -47,11 +54,15 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
         rows: toAdminRows(remote.catalog, equestre.file),
         categories: toAdminCategories(remote.catalog),
         descriptions: toAdminDescriptions(remote.catalog),
-        galleries: listAdminGalleries(imageOrder.library, catalogPhotoProducts(remote.catalog)),
+        galleries: listAdminGalleries(
+          imageOrder.library,
+          catalogPhotoProducts(remote.catalog),
+          materielSubsectionIds(pagesModel.materielGroups),
+        ),
         imageOrderSha: imageOrder.sha ?? "",
         equestre: buildEquestreAdmin(equestre.file),
         equestreSha: equestre.sha ?? "",
-        pages: pageCopyModel(pages.file, fenceDefaults),
+        pages: pagesModel,
         pagesSha: pages.sha ?? "",
       },
     };
@@ -59,6 +70,7 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
     if (error instanceof MissingGitHubConfigError) {
       const localCatalog = catalogData as Catalog;
       registerCatalogSelectionGalleries(localCatalog);
+      const pagesModel = buildPageCopyModel(fenceDefaults);
       return {
         ok: true,
         data: {
@@ -69,11 +81,15 @@ export async function loadAdminEditor(): Promise<AdminEditorLoad> {
           rows: toAdminRows(localCatalog, readEquestreFile()),
           categories: toAdminCategories(localCatalog),
           descriptions: toAdminDescriptions(localCatalog),
-          galleries: listAdminGalleries(savedImageLibrary(), catalogPhotoProducts(localCatalog)),
+          galleries: listAdminGalleries(
+            savedImageLibrary(),
+            catalogPhotoProducts(localCatalog),
+            materielSubsectionIds(pagesModel.materielGroups),
+          ),
           imageOrderSha: "",
           equestre: buildEquestreAdmin(readEquestreFile()),
           equestreSha: "",
-          pages: buildPageCopyModel(fenceDefaults),
+          pages: pagesModel,
           pagesSha: "",
         },
       };

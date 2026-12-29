@@ -273,9 +273,11 @@ export default function MaterielPage() {
                 </div>
               </div>
 
-              {machineGroups.length > 0 && (
+              {machineGroups.some((group) => group.subsections.length > 0) && (
                 <div className="mt-12 space-y-12">
-                  {machineGroups.map((group) => (
+                  {machineGroups
+                    .filter((group) => group.subsections.length > 0)
+                    .map((group) => (
                     <div key={group.id}>
                       <h3
                         id={`materiel-${id}-${group.id}`}

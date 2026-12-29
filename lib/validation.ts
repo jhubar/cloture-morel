@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { AVAILABILITY_VALUES, PRICE_LABELS } from "@/lib/admin/prices";
-import { MAX_MATERIEL_ITEM_DETAIL, MAX_MATERIEL_ITEM_NAME, MAX_MATERIEL_ITEMS } from "@/lib/page-copy";
+import {
+  MAX_MATERIEL_HIDDEN_SUBSECTIONS,
+  MAX_MATERIEL_ITEM_DETAIL,
+  MAX_MATERIEL_ITEM_NAME,
+  MAX_MATERIEL_ITEMS,
+  MAX_MATERIEL_SUBSECTIONS,
+} from "@/lib/page-copy";
+import { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
 import { isValidBelgianVat } from "@/lib/vat";
 
 /**
@@ -252,6 +259,13 @@ const posePageSchema = z
     galleryText: pageTextSchema.optional(),
   })
   .strict();
+const materielSubsectionSchema = z
+  .object({
+    id: z.string().trim().regex(/^ferronnerie-[a-z0-9-]{2,60}$/),
+    title: z.string().trim().min(1).max(180),
+    text: pageTextSchema,
+  })
+  .strict();
 const materielGroupsSchema = z.record(
   z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
   z
@@ -268,6 +282,9 @@ const materielGroupsSchema = z.record(
             .strict(),
         )
         .optional(),
+      subsectionsHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(MAX_MATERIEL_HIDDEN_SUBSECTIONS).optional(),
+      subsectionsExtra: z.array(materielSubsectionSchema).max(MAX_MATERIEL_SUBSECTIONS).optional(),
+      subsectionsOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(MAX_MATERIEL_SUBSECTIONS).optional(),
     })
     .strict(),
 );
@@ -293,12 +310,14 @@ export const pageCopySchema = z
   .object({
     poseProjects: pageCopyGroupSchema.optional(),
     poseActivities: pageCopyGroupSchema.optional(),
+    poseProjectsHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
+    poseActivitiesHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     poseFences: pageCopyGroupSchema.optional(),
     posePage: posePageSchema.optional(),
     poseProjectsOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     poseActivitiesOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     materiel: materielGroupSchema.optional(),
-    materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(20).optional(),
+    materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     materielPage: materielPageSchema.optional(),
     materielGroups: materielGroupsSchema.optional(),
     materielOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
@@ -374,7 +393,7 @@ export const publishPricesSchema = z
                   })
                   .strict(),
               )
-              .max(20)
+              .max(MAX_ATELIER_GALLERY_PHOTOS)
               .optional(),
             captions: z
               .array(
@@ -388,7 +407,39 @@ export const publishPricesSchema = z
               .max(40)
               .optional(),
           })
-          .strict(),
+          .strict()
+          .superRefine((order, ctx) => {
+            const atelier = isAtelierGalleryId(order.id);
+            const maxPhotos = atelier ? MAX_ATELIER_GALLERY_PHOTOS : 40;
+            const maxAdded = atelier ? MAX_ATELIER_GALLERY_PHOTOS : 20;
+            if (order.srcs.length > maxPhotos) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: atelier
+                  ? "Une galerie de l'atelier peut contenir au maximum 35 photos."
+                  : "Une galerie peut contenir au maximum 40 photos.",
+                path: ["srcs"],
+              });
+            }
+            if ((order.added?.length ?? 0) > maxAdded) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: atelier
+                  ? "Une galerie de l'atelier peut contenir au maximum 35 photos."
+                  : "Une galerie peut contenir au maximum 20 photos ajoutées.",
+                path: ["added"],
+              });
+            }
+            if ((order.captions?.length ?? 0) > maxPhotos) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: atelier
+                  ? "Une galerie de l'atelier peut contenir au maximum 35 photos."
+                  : "Une galerie peut contenir au maximum 40 légendes.",
+                path: ["captions"],
+              });
+            }
+          }),
       )
       .max(80)
       .optional(),
