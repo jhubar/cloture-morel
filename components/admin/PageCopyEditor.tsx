@@ -61,7 +61,7 @@ export function PageCopyEditor({
                   Description
                   <textarea
                     id={`${group.id}-${item.id}-text`}
-                    rows={3}
+                    rows={6}
                     value={item.text}
                     onChange={(event) => onChange(group.id, item.id, { text: event.target.value })}
                     className={`${fieldClass} mt-1`}

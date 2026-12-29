@@ -1,3 +1,4 @@
+import { isMetalBarrierCategoryId } from "@/lib/metal-barriers";
 import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 import type { Category, Product } from "@/lib/types";
 
@@ -197,7 +198,10 @@ function compareTensileReferences(a: string, b: string): number {
 function sortValues(key: string, values: string[], format?: string, categoryId?: string): string[] {
   const unique = [...new Set(values)];
 
-  if (key === "reference" && (format === "outillage" || isQuincaillerieCategoryId(categoryId))) {
+  if (
+    (format === "outillage" || isQuincaillerieCategoryId(categoryId) || isMetalBarrierCategoryId(categoryId)) &&
+    (key === "reference" || key === "modele")
+  ) {
     return unique;
   }
 

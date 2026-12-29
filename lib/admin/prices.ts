@@ -2,12 +2,13 @@ import { hasSelectionGallery } from "@/lib/assets";
 import type { Catalog, Price, Product } from "@/lib/types";
 import {
   applyOutillagePackaging,
-  isOutillageCategoryId,
+  isOutillageFormat,
   readOutillagePackaging,
   type OutillagePackagingMode,
 } from "@/lib/admin/outillage";
 import { productsForAdminCategory } from "@/lib/admin/rows";
 import { readEquestreFile, type EquestreFile } from "@/lib/equestre-config";
+import { poteauModeleFromReference } from "@/lib/metal-barriers";
 
 /** Libellés de prix fermés. Aucune saisie libre n'est acceptée. */
 export const PRICE_LABELS = ["Sur demande", "À convenir"] as const;
@@ -253,6 +254,7 @@ export function applyPricePatch(
       throw new PricePatchError("Article inconnu.");
     }
     const { categoryId, product } = found;
+    const categoryFormat = next.categories.find((category) => category.id === categoryId)?.format;
 
     const hasTruck = Object.prototype.hasOwnProperty.call(product, "prixCamionCompletHTVA");
     if (!hasTruck && change.prixCamionCompletHTVA != null) {
@@ -269,7 +271,7 @@ export function applyPricePatch(
       change.piecesPerPalette,
       "Cet article n'est pas vendu à la palette.",
     );
-    if (isOutillageCategoryId(categoryId) && hasOutillagePackagingChange(change)) {
+    if (isOutillageFormat(categoryFormat) && hasOutillagePackagingChange(change)) {
       applyOutillagePackaging(product, {
         packagingMode: change.packagingMode,
         conditionnement: change.conditionnement,
@@ -387,7 +389,11 @@ export function rememberPhotoKey(product: Product, previous: string, next: strin
 
 function applyReference(product: Product, raw: string, categoryId: string): void {
   const next = normalizeProductReference(raw);
-  const previous = product.reference?.trim() ?? "";
+  const previousTaille = product.details?.taille?.trim() || "";
+  const previous = product.reference?.trim() || previousTaille || "";
+  if (categoryId === "poteaux-galvanises-pour-barrieres" && next && !poteauModeleFromReference(next)) {
+    throw new PricePatchError("La référence d'un poteau doit commencer par Support ou Récepteur.");
+  }
   if (previous && previous !== next) {
     rememberPhotoKey(product, previous, next, categoryId);
     if (next && product.label.includes(previous)) {
@@ -395,6 +401,17 @@ function applyReference(product: Product, raw: string, categoryId: string): void
     }
   }
   product.reference = next;
+  if (previousTaille || categoryId === "passage-canadien") {
+    product.details = { ...(product.details ?? {}) };
+    if (next) product.details.taille = next;
+    else delete product.details.taille;
+  }
+  if (categoryId === "poteaux-galvanises-pour-barrieres") {
+    const modele = poteauModeleFromReference(next);
+    product.details = { ...(product.details ?? {}) };
+    if (modele) product.details.modele = modele;
+    else delete product.details.modele;
+  }
 }
 
 function hasOutillagePackagingChange(change: PriceChange): boolean {

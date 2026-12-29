@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AVAILABILITY_VALUES, PRICE_LABELS } from "@/lib/admin/prices";
+import { MAX_MATERIEL_ITEM_DETAIL, MAX_MATERIEL_ITEM_NAME, MAX_MATERIEL_ITEMS } from "@/lib/page-copy";
 import { isValidBelgianVat } from "@/lib/vat";
 
 /**
@@ -217,13 +218,59 @@ const materielPriceSchema = z
     message: "Prix invalide.",
   });
 
+const materielItemSchema = z
+  .object({
+    name: z.string().trim().min(1).max(MAX_MATERIEL_ITEM_NAME),
+    detail: z.string().trim().max(MAX_MATERIEL_ITEM_DETAIL),
+  })
+  .strict();
+
 const materielFieldSchema = z
   .object({
     title: z.string().trim().min(1).max(180).optional(),
     text: z.string().trim().min(1).max(1200).optional(),
     price: materielPriceSchema.optional(),
+    items: z.array(materielItemSchema).max(MAX_MATERIEL_ITEMS).optional(),
   })
   .strict();
+
+const pageTextSchema = z.string().trim().min(1).max(1200);
+const materielPageSchema = z
+  .object({
+    introTitle: z.string().trim().min(1).max(180).optional(),
+    introText: pageTextSchema.optional(),
+    ctaEyebrow: z.string().trim().min(1).max(80).optional(),
+    ctaTitle: z.string().trim().min(1).max(180).optional(),
+    ctaText: pageTextSchema.optional(),
+  })
+  .strict();
+const posePageSchema = z
+  .object({
+    heroTitle: z.string().trim().min(1).max(180).optional(),
+    heroText: pageTextSchema.optional(),
+    galleryTitle: z.string().trim().min(1).max(180).optional(),
+    galleryText: pageTextSchema.optional(),
+  })
+  .strict();
+const materielGroupsSchema = z.record(
+  z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
+  z
+    .object({
+      title: z.string().trim().min(1).max(180).optional(),
+      subsections: z
+        .record(
+          z.string().trim().regex(/^[a-z0-9-]{2,80}$/),
+          z
+            .object({
+              title: z.string().trim().min(1).max(180).optional(),
+              text: pageTextSchema.optional(),
+            })
+            .strict(),
+        )
+        .optional(),
+    })
+    .strict(),
+);
 
 const pageCopyGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), pageCopyFieldSchema);
 const materielGroupSchema = z.record(z.string().trim().regex(/^[a-z0-9-]{2,80}$/), materielFieldSchema);
@@ -247,10 +294,13 @@ export const pageCopySchema = z
     poseProjects: pageCopyGroupSchema.optional(),
     poseActivities: pageCopyGroupSchema.optional(),
     poseFences: pageCopyGroupSchema.optional(),
+    posePage: posePageSchema.optional(),
     poseProjectsOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     poseActivitiesOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     materiel: materielGroupSchema.optional(),
     materielHidden: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(20).optional(),
+    materielPage: materielPageSchema.optional(),
+    materielGroups: materielGroupsSchema.optional(),
     materielOrder: z.array(z.string().trim().regex(/^[a-z0-9-]{2,80}$/)).max(40).optional(),
     poseJourney: z.record(z.string().trim().max(40), z.unknown()).optional(),
     pdfDocuments: z
@@ -268,6 +318,7 @@ export const pageCopySchema = z
             title: z.string().trim().min(1).max(180),
             text: z.string().trim().min(1).max(1200),
             price: materielPriceSchema.optional(),
+            items: z.array(materielItemSchema).max(MAX_MATERIEL_ITEMS).optional(),
           })
           .strict(),
       )

@@ -32,16 +32,18 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 
 ---
 
-## 2. Barrières galvanisées Bateman — montants inchangés
+## 2. Barrières galvanisées — montants et ordre catalogue
 
 - [ ] [Catalogue — Barrières métal](http://localhost:3000/catalogue?famille=barrieres-galvanisees)
-- [ ] [7 tubes fixes H.120](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-fixes-en-7-tubes-h-120-cm) — 133,53 / 163,50 / 220,00 €
-- [ ] [Extensibles 5 tubes](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-extensibles-en-5-tubes-h-120-cm) — 265,00 / 300,00 €
-- [ ] [Demi grillagées H.120](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-demi-grillagees-h-120-cm) — 113,62 / 161,24 / 181,20 / 221,09 €
-- [ ] [Entièrement grillagées H.150 / H.180](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-entierement-grillagees-h-150-cm-et-h-180-cm) — 266,02 / 453,83 / 563,80 €
-- [ ] [Poteaux galvanisés](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=poteaux-galvanises-pour-barrieres) — Support 80,00 / 148,38 € · Récepteur 64,70 / 138,70 €
+- [ ] [7 tubes fixes H.120](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-fixes-en-7-tubes-h-120-cm) — 133,53 / 285,00 / 340,00 € · dimensions 365 / 460 / 600 cm dans cet ordre
+- [ ] [Extensibles 5 tubes](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-extensibles-en-5-tubes-h-120-cm) — 350,00 / 400,00 €
+- [ ] [Demi grillagées H.120](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-demi-grillagees-h-120-cm) — 135,00 / 224,12 / 256,46 / 300,00 / 387,80 € · 600 cm sans photo d’une autre dimension
+- [ ] [Entièrement grillagées H.150 / H.180](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=barrieres-entierement-grillagees-h-150-cm-et-h-180-cm) — 266,02 / 486,99 / 594,35 €
+- [ ] [Poteaux galvanisés](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=poteaux-galvanises-pour-barrieres) — Support 98,83 / 148,38 € · Récepteur 81,58 / 138,70 € · photos support / récepteur. Un nouveau poteau sans photo n’emprunte pas les photos Support / Récepteur.
 - [ ] [Quincaillerie](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=quincailleries-pour-barrieres-galvanisees) — 24,32 / 11,13 / 23,84 / 23,00 €
-- [ ] [Passage canadien](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=passage-canadien) — 2 150,00 €
+- [ ] [Passage canadien](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=passage-canadien) — 2 150,00 € · 2 photos
+- [ ] [Fabrication sur mesure](http://localhost:3000/catalogue?famille=barrieres-galvanisees&category=fabrication-sur-mesure-barrieres-galvanisees) — À convenir
+- [ ] [Ganivelles H.50 cm](http://localhost:3000/catalogue?famille=ganivelles-en-robiniers-faux-acacia&category=ganivelles-en-robiniers-faux-acacia) — la hauteur H.50 cm garde ses propres photos, même si la longueur de rouleau est « 10 mètres »
 
 ---
 
@@ -49,21 +51,31 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 
 - [ ] [Catalogue — Outillage & accessoires](http://localhost:3000/catalogue?famille=outillage-et-accessoires-clotures)
 
+**À vérifier :** la note d’un article s’affiche sur la fiche, y compris quand plusieurs modèles sont regroupés. Sur **Enfonce pieux hydraulique / brise roche**, choisir VHD 90S puis VHD 120S : la note change avec le modèle (pelle 0,75-2 tonnes, puis 1,5-2 tonnes). Sur **Dérouleuse de grillage**, la note de « Pour pelles » et celle de « Pour chargeur et tracteur » s’affichent selon le modèle. Un article seul, comme **Cloche enfonce pieux**, montre aussi sa note. Ajouter **Clames Senco 33 mm** au panier : le panier reprend « 1 seau de 2700 clames » et la note Senco.
+
+- [ ] [Catalogue — Matériel électrique](http://localhost:3000/catalogue?famille=materiel-electrique)
+
+**À vérifier :** la famille apparaît dans la grille. Tant qu’aucun article n’est publié, la page indique que les références sont en cours d’intégration.
+
+- [ ] [Catalogue — Abris et boxes](http://localhost:3000/catalogue?famille=abris-et-boxes)
+
+**À vérifier :** même principe que Matériel électrique.
+
 **Clameuse Stockade — à sélectionner dans le picker de variantes :**
 
 | Référence | Prix HTVA |
 |---|---:|
-| Stockade ST315I | 1 090,00 |
-| Consommable ST 315I (pack) | 150,00 |
-| Clames 33 mm | 147,00 |
-| Clames 40 mm | 128,00 |
+| Stockade ST315I | 1 190,00 |
+| Consommable ST 315I (pack) | 159,00 |
+| Clames Senco 33 mm | 147,00 |
+| Clames Senco 40 mm | 128,00 |
 | Cartouche de gaz | 12,00 |
 | Carton de cartouches de gaz | 120,00 |
 
-**Dérouleuse de grillage (« Pour mini pelles et autres ») :**
+**Dérouleuse de grillage (« Pour pelles ») :**
 
 - [ ] Ouvrir la galerie : 11 photos (1–8 existantes + **9, 10, 11** nouvelles)
-- Prix inchangé : 7 200,00 €
+- Prix : 7 500,00 €
 
 ---
 
@@ -73,6 +85,8 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 - [ ] [Matériel — Dérouleuses](http://localhost:3000/materiel#materiel-derouleuses) — galerie 11 photos
 - [ ] [Matériel — Atelier](http://localhost:3000/materiel#materiel-atelier)
 - [ ] [Matériel — Ferronnerie](http://localhost:3000/materiel#materiel-atelier-ferronnerie)
+
+**À vérifier :** le titre et le texte du haut de page, les points à puce de chaque fiche, les sous-fiches Ferronnerie et le bandeau du bas correspondent à l’admin Matériel. Les descriptions en plusieurs paragraphes gardent leurs retours à la ligne.
 
 **Sous-paragraphes Ferronnerie :**
 
@@ -87,7 +101,10 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 ## 5. Parcours panier / devis (après avoir ajouté des articles)
 
 - [ ] [Panier](http://localhost:3000/panier)
+- [ ] [Pose](http://localhost:3000/pose)
 - [ ] [Pose / devis](http://localhost:3000/pose#devis)
+
+**À vérifier :** le titre de page, la galerie « Quelques réalisations » (photos, ordre, légendes) et le texte d’introduction des photos du devis correspondent à l’admin Pose. Le récapitulatif reprend les libellés des questions Terrain. Sur « Je sais déjà ce que je veux », chaque carte montre l’Aide (ex. « Bovins, ovins… ») et le texte Pour qui.
 
 Vérifier qu'un piquet est bien facturé **à la palette** et qu'un consommable Stockade est facturé **à l'unité**.
 
@@ -97,6 +114,8 @@ Vérifier qu'un piquet est bien facturé **à la palette** et qu'un consommable 
 
 - [ ] [Accueil](http://localhost:3000/)
 - [ ] [Catalogue (grille familles)](http://localhost:3000/catalogue)
+
+**À vérifier :** les familles Matériel électrique et Abris et boxes sont visibles, avec 0 produit tant que Nicolas n’a rien ajouté.
 - [ ] [Contact](http://localhost:3000/contact)
 
 ---
@@ -116,3 +135,15 @@ Les tests vérifient les invariants du catalogue (prix positif ou libellé connu
 - [ ] [Admin prix](http://localhost:3000/admin)
 
 Page absente du menu et du footer. Sans les variables d'environnement, l'adresse répond comme une page introuvable. Avec le mot de passe : tableau des intitulés, description de chaque gamme (une ligne = une information), longueurs et diamètres des piquets, ordre des photos, prix, recherche, saisie `5,29`, refus d'un montant négatif ou d'un intitulé vide, récapitulatif avant publication. `noindex`, absente du sitemap.
+
+**À vérifier :** dans Prix, **Matériel électrique** et **Abris et boxes** s’ouvrent avec la même gestion que l’outillage : ajout d’article, famille, modèle, prix, conditionnement, photos, Monter/Descendre.
+
+**À vérifier :** dans Prix, chaque gamme **Barrières métal** (7 tubes, extensibles, demi-grillagées, entièrement grillagées, poteaux, quincailleries, passage canadien, sur mesure) s’ouvre avec ajout, retrait, photos et Monter/Descendre, sans conditionnement. L’ordre choisi apparaît ensuite sur le catalogue.
+
+- [ ] [Admin — Matériel](http://localhost:3000/admin)
+
+**À vérifier :** l’onglet **Matériel** montre le haut et le bas de page, chaque fiche (dénomination, description, points, prix, photos) et les sous-fiches Ferronnerie avec leurs photos. On peut modifier, ajouter, retirer et réordonner les points. Un point sans intitulé bloque la publication.
+
+- [ ] [Admin — Pose](http://localhost:3000/admin)
+
+**À vérifier :** l’onglet **Pose** permet de modifier le titre et le texte du haut de page, les cartes, la galerie des réalisations (photos, ordre, légendes) et le parcours du devis. Les photos de proposition ont une légende.

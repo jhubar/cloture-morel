@@ -5,7 +5,19 @@ import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGal
 import { isPriceLabel, PRICE_LABELS } from "@/lib/admin/prices";
 import type { AdminGallery } from "@/lib/assets";
 import { materielGalleryId } from "@/lib/assets";
-import { formatMaterielPrice, type MaterielMachine } from "@/lib/page-copy";
+import {
+  formatMaterielPrice,
+  materielSubsectionGalleryKey,
+  MAX_MATERIEL_ITEM_DETAIL,
+  MAX_MATERIEL_ITEM_NAME,
+  MAX_MATERIEL_ITEMS,
+  normalizeMaterielItems,
+  type MaterielGroup,
+  type MaterielItem,
+  type MaterielMachine,
+  type MaterielPageCopy,
+} from "@/lib/page-copy";
+import { PricePatchError } from "@/lib/admin/prices";
 
 const fieldClass =
   "w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30";
@@ -28,11 +40,26 @@ function nextMachineId(title: string, used: Set<string>): string {
   return id.slice(0, 68);
 }
 
+function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
+  const target = index + direction;
+  if (target < 0 || target >= items.length) return items;
+  const next = [...items];
+  const [moved] = next.splice(index, 1);
+  if (moved === undefined) return items;
+  next.splice(target, 0, moved);
+  return next;
+}
+
 export function MaterielAdmin({
   machines,
   hidden,
+  page,
+  groups,
   photosFor,
+  photosForGallery,
   onChange,
+  onPageChange,
+  onGroupsChange,
   onAddPhoto,
   onMovePhoto,
   onRemovePhoto,
@@ -40,8 +67,13 @@ export function MaterielAdmin({
 }: {
   machines: MaterielMachine[];
   hidden: MaterielMachine[];
+  page: MaterielPageCopy;
+  groups: MaterielGroup[];
   photosFor: (machineId: string) => AdminPhoto[];
+  photosForGallery: (galleryId: string) => AdminPhoto[];
   onChange: (machines: MaterielMachine[], hidden: MaterielMachine[]) => void;
+  onPageChange: (page: MaterielPageCopy) => void;
+  onGroupsChange: (groups: MaterielGroup[]) => void;
   onAddPhoto: (galleryId: string, file: File) => void;
   onMovePhoto: (galleryId: string, index: number, direction: -1 | 1) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
@@ -52,15 +84,31 @@ export function MaterielAdmin({
   const [formError, setFormError] = useState<string | null>(null);
   const [amounts, setAmounts] = useState<Record<string, boolean>>({});
 
-  function update(id: string, patch: Partial<Pick<MaterielMachine, "title" | "text" | "price">>) {
+  function update(id: string, patch: Partial<Pick<MaterielMachine, "title" | "text" | "price" | "items">>) {
     onChange(
       machines.map((machine) => (machine.id === id ? { ...machine, ...patch } : machine)),
       hidden,
     );
   }
 
+  function updateItem(machine: MaterielMachine, index: number, patch: Partial<MaterielItem>) {
+    update(machine.id, {
+      items: machine.items.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)),
+    });
+  }
+
+  function itemsError(machine: MaterielMachine): string | null {
+    try {
+      normalizeMaterielItems(machine.items);
+      return null;
+    } catch (caught) {
+      return caught instanceof PricePatchError ? caught.message : "Un point de la fiche est invalide.";
+    }
+  }
+
   function remove(machine: MaterielMachine) {
     if (machines.length <= 1) return;
+    if (itemsError(machine)) return;
     if (machine.builtin) {
       onChange(
         machines.filter((item) => item.id !== machine.id),
@@ -99,7 +147,7 @@ export function MaterielAdmin({
     onChange(
       [
         ...machines,
-        { id: nextMachineId(name, used), title: name, text: description, price: "", builtin: false },
+        { id: nextMachineId(name, used), title: name, text: description, price: "", items: [], builtin: false },
       ],
       hidden,
     );
@@ -111,9 +159,37 @@ export function MaterielAdmin({
   return (
     <div className="space-y-8">
       <p className="max-w-2xl text-sm text-bark-muted">
-        Ajoutez ou retirez un matériel, changez son ordre, son nom, sa description, ses photos et, si vous le souhaitez, son prix.
+        Ajoutez ou retirez un matériel, changez son ordre, son nom, sa description, les points de la fiche, ses photos et, si vous le souhaitez, son prix.
         Le premier de la liste apparaît en haut de la page. Le prix vide n’apparaît pas sur le site.
+        Une ligne vide dans la description crée un nouveau paragraphe.
       </p>
+      <p className="text-sm">
+        <a href="/materiel" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
+          Voir la page Notre matériel
+        </a>
+      </p>
+      <section className="rounded-xl border border-sand-300 bg-white p-4">
+        <h2 className="font-display text-xl font-semibold text-forest-dark">Haut de la page</h2>
+        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="materiel-intro-title">
+          Titre
+          <input
+            id="materiel-intro-title"
+            value={page.introTitle}
+            onChange={(event) => onPageChange({ ...page, introTitle: event.target.value })}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
+        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="materiel-intro-text">
+          Texte d’introduction
+          <textarea
+            id="materiel-intro-text"
+            rows={5}
+            value={page.introText}
+            onChange={(event) => onPageChange({ ...page, introText: event.target.value })}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
+      </section>
       {machines.map((machine, index) => {
         const galleryId = materielGalleryId(machine.id);
         const gallery: AdminGallery = {
@@ -154,7 +230,7 @@ export function MaterielAdmin({
                 <button
                   type="button"
                   className="min-h-11 rounded-lg border border-terracotta/40 px-3 text-sm font-medium text-terracotta disabled:opacity-40"
-                  disabled={machines.length <= 1}
+                  disabled={machines.length <= 1 || Boolean(itemsError(machine))}
                   onClick={() => remove(machine)}
                 >
                   Retirer
@@ -174,12 +250,95 @@ export function MaterielAdmin({
               Description
               <textarea
                 id={`${machine.id}-text`}
-                rows={3}
+                rows={8}
                 value={machine.text}
                 onChange={(event) => update(machine.id, { text: event.target.value })}
                 className={`${fieldClass} mt-1`}
               />
             </label>
+            <div className="mt-4">
+              <h3 className="text-sm font-medium text-forest-dark">Points de la fiche</h3>
+              <p className="mt-1 text-sm text-bark-muted">
+                Ces lignes apparaissent sous la description, avec un point orange. L’intitulé est en gras, la précision suit après un tiret.
+              </p>
+              {machine.items.length === 0 ? (
+                <p className="mt-3 text-sm text-bark-muted">Aucun point pour l’instant. Ajoutez-en un si vous voulez une liste sous la description.</p>
+              ) : (
+                <ul className="mt-3 space-y-3">
+                  {machine.items.map((item, itemIndex) => (
+                    <li key={`${machine.id}-item-${itemIndex}`} className="rounded-lg border border-sand-300 bg-sand-200/30 p-3">
+                      <div className="mb-3 flex flex-wrap justify-end gap-2">
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-lg border border-sand-300 bg-white px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+                          disabled={itemIndex === 0}
+                          aria-label={`Monter le point ${item.name || itemIndex + 1} de ${machine.title}`}
+                          onClick={() => update(machine.id, { items: moveItem(machine.items, itemIndex, -1) })}
+                        >
+                          Monter
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-lg border border-sand-300 bg-white px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+                          disabled={itemIndex === machine.items.length - 1}
+                          aria-label={`Descendre le point ${item.name || itemIndex + 1} de ${machine.title}`}
+                          onClick={() => update(machine.id, { items: moveItem(machine.items, itemIndex, 1) })}
+                        >
+                          Descendre
+                        </button>
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-lg border border-terracotta/40 bg-white px-3 text-sm font-medium text-terracotta"
+                          aria-label={`Retirer le point ${item.name || itemIndex + 1} de ${machine.title}`}
+                          onClick={() =>
+                            update(machine.id, { items: machine.items.filter((_, current) => current !== itemIndex) })
+                          }
+                        >
+                          Retirer
+                        </button>
+                      </div>
+                      <label className="block text-sm font-medium text-forest-dark" htmlFor={`${machine.id}-item-${itemIndex}-name`}>
+                        Intitulé
+                        <input
+                          id={`${machine.id}-item-${itemIndex}-name`}
+                          value={item.name}
+                          maxLength={MAX_MATERIEL_ITEM_NAME}
+                          onChange={(event) => updateItem(machine, itemIndex, { name: event.target.value })}
+                          className={`${fieldClass} mt-1`}
+                        />
+                      </label>
+                      {!item.name.trim() && (
+                        <p className="mt-1 text-sm text-terracotta">Indiquez un intitulé pour ce point.</p>
+                      )}
+                      <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor={`${machine.id}-item-${itemIndex}-detail`}>
+                        Précision
+                        <input
+                          id={`${machine.id}-item-${itemIndex}-detail`}
+                          value={item.detail}
+                          maxLength={MAX_MATERIEL_ITEM_DETAIL}
+                          onChange={(event) => updateItem(machine, itemIndex, { detail: event.target.value })}
+                          className={`${fieldClass} mt-1`}
+                        />
+                      </label>
+                      {(item.name.trim() || item.detail.trim()) && (
+                        <p className="mt-2 text-sm text-bark-muted">
+                          Le client verra « {item.name.trim() || "…"}
+                          {item.detail.trim() ? ` — ${item.detail.trim()}` : ""} ».
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                className="mt-3 min-h-11 rounded-lg border border-sand-300 px-3 text-sm font-medium text-forest-dark disabled:opacity-40"
+                disabled={machine.items.length >= MAX_MATERIEL_ITEMS}
+                onClick={() => update(machine.id, { items: [...machine.items, { name: "", detail: "" }] })}
+              >
+                Ajouter un point
+              </button>
+            </div>
             <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor={`${machine.id}-price`}>
               Prix
               <select
@@ -230,6 +389,92 @@ export function MaterielAdmin({
                 onAlt={onAltPhoto}
               />
             </div>
+            {groups
+              .filter((group) => group.machineId === machine.id)
+              .map((group) => (
+                <div key={group.id} className="mt-6 space-y-4 border-t border-sand-200 pt-4">
+                  <label className="block text-sm font-medium text-forest-dark" htmlFor={`${group.id}-title`}>
+                    Groupe affiché sous la fiche
+                    <input
+                      id={`${group.id}-title`}
+                      value={group.title}
+                      onChange={(event) =>
+                        onGroupsChange(groups.map((item) => (item.id === group.id ? { ...item, title: event.target.value } : item)))
+                      }
+                      className={`${fieldClass} mt-1`}
+                    />
+                  </label>
+                  {group.subsections.map((subsection) => {
+                    const subsectionGalleryId = materielGalleryId(materielSubsectionGalleryKey(subsection.id));
+                    const subsectionGallery: AdminGallery = {
+                      id: subsectionGalleryId,
+                      categoryId: "page-materiel",
+                      label: "Photos",
+                      coverIndex: 0,
+                      images: [],
+                    };
+                    return (
+                      <div key={subsection.id} className="rounded-lg border border-sand-300 bg-sand-200/30 p-3">
+                        <label className="block text-sm font-medium text-forest-dark" htmlFor={`${subsection.id}-title`}>
+                          Sous-fiche
+                          <input
+                            id={`${subsection.id}-title`}
+                            value={subsection.title}
+                            onChange={(event) =>
+                              onGroupsChange(
+                                groups.map((item) =>
+                                  item.id === group.id
+                                    ? {
+                                        ...item,
+                                        subsections: item.subsections.map((sub) =>
+                                          sub.id === subsection.id ? { ...sub, title: event.target.value } : sub,
+                                        ),
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                            className={`${fieldClass} mt-1`}
+                          />
+                        </label>
+                        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor={`${subsection.id}-text`}>
+                          Description
+                          <textarea
+                            id={`${subsection.id}-text`}
+                            rows={4}
+                            value={subsection.text}
+                            onChange={(event) =>
+                              onGroupsChange(
+                                groups.map((item) =>
+                                  item.id === group.id
+                                    ? {
+                                        ...item,
+                                        subsections: item.subsections.map((sub) =>
+                                          sub.id === subsection.id ? { ...sub, text: event.target.value } : sub,
+                                        ),
+                                      }
+                                    : item,
+                                ),
+                              )
+                            }
+                            className={`${fieldClass} mt-1`}
+                          />
+                        </label>
+                        <div className="mt-3">
+                          <PhotoGalleryEditor
+                            galleries={[subsectionGallery]}
+                            photos={{ [subsectionGalleryId]: photosForGallery(subsectionGalleryId) }}
+                            onAdd={onAddPhoto}
+                            onMove={onMovePhoto}
+                            onRemove={onRemovePhoto}
+                            onAlt={onAltPhoto}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
           </section>
         );
       })}
@@ -254,6 +499,38 @@ export function MaterielAdmin({
         </section>
       )}
 
+      <section className="rounded-xl border border-sand-300 bg-white p-4">
+        <h2 className="font-display text-xl font-semibold text-forest-dark">Bas de la page</h2>
+        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="materiel-cta-eyebrow">
+          Petit titre
+          <input
+            id="materiel-cta-eyebrow"
+            value={page.ctaEyebrow}
+            onChange={(event) => onPageChange({ ...page, ctaEyebrow: event.target.value })}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
+        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="materiel-cta-title">
+          Titre
+          <input
+            id="materiel-cta-title"
+            value={page.ctaTitle}
+            onChange={(event) => onPageChange({ ...page, ctaTitle: event.target.value })}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
+        <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="materiel-cta-text">
+          Texte
+          <textarea
+            id="materiel-cta-text"
+            rows={4}
+            value={page.ctaText}
+            onChange={(event) => onPageChange({ ...page, ctaText: event.target.value })}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
+      </section>
+
       <section className="rounded-xl border border-dashed border-sand-300 bg-sand-200/40 p-4">
         <h2 className="font-display text-xl font-semibold text-forest-dark">Ajouter un matériel</h2>
         <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="new-materiel-title">
@@ -262,7 +539,7 @@ export function MaterielAdmin({
         </label>
         <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="new-materiel-text">
           Description
-          <textarea id="new-materiel-text" rows={3} value={text} onChange={(event) => setText(event.target.value)} className={`${fieldClass} mt-1`} />
+          <textarea id="new-materiel-text" rows={5} value={text} onChange={(event) => setText(event.target.value)} className={`${fieldClass} mt-1`} />
         </label>
         {formError && <p className="mt-2 text-sm text-terracotta">{formError}</p>}
         <button type="button" onClick={add} className="mt-4 min-h-11 rounded-lg bg-forest px-4 text-sm font-medium text-white">

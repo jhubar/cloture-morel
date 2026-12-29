@@ -1468,6 +1468,34 @@
       ]
     },
     {
+      "id": "materiel-electrique",
+      "title": "Matériel électrique",
+      "parent": null,
+      "parentTitle": null,
+      "subParent": null,
+      "subParentTitle": null,
+      "format": "outillage",
+      "dualPricing": false,
+      "notes": [
+        "Matériel électrique pour vos clôtures et installations."
+      ],
+      "products": []
+    },
+    {
+      "id": "abris-et-boxes",
+      "title": "Abris et boxes",
+      "parent": null,
+      "parentTitle": null,
+      "subParent": null,
+      "subParentTitle": null,
+      "format": "outillage",
+      "dualPricing": false,
+      "notes": [
+        "Abris et boxes pour animaux et rangement."
+      ],
+      "products": []
+    },
+    {
       "id": "ganivelles-en-robiniers-faux-acacia",
       "title": "Ganivelles en robiniers faux acacia",
       "parent": null,

@@ -19,7 +19,7 @@ function catalogPhotoProducts(catalog: Catalog): { categoryId: string; reference
   return catalog.categories.flatMap((category) =>
     category.products.map((product) => ({
       categoryId: category.id,
-      reference: product.reference ?? "",
+      reference: product.reference?.trim() || product.details?.taille?.trim() || "",
       photoKey: product.photoKey,
     })),
   );

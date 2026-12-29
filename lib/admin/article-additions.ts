@@ -14,6 +14,11 @@ import {
   packagingDetailsFromInput,
   type OutillagePackagingMode,
 } from "@/lib/admin/outillage";
+import {
+  catalogProductReference,
+  isMetalBarrierCategoryId,
+  poteauModeleFromReference,
+} from "@/lib/metal-barriers";
 import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 
 export interface ArticleRemoval {
@@ -153,6 +158,22 @@ export function prepareArticleAddition(
   return { article, reference, prixUnitaireHTVA, prixCamionCompletHTVA, metres };
 }
 
+function simpleArticleDetails(
+  categoryId: string,
+  format: string,
+  reference: string,
+): Product["details"] {
+  if (categoryId === "poteaux-galvanises-pour-barrieres") {
+    const modele = poteauModeleFromReference(reference);
+    if (!modele) {
+      throw new PricePatchError("La référence d'un poteau doit commencer par Support ou Récepteur.");
+    }
+    return { modele };
+  }
+  if (format === "passage_canadien") return { taille: reference };
+  return {};
+}
+
 export function applyArticleAdditions(catalog: Catalog, additions: ArticleAddition[]): void {
   const ids = new Set(catalog.categories.flatMap((category) => category.products.map((product) => product.id)));
   const createdIds = new Set<string>();
@@ -169,7 +190,7 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
       category.products.some(
         (product) =>
           sameArticleIdentity(product.article, article) &&
-          sameArticleIdentity(product.reference ?? "", reference),
+          sameArticleIdentity(catalogProductReference(product), reference),
       )
     ) {
       throw new PricePatchError("Cet article existe déjà dans la catégorie.");
@@ -183,7 +204,9 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
     const id = articleProductId(category.id, article, reference, ids);
     const outillage = isOutillageFormat(category.format);
     const quincaillerie = isQuincaillerieCategoryId(category.id);
-    const price = additionPrice(addition.prixUnitaireHTVA, outillage || quincaillerie);
+    const metalBarrier = isMetalBarrierCategoryId(category.id);
+    const simple = quincaillerie || metalBarrier;
+    const price = additionPrice(addition.prixUnitaireHTVA, outillage || simple);
     const metres = normalizeArticleText(addition.metresParRlx ?? "");
     if (metres.length > 40) throw new PricePatchError("La longueur du rouleau est trop longue.");
 
@@ -207,7 +230,7 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
             note: addition.note ?? "",
           }),
         }
-      : quincaillerie
+      : simple
         ? {
             id,
             article,
@@ -218,7 +241,7 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
               addition.disponibilite !== undefined
                 ? normalizeAvailability(addition.disponibilite)
                 : "En stock",
-            details: {},
+            details: simpleArticleDetails(category.id, category.format, reference),
           }
         : template
         ? {
@@ -246,7 +269,7 @@ export function applyArticleAdditions(catalog: Catalog, additions: ArticleAdditi
 
     const templateHasTruck =
       !outillage &&
-      !quincaillerie &&
+      !simple &&
       template != null &&
       Object.prototype.hasOwnProperty.call(template, "prixCamionCompletHTVA");
     if (templateHasTruck) {

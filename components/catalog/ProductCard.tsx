@@ -11,6 +11,7 @@ import {
   getProductConditionnement,
   getProductDisplayTitle,
   getProductDisplaySubtitle,
+  getProductNote,
 } from "@/lib/product-display";
 import {
   getCategoryImagesForSelection,
@@ -21,6 +22,10 @@ import { useCartStore } from "@/lib/cart-store";
 import { SellableUnitPricing } from "@/components/catalog/SellableUnitPricing";
 import { PackUnitPicker } from "@/components/catalog/PackUnitPicker";
 import { AvailabilityBadge } from "@/components/catalog/AvailabilityBadge";
+import {
+  ProductCharacteristics,
+  ProductNote,
+} from "@/components/catalog/ProductCharacteristics";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { GalleryThumb, Lightbox } from "@/components/ui/Lightbox";
@@ -50,6 +55,7 @@ export function ProductCard({
   const title = getProductDisplayTitle(product);
   const subtitle = getProductDisplaySubtitle(product);
   const detailRows = getProductDetailRows(product);
+  const note = getProductNote(product);
   const conditionnement = getProductConditionnement(product);
   const hasTruckPrice = isNumericPrice(product.prixCamionCompletHTVA);
 
@@ -59,6 +65,8 @@ export function ProductCard({
   if (reference) imageSelection.reference = reference;
   const modele = product.details?.modele?.trim();
   if (modele) imageSelection.modele = modele;
+  const taille = product.details?.taille?.trim();
+  if (taille) imageSelection.taille = taille;
 
   const imageSlots = getCategoryImagesForSelection(
     category.id,
@@ -131,24 +139,8 @@ export function ProductCard({
 
       <p className="mt-1 text-sm text-bark-muted">{metaParts.join(" · ")}</p>
 
-      {detailRows.length > 0 && (
-        <details className="mt-3 rounded-lg border border-sand-200 bg-sand/40 text-sm">
-          <summary className="cursor-pointer px-3 py-2 font-medium text-forest-dark">
-            Caractéristiques ({detailRows.length})
-          </summary>
-          <dl className="divide-y divide-sand-200 px-3 pb-2">
-            {detailRows.map(({ label, value }) => (
-              <div
-                key={label}
-                className="flex items-start justify-between gap-3 py-2 text-bark-muted"
-              >
-                <dt className="shrink-0">{label}</dt>
-                <dd className="text-right font-medium text-bark">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
+      <ProductNote note={note} />
+      <ProductCharacteristics rows={detailRows} />
 
       <div className="mt-4">
         <p className="font-display text-2xl font-semibold text-forest-dark">

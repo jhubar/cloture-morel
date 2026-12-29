@@ -1,4 +1,5 @@
 import type { Catalog, Price, Product, ProductDetails } from "@/lib/types";
+import { catalogProductReference, isMetalBarrierCategoryId, poteauModeleFromReference } from "@/lib/metal-barriers";
 import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 import {
   AVAILABILITY_VALUES,
@@ -56,7 +57,20 @@ export function usesDedicatedArticleAdmin(
   categoryId: string | null | undefined,
   format?: string | null,
 ): boolean {
-  return isOutillageFormat(format) || isOutillageCategoryId(categoryId) || isQuincaillerieCategoryId(categoryId);
+  return (
+    isOutillageFormat(format) ||
+    isOutillageCategoryId(categoryId) ||
+    isQuincaillerieCategoryId(categoryId) ||
+    isMetalBarrierCategoryId(categoryId)
+  );
+}
+
+/** Écran dédié sans conditionnement : quincailleries et barrières métal. */
+export function usesSimpleArticleAdmin(
+  categoryId: string | null | undefined,
+  format?: string | null,
+): boolean {
+  return usesDedicatedArticleAdmin(categoryId, format) && !isOutillageFormat(format) && !isOutillageCategoryId(categoryId);
 }
 
 export function canReorderProducts(
@@ -89,9 +103,10 @@ export function outillageGalleryId(
 /** Galerie d'un article déjà enregistré : identité photo publiée, pas le brouillon. */
 export function existingOutillageGalleryId(
   categoryId: string,
-  row: { reference: string; photoKey?: string | null },
+  row: { reference: string; photoKey?: string | null; taille?: string | null },
 ): string {
-  return outillageGalleryId(categoryId, row.photoKey?.trim() || row.reference, row.photoKey);
+  const identity = row.photoKey?.trim() || row.reference.trim() || row.taille?.trim() || "";
+  return outillageGalleryId(categoryId, identity, row.photoKey);
 }
 
 export function movePendingGalleryOrders(
@@ -310,6 +325,7 @@ export function prepareOutillageArticleAddition(
     note: string;
   },
   taken: { article: string; reference: string }[],
+  categoryId?: string,
 ): PreparedOutillageArticle {
   const article = normalizeArticleText(input.article);
   const reference = normalizeArticleText(input.reference);
@@ -317,6 +333,9 @@ export function prepareOutillageArticleAddition(
   if (article.length > 120) throw new PricePatchError("La dénomination est trop longue.");
   if (!reference) throw new PricePatchError("Indiquez le modèle ou la référence.");
   if (reference.length > 160) throw new PricePatchError("La référence est trop longue.");
+  if (categoryId === "poteaux-galvanises-pour-barrieres" && !poteauModeleFromReference(reference)) {
+    throw new PricePatchError("La référence d'un poteau doit commencer par Support ou Récepteur.");
+  }
   normalizeProductLabel(`${article} — ${reference}`);
   if (taken.some((item) => sameArticleIdentity(item.article, article) && sameArticleIdentity(item.reference, reference))) {
     throw new PricePatchError("Cet article existe déjà dans la catégorie.");
@@ -523,7 +542,8 @@ function findOrderedProduct(products: Product[], item: ProductOrderItem): number
   if (!article || !reference) return -1;
   return products.findIndex(
     (product) =>
-      sameArticleIdentity(product.article, article) && sameArticleIdentity(product.reference ?? "", reference),
+      sameArticleIdentity(product.article, article) &&
+      sameArticleIdentity(catalogProductReference(product), reference),
   );
 }
 
@@ -532,7 +552,9 @@ export function applyProductOrders(catalog: Catalog, orders: ProductOrderChange[
     const category = catalog.categories.find((item) => item.id === order.categoryId);
     if (!category) throw new PricePatchError("Cette gamme est introuvable.");
     if (!canReorderProducts(category.id, category.format)) {
-      throw new PricePatchError("L'ordre des articles ne peut être modifié que pour l'outillage et les quincailleries.");
+      throw new PricePatchError(
+        "L'ordre des articles ne peut être modifié que pour l'outillage, le matériel électrique, les abris et boxes, les quincailleries et les barrières métal.",
+      );
     }
     const remaining = [...category.products];
     const next: Product[] = [];

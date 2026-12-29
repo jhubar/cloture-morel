@@ -1,4 +1,4 @@
-import { getCategoryById } from "@/lib/catalog";
+import { getCategoryById, publicProducts } from "@/lib/catalog";
 import { getCategoryImages, type ImageSlot } from "@/lib/assets";
 import {
   applyPostOverrides,
@@ -571,8 +571,11 @@ function mergeValidationVariants(group: ProductGroup, stub: ProductGroup): Produ
 }
 
 function categoryFromCatalog(categoryId: string, catalog?: Catalog): Category | undefined {
-  if (catalog) return catalog.categories.find((category) => category.id === categoryId);
-  return getCategoryById(categoryId);
+  const category = catalog
+    ? catalog.categories.find((item) => item.id === categoryId)
+    : getCategoryById(categoryId);
+  if (!category) return undefined;
+  return { ...category, products: publicProducts(category.products) };
 }
 
 function filterGroupByMortiseCount(
@@ -714,10 +717,11 @@ export function getRailOptions(
 
   for (const id of essence.railCategoryIds) {
     const category = getCategoryById(id);
+    const visibleProducts = category ? publicProducts(category.products) : [];
     let addedFromCatalog = false;
 
-    if (category?.products.length) {
-      for (const group of groupCategoryProducts(category)) {
+    if (category && visibleProducts.length) {
+      for (const group of groupCategoryProducts({ ...category, products: visibleProducts })) {
         if (BUILDER_EXCLUDED_RAIL_ARTICLES.has(group.article)) continue;
         const filtered = filterGroupByRailLength(
           group,

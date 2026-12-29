@@ -1,4 +1,5 @@
 import type { Category } from "@/lib/types";
+import { publicProducts } from "@/lib/catalog";
 import { groupCategoryProducts } from "@/lib/product-variants";
 import { ProductListingGrid } from "@/components/catalog/ProductListingGrid";
 
@@ -8,10 +9,11 @@ interface CategoryProductGridProps {
 }
 
 export function CategoryProductGrid({ category, familyId }: CategoryProductGridProps) {
-  const groups = groupCategoryProducts(category).map((group) => ({
+  const visible = { ...category, products: publicProducts(category.products) };
+  const groups = groupCategoryProducts(visible).map((group) => ({
     article: group.article,
     variants: group.variants,
-    category,
+    category: visible,
     familyId,
   }));
 

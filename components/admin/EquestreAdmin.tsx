@@ -20,11 +20,12 @@ interface EquestreAdminProps {
   photosFor: (galleryId: string) => AdminPhoto[];
   onAddPhoto: (galleryId: string, file: File) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
+  onAltPhoto: (galleryId: string, src: string, alt: string) => void;
   onClearPhotos: (galleryIds: string[]) => void;
   onChange: (model: EquestreAdminModel) => void;
 }
 
-export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onClearPhotos, onChange }: EquestreAdminProps) {
+export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onAltPhoto, onClearPhotos, onChange }: EquestreAdminProps) {
   const [error, setError] = useState<string | null>(null);
 
   function update(next: EquestreAdminModel) {
@@ -157,6 +158,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                   photos={photosFor(equestreOptionGalleryId("post", post.key))}
                   onAdd={onAddPhoto}
                   onRemove={onRemovePhoto}
+                  onAlt={onAltPhoto}
                 />
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-forest-dark">Têtes</p>
@@ -183,6 +185,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                             photos={photosFor(galleryId)}
                             onAdd={onAddPhoto}
                             onRemove={onRemovePhoto}
+                            onAlt={onAltPhoto}
                           />
                         </li>
                       );
@@ -300,6 +303,7 @@ export function EquestreAdmin({ model, photosFor, onAddPhoto, onRemovePhoto, onC
                   photos={photosFor(equestreOptionGalleryId("rail", rail.key))}
                   onAdd={onAddPhoto}
                   onRemove={onRemovePhoto}
+                  onAlt={onAltPhoto}
                 />
                 <ValueList
                   label="Longueurs"
@@ -433,15 +437,18 @@ function OptionPhoto({
   photos,
   onAdd,
   onRemove,
+  onAlt,
 }: {
   galleryId: string;
   photos: AdminPhoto[];
   onAdd: (galleryId: string, file: File) => void;
   onRemove: (galleryId: string, src: string) => void;
+  onAlt: (galleryId: string, src: string, alt: string) => void;
 }) {
   const photo = photos[0];
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-3">
+    <div className="mt-2 space-y-2">
+    <div className="flex flex-wrap items-center gap-3">
       {photo ? (
         <img src={photo.preview || photo.src} alt={photo.alt} className="h-16 w-20 rounded-lg object-cover" />
       ) : (
@@ -472,6 +479,18 @@ function OptionPhoto({
         >
           Retirer la photo
         </button>
+      )}
+    </div>
+      {photo && (
+        <label className="block text-sm font-medium text-forest-dark">
+          Légende
+          <input
+            value={photo.alt}
+            maxLength={240}
+            onChange={(event) => onAlt(galleryId, photo.src, event.target.value)}
+            className={`${fieldClass} mt-1`}
+          />
+        </label>
       )}
     </div>
   );

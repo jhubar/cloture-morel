@@ -22,7 +22,9 @@ import { PageContainer } from "@/components/ui/PageContainer";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { InstallationQuoteForm } from "@/components/forms/InstallationQuoteForm";
 import { ProjectGallery } from "@/components/pose/ProjectGallery";
-import { getPoseActivities, getPoseProjects } from "@/lib/page-copy";
+import { getPoseActivities, getPosePage, getPoseProjects } from "@/lib/page-copy";
+import { POSE_REALISATIONS_GALLERY_ID, poseGalleryImages } from "@/lib/assets";
+import { composeGallery, savedImageLibrary } from "@/lib/image-order";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -102,6 +104,12 @@ const steps = [
 ];
 
 export default function PosePage() {
+  const page = getPosePage();
+  const galleryImages = composeGallery(
+    poseGalleryImages.flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : [])),
+    savedImageLibrary(),
+    POSE_REALISATIONS_GALLERY_ID,
+  );
   return (
     <>
       {/* Hero */}
@@ -110,8 +118,8 @@ export default function PosePage() {
           <SectionTitle
             as="h1"
             eyebrow="Pose de clôtures"
-            title="Pose professionnelle de clôtures et aménagements extérieurs"
-            description="Clôtures Morel intervient sur tous types de projets : clôtures agricoles, équestres, anti-gibier, portails, terrasses et bien plus — en Belgique et dans les pays limitrophes."
+            title={page.heroTitle}
+            description={page.heroText}
           />
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <a
@@ -191,10 +199,10 @@ export default function PosePage() {
         <PageContainer>
           <SectionTitle
             eyebrow="Galerie"
-            title="Quelques réalisations"
-            description="Aperçu de nos chantiers — clôtures agricoles, équestres, anti-gibier et aménagements extérieurs."
+            title={page.galleryTitle}
+            description={page.galleryText}
           />
-          <ProjectGallery />
+          <ProjectGallery images={galleryImages} />
         </PageContainer>
       </section>
 

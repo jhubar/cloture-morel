@@ -165,8 +165,7 @@ export function StepPhotos({ state, errors, onChange }: StepPhotosProps) {
           {photoStep?.label || "Photos du projet"}
         </p>
         <p className="text-xs text-bark-muted">
-          {photos.photoIntro || photoStep?.intro} Max&nbsp;{MAX_PHOTOS} photos, 15&nbsp;Mo
-          chacune — compressées automatiquement.
+          {photos.photoIntro || photoStep?.intro}
         </p>
       </div>
 
