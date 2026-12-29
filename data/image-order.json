@@ -173,6 +173,12 @@
       "/images/admin/ganivelles-en-robiniers-faux-acacia-h-50-cm/my1aul9b7cad.jpg",
       "/images/site/photos-materiaux/ganivelles/ganivelles/recap.webp"
     ],
+    "materiel::atelier-bacs-corten": [
+      "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/ferronnerie/bacs-corten/1.webp",
+      "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
+      "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg"
+    ],
     "materiel::autoporteur": [
       "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/3.webp",
@@ -985,10 +991,6 @@
         "alt": "Fabrication de dérouleuses de grillage"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8oz5toh1vl.jpg",
-        "alt": "Fabrication d'une grille supportant poids lourds"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8ozovxx3aw.jpg",
         "alt": "Réparation container"
       },
@@ -1013,10 +1015,6 @@
         "alt": "Remise en état plancher remorque"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p2ubzc7xe.jpg",
-        "alt": "Fabrication attache grue"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
         "alt": "Fabrication d'un nouveau châssis remorque"
       },
@@ -1025,12 +1023,64 @@
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p4rjivagx.jpg",
-        "alt": "Fabrication couvercle puit en corten"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
         "alt": "Fabrication porte coulissante sur rail"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p9grnq83c.jpg",
+        "alt": "Fabrication de râteliers pour bovins"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p9vsf0qew.jpg",
+        "alt": "Fabrication d'un parc de contention"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pa7jpytmm.jpg",
+        "alt": "Fabrication d'une porte avec bardage bois"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pazim44yt.jpg",
+        "alt": "Fabrication porte d'entrée"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
+        "alt": "Fabrication porte outils sur remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pbu5oi48t.jpg",
+        "alt": "Réalisation de blindage pour véhicule"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
+        "alt": "Réparation escalier"
+      }
+    ],
+    "materiel::atelier-bacs-corten": [
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
+        "alt": "Couvres murs en acier Corten"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
+        "alt": "Couvercle de puit en acier Corten"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
+        "alt": "Fabrication d'une plancha en acier Corten sur remorque"
+      }
+    ],
+    "materiel::atelier-couvre-mur-corten": [
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8psxwgirf3.jpg",
+        "alt": "Fabrication plateaux marais"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8q1zqti625.jpg",
+        "alt": "Fabrication de portes pour les enclos des ours"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
+        "alt": "Remise en état d'une benne TP Joskin"
       }
     ],
     "materiel::autoporteur": [
@@ -1573,7 +1623,11 @@
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/3.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/4.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/5.webp",
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/6.webp",
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/8.webp"
+    ],
+    "materiel::atelier-bacs-corten": [
+      "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/ferronnerie/bacs-corten/2.webp"
     ],
     "materiel::autoporteur": [
       "/images/site/photos-materiaux/outils-et-accessoires/autoporteur-protech-evo/1.webp",
@@ -2600,20 +2654,12 @@
         "alt": "Réalisation de portails sur mesure"
       },
       {
-        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/6.webp",
-        "alt": "Remise en état benne Joskin"
-      },
-      {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/7.webp",
         "alt": "Réalisation de barrières galvanisées"
       },
       {
         "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
         "alt": "Fabrication de dérouleuses de grillage"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8oz5toh1vl.jpg",
-        "alt": "Fabrication d'une grille supportant poids lourds"
       },
       {
         "src": "/images/admin/materiel-atelier/my8ozovxx3aw.jpg",
@@ -2640,10 +2686,6 @@
         "alt": "Remise en état plancher remorque"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p2ubzc7xe.jpg",
-        "alt": "Fabrication attache grue"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
         "alt": "Fabrication d'un nouveau châssis remorque"
       },
@@ -2652,12 +2694,68 @@
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p4rjivagx.jpg",
-        "alt": "Fabrication couvercle puit en corten"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
         "alt": "Fabrication porte coulissante sur rail"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p9grnq83c.jpg",
+        "alt": "Fabrication de râteliers pour bovins"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8p9vsf0qew.jpg",
+        "alt": "Fabrication d'un parc de contention"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pa7jpytmm.jpg",
+        "alt": "Fabrication d'une porte avec bardage bois"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pazim44yt.jpg",
+        "alt": "Fabrication porte d'entrée"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
+        "alt": "Fabrication porte outils sur remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pbu5oi48t.jpg",
+        "alt": "Réalisation de blindage pour véhicule"
+      },
+      {
+        "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
+        "alt": "Réparation escalier"
+      }
+    ],
+    "materiel::atelier-bacs-corten": [
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
+        "alt": "Couvres murs en acier Corten"
+      },
+      {
+        "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/ferronnerie/bacs-corten/1.webp",
+        "alt": "Bacs en acier Corten en fabrication"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
+        "alt": "Couvercle de puit en acier Corten"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
+        "alt": "Fabrication d'une plancha en acier Corten sur remorque"
+      }
+    ],
+    "materiel::atelier-couvre-mur-corten": [
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8psxwgirf3.jpg",
+        "alt": "Fabrication plateaux marais"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8q1zqti625.jpg",
+        "alt": "Fabrication de portes pour les enclos des ours"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
+        "alt": "Remise en état d'une benne TP Joskin"
       }
     ],
     "materiel::autoporteur": [
