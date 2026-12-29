@@ -43,6 +43,7 @@ export interface MaterielSubsection {
   id: string;
   title: string;
   text: string;
+  items?: MaterielItem[];
 }
 
 export interface MaterielGroup {
@@ -99,7 +100,7 @@ export interface MaterielExtra {
 
 interface MaterielGroupOverride {
   title?: string;
-  subsections?: Record<string, { title?: string; text?: string }>;
+  subsections?: Record<string, { title?: string; text?: string; items?: MaterielItem[] }>;
   subsectionsHidden?: string[];
   subsectionsExtra?: MaterielSubsection[];
   subsectionsOrder?: string[];
@@ -335,16 +336,19 @@ export const MATERIEL_GROUPS: MaterielGroup[] = [
         id: "bacs-corten",
         title: "Réalisation de bacs en corten",
         text: "Fabrication sur mesure de bacs en acier corten pour jardinières, potagers et aménagements extérieurs. L'acier corten développe une patine protectrice naturellement, sans traitement. Dimensions, hauteurs et compartiments adaptés à votre projet.",
+        items: [],
       },
       {
         id: "couvre-mur-corten",
         title: "Couvre-mur en corten",
         text: "Fabrication sur mesure de couvre-murs en acier corten pour protéger et habiller murets, soubassements et jardinières. La patine naturelle de l'acier corten assure une finition durable sans entretien. Longueurs, retombées et pentes adaptées à votre ouvrage.",
+        items: [],
       },
       {
         id: "equilibrage-rotors",
         title: "Équilibrage de rotors à axe horizontal",
         text: "Description à compléter.",
+        items: [],
       },
     ],
     hiddenSubsections: [],
@@ -543,16 +547,18 @@ function cleanMaterielGroups(value: unknown): Record<string, MaterielGroupOverri
     if (title) override.title = title;
     if (record.subsections && typeof record.subsections === "object") {
       const allowed = new Set(base.subsections.map((item) => item.id));
-      const subsections: Record<string, { title?: string; text?: string }> = {};
+      const subsections: Record<string, { title?: string; text?: string; items?: MaterielItem[] }> = {};
       for (const [subId, subRaw] of Object.entries(record.subsections as Record<string, unknown>)) {
         if (!allowed.has(subId) || !subRaw || typeof subRaw !== "object") continue;
         const sub = subRaw as Record<string, unknown>;
         const subTitle = cleanTextField(sub.title, 180);
         const subText = cleanTextField(sub.text, 1200);
-        if (!subTitle && !subText) continue;
+        const items = cleanMaterielItems(sub.items);
+        if (!subTitle && !subText && items === undefined) continue;
         subsections[subId] = {
           ...(subTitle ? { title: subTitle } : {}),
           ...(subText ? { text: subText } : {}),
+          ...(items ? { items } : {}),
         };
       }
       if (Object.keys(subsections).length > 0) override.subsections = subsections;
@@ -595,7 +601,7 @@ function cleanMaterielSubsectionExtra(value: unknown): MaterielSubsection[] | un
       continue;
     }
     seen.add(id);
-    extras.push({ id, title, text });
+    extras.push({ id, title, text, items: cleanMaterielItems(record.items) ?? [] });
   }
   return extras.length > 0 ? extras.slice(0, MAX_MATERIEL_SUBSECTIONS) : undefined;
 }
@@ -621,12 +627,13 @@ function mergePosePage(override?: Partial<PosePageCopy>): PosePageCopy {
 
 function subsectionFromBase(
   subsection: MaterielSubsection,
-  override?: { title?: string; text?: string },
+  override?: { title?: string; text?: string; items?: MaterielItem[] },
 ): MaterielSubsection {
   return {
     id: subsection.id,
     title: override?.title || subsection.title,
     text: override?.text || subsection.text,
+    items: override?.items ?? subsection.items ?? [],
   };
 }
 
@@ -654,7 +661,7 @@ function mergeMaterielGroups(overrides?: Record<string, MaterielGroupOverride>):
     const builtins = group.subsections.map((subsection) =>
       subsectionFromBase(subsection, override?.subsections?.[subsection.id]),
     );
-    const extras = (override?.subsectionsExtra ?? []).map((item) => ({ ...item }));
+    const extras = (override?.subsectionsExtra ?? []).map((item) => ({ ...item, items: item.items ?? [] }));
     const visible = applySubsectionOrder(
       [...builtins.filter((item) => !hiddenIds.has(item.id)), ...extras.filter((item) => !hiddenIds.has(item.id))],
       override?.subsectionsOrder,
@@ -981,11 +988,18 @@ function diffPosePage(page: PosePageCopy): Partial<PosePageCopy> | undefined {
   return Object.keys(next).length > 0 ? next : undefined;
 }
 
+function subsectionForFile(subsection: MaterielSubsection): MaterielSubsection {
+  return (subsection.items?.length ?? 0) > 0
+    ? subsection
+    : { id: subsection.id, title: subsection.title, text: subsection.text };
+}
+
 function requireSubsection(subsection: MaterielSubsection): MaterielSubsection {
   return {
     id: subsection.id,
     title: requireText(subsection.title, 180, "Le titre d'une fiche Ferronnerie est invalide."),
     text: requireText(subsection.text, 1200, "La description d'une fiche Ferronnerie est invalide."),
+    items: normalizeMaterielItems(subsection.items ?? []),
   };
 }
 
@@ -997,7 +1011,7 @@ function diffMaterielGroups(groups: MaterielGroup[]): Record<string, MaterielGro
     const title = requireText(group.title, 180, "Le titre de la section Ferronnerie est invalide.");
     const override: MaterielGroupOverride = {};
     if (title !== base.title) override.title = title;
-    const subsections: Record<string, { title?: string; text?: string }> = {};
+    const subsections: Record<string, { title?: string; text?: string; items?: MaterielItem[] }> = {};
     const extras: MaterielSubsection[] = [];
     const visibleIds = new Set<string>();
     if (group.subsections.length > MAX_MATERIEL_SUBSECTIONS) {
@@ -1018,15 +1032,17 @@ function diffMaterielGroups(groups: MaterielGroup[]): Record<string, MaterielGro
       visibleIds.add(subsection.id);
       const baseSub = base.subsections.find((item) => item.id === subsection.id);
       if (baseSub) {
-        if (subsection.title === baseSub.title && subsection.text === baseSub.text) continue;
+        const sameItems = sameMaterielItems(subsection.items ?? [], baseSub.items ?? []);
+        if (subsection.title === baseSub.title && subsection.text === baseSub.text && sameItems) continue;
         subsections[subsection.id] = {
           ...(subsection.title !== baseSub.title ? { title: subsection.title } : {}),
           ...(subsection.text !== baseSub.text ? { text: subsection.text } : {}),
+          ...(!sameItems ? { items: subsection.items ?? [] } : {}),
         };
         continue;
       }
       if (!isExtraMaterielSubsectionId(subsection.id)) throw new PricePatchError("Élément inconnu.");
-      extras.push(subsection);
+      extras.push(subsectionForFile(subsection));
     }
     const hidden = (group.hiddenSubsections ?? [])
       .map((item) => requireSubsection(item))
@@ -1034,15 +1050,17 @@ function diffMaterielGroups(groups: MaterielGroup[]): Record<string, MaterielGro
     for (const subsection of hidden) {
       const baseSub = base.subsections.find((item) => item.id === subsection.id);
       if (baseSub) {
-        if (subsection.title === baseSub.title && subsection.text === baseSub.text) continue;
+        const sameItems = sameMaterielItems(subsection.items ?? [], baseSub.items ?? []);
+        if (subsection.title === baseSub.title && subsection.text === baseSub.text && sameItems) continue;
         subsections[subsection.id] = {
           ...(subsection.title !== baseSub.title ? { title: subsection.title } : {}),
           ...(subsection.text !== baseSub.text ? { text: subsection.text } : {}),
+          ...(!sameItems ? { items: subsection.items ?? [] } : {}),
         };
         continue;
       }
       if (!isExtraMaterielSubsectionId(subsection.id)) throw new PricePatchError("Élément inconnu.");
-      extras.push(subsection);
+      extras.push(subsectionForFile(subsection));
     }
     if (Object.keys(subsections).length > 0) override.subsections = subsections;
     if (hidden.length > 0) override.subsectionsHidden = hidden.map((item) => item.id);

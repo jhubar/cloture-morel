@@ -86,7 +86,7 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 - [ ] [Matériel — Atelier](http://localhost:3000/materiel#materiel-atelier)
 - [ ] [Matériel — Ferronnerie](http://localhost:3000/materiel#materiel-atelier-ferronnerie)
 
-**À vérifier :** le titre et le texte du haut de page, les points à puce de chaque fiche, les fiches Ferronnerie et le bandeau du bas correspondent à l’admin Matériel. Les descriptions en plusieurs paragraphes gardent leurs retours à la ligne. Une fiche Ferronnerie ajoutée dans l’admin apparaît sous l’atelier, avec « Photos à venir » tant qu’aucune photo n’est publiée. Une fiche retirée n’apparaît plus.
+**À vérifier :** le titre et le texte du haut de page, les points à puce de chaque fiche, les fiches Ferronnerie et le bandeau du bas correspondent à l’admin Matériel. Les descriptions en plusieurs paragraphes gardent leurs retours à la ligne. Une fiche Ferronnerie ajoutée dans l’admin apparaît sous l’atelier, avec « Photos à venir » tant qu’aucune photo n’est publiée. Les points orange d’une fiche Ferronnerie apparaissent sous sa description. Une fiche retirée n’apparaît plus.
 
 **Sous-paragraphes Ferronnerie :**
 
@@ -142,7 +142,7 @@ Page absente du menu et du footer. Sans les variables d'environnement, l'adresse
 
 - [ ] [Admin — Matériel](http://localhost:3000/admin)
 
-**À vérifier :** l’onglet **Matériel** montre le haut et le bas de page, chaque fiche (dénomination, description, points, prix, photos) et la section **Ferronnerie**. Chaque fiche a **Masquer sur le site** ; une fiche masquée reste dans **Masqué sur le site** avec **Afficher sur le site**. Le lien **Aller à la ferronnerie** descend jusqu’à cette section. On peut modifier le titre de section, puis ajouter, masquer, réafficher et réordonner les fiches (titre, description, photos). Une galerie de l’atelier ou de la Ferronnerie accepte jusqu’à **35 photos**. Un point sans intitulé, ou une fiche Ferronnerie sans titre ou description, bloque la publication.
+**À vérifier :** l’onglet **Matériel** montre le haut et le bas de page, chaque fiche (dénomination, description, points, prix, photos) et la section **Ferronnerie**. Chaque fiche a **Masquer sur le site** ; une fiche masquée reste dans **Masqué sur le site** avec **Afficher sur le site**, et ses points restent modifiables. Le lien **Aller à la ferronnerie** descend jusqu’à cette section. On peut modifier le titre de section, puis ajouter, masquer, réafficher et réordonner les fiches (titre, description, **points orange**, photos). Chaque fiche Ferronnerie, y compris une fiche ajoutée, a **Ajouter un point**. Si un point n’a pas d’intitulé, **Masquer sur le site** reste inactif et un message demande de corriger les points. Une galerie de l’atelier ou de la Ferronnerie accepte jusqu’à **35 photos**. Un point sans intitulé, ou une fiche Ferronnerie sans titre ou description, bloque la publication.
 
 - [ ] [Admin — Pose](http://localhost:3000/admin)
 

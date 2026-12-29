@@ -404,6 +404,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       (subsection) => !isBuiltinMaterielSubsection(subsection.id) && !isExtraMaterielSubsectionId(subsection.id),
     );
     if (invalidId) return `${group.title} : une fiche a un identifiant invalide. Retirez-la puis ajoutez-la à nouveau.`;
+    for (const subsection of [...group.subsections, ...(group.hiddenSubsections ?? [])]) {
+      try {
+        normalizeMaterielItems(subsection.items ?? []);
+      } catch (caught) {
+        const message = caught instanceof PricePatchError ? caught.message : "Un point de la fiche est invalide.";
+        return `${group.title} : « ${subsection.title.trim() || "la fiche sans titre"} » : ${message}`;
+      }
+    }
     return null;
   }, null);
   const journeyMessage = poseJourneyError(pages.poseJourney);

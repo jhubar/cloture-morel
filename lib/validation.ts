@@ -264,6 +264,7 @@ const materielSubsectionSchema = z
     id: z.string().trim().regex(/^ferronnerie-[a-z0-9-]{2,60}$/),
     title: z.string().trim().min(1).max(180),
     text: pageTextSchema,
+    items: z.array(materielItemSchema).max(MAX_MATERIEL_ITEMS).optional(),
   })
   .strict();
 const materielGroupsSchema = z.record(
@@ -278,6 +279,7 @@ const materielGroupsSchema = z.record(
             .object({
               title: z.string().trim().min(1).max(180).optional(),
               text: pageTextSchema.optional(),
+              items: z.array(materielItemSchema).max(MAX_MATERIEL_ITEMS).optional(),
             })
             .strict(),
         )

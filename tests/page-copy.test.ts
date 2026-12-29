@@ -200,7 +200,7 @@ describe("textes Pose et Matériel", () => {
     expect(model.materielPage).toEqual({ ...MATERIEL_PAGE, ...file.materielPage });
     expect(model.posePage).toEqual({ ...POSE_PAGE, ...file.posePage });
     expect(model.materielGroups[0]?.subsections.map((item) => item.id)).toEqual(
-      MATERIEL_GROUPS[0]?.subsections.map((item) => item.id),
+      file.materielGroups?.ferronnerie?.subsectionsOrder ?? MATERIEL_GROUPS[0]?.subsections.map((item) => item.id),
     );
   });
 
@@ -314,6 +314,105 @@ describe("textes Pose et Matériel", () => {
     expect(publishPricesSchema.safeParse({ baseSha: "abc", changes: [], pages: saved, pagesSha: "" }).success).toBe(true);
   });
 
+  it("enregistre les points orange d'une fiche Ferronnerie", () => {
+    const model = pageCopyModel({}, fences);
+    const group = model.materielGroups[0]!;
+    const points = [{ name: "Bacs sur mesure", detail: "Dimensions adaptées au projet" }];
+    const extra = {
+      id: "ferronnerie-portails",
+      title: "Portails sur mesure",
+      text: "Fabrication de portails en atelier.",
+      items: [{ name: "Portail battant", detail: "Acier ou corten" }],
+    };
+    const next = {
+      ...model,
+      materielGroups: [
+        {
+          ...group,
+          subsections: [
+            ...group.subsections.map((subsection) =>
+              subsection.id === "bacs-corten" ? { ...subsection, items: points } : subsection,
+            ),
+            extra,
+          ],
+        },
+      ],
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materielGroups?.ferronnerie?.subsections?.["bacs-corten"]?.items).toEqual(points);
+    expect(saved.materielGroups?.ferronnerie?.subsectionsExtra).toEqual([extra]);
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.materielGroups[0]?.subsections.find((item) => item.id === "bacs-corten")?.items).toEqual(points);
+    expect(restored.materielGroups[0]?.subsections.find((item) => item.id === "ferronnerie-portails")?.items).toEqual(
+      extra.items,
+    );
+    expect(publishPricesSchema.safeParse({ baseSha: "abc", changes: [], pages: saved, pagesSha: "" }).success).toBe(true);
+  });
+
+  it("refuse un point Ferronnerie sans intitulé", () => {
+    const model = pageCopyModel({}, fences);
+    const group = model.materielGroups[0]!;
+    const next = {
+      ...model,
+      materielGroups: [
+        {
+          ...group,
+          subsections: group.subsections.map((subsection) =>
+            subsection.id === "bacs-corten" ? { ...subsection, items: [{ name: "", detail: "Sans titre" }] } : subsection,
+          ),
+        },
+      ],
+    };
+    expect(() => toPageCopyFile(next, fences)).toThrow("Chaque point de la fiche doit avoir un intitulé.");
+    expect(
+      publishPricesSchema.safeParse({
+        baseSha: "abc",
+        changes: [],
+        pages: {
+          materielGroups: {
+            ferronnerie: {
+              subsections: { "bacs-corten": { items: [{ name: "", detail: "Sans titre" }] } },
+            },
+          },
+        },
+        pagesSha: "",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("efface les points d'une fiche Ferronnerie", () => {
+    const model = pageCopyModel({}, fences);
+    const group = model.materielGroups[0]!;
+    const withPoints = {
+      ...model,
+      materielGroups: [
+        {
+          ...group,
+          subsections: group.subsections.map((subsection) =>
+            subsection.id === "bacs-corten"
+              ? { ...subsection, items: [{ name: "Bacs sur mesure", detail: "Dimensions adaptées au projet" }] }
+              : subsection,
+          ),
+        },
+      ],
+    };
+    const cleared = {
+      ...withPoints,
+      materielGroups: [
+        {
+          ...withPoints.materielGroups[0]!,
+          subsections: withPoints.materielGroups[0]!.subsections.map((subsection) =>
+            subsection.id === "bacs-corten" ? { ...subsection, items: [] } : subsection,
+          ),
+        },
+      ],
+    };
+    const saved = toPageCopyFile(cleared, fences);
+    expect(saved.materielGroups?.ferronnerie?.subsections?.["bacs-corten"]?.items).toBeUndefined();
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.materielGroups[0]?.subsections.find((item) => item.id === "bacs-corten")?.items).toEqual([]);
+  });
+
   it("génère un identifiant publiable même pour un titre très court", () => {
     expect(nextMaterielSubsectionId("A.", new Set())).toBe("ferronnerie-fiche");
     expect(nextMaterielSubsectionId("N°", new Set(["ferronnerie-fiche"]))).toBe("ferronnerie-fiche-2");
@@ -339,7 +438,7 @@ describe("textes Pose et Matériel", () => {
     expect(saved.materielGroups?.ferronnerie?.subsectionsExtra).toEqual([extra]);
     expect(saved.materielGroups?.ferronnerie?.subsectionsHidden).toEqual(["ferronnerie-portails"]);
     const restored = pageCopyModel(parsePageCopy(saved), fences);
-    expect(restored.materielGroups[0]?.hiddenSubsections).toEqual([extra]);
+    expect(restored.materielGroups[0]?.hiddenSubsections).toEqual([{ ...extra, items: [] }]);
     expect(restored.materielGroups[0]?.subsections.map((item) => item.id)).toEqual(
       MATERIEL_GROUPS[0]?.subsections.map((item) => item.id),
     );

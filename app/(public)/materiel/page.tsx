@@ -300,6 +300,7 @@ export default function MaterielPage() {
                               <p className="mt-2 whitespace-pre-line text-sm text-bark-muted">
                                 {sub.text}
                               </p>
+                              <MaterielPoints items={sub.items ?? []} />
                             </div>
                             <div className={subIndex % 2 === 1 ? "lg:order-1" : ""}>
                               {subImages.length > 0 ? (
