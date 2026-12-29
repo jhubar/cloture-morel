@@ -1015,10 +1015,6 @@
         "alt": "Remise en état plancher remorque"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
-        "alt": "Fabrication d'un nouveau châssis remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
@@ -1039,16 +1035,8 @@
         "alt": "Fabrication d'une porte avec bardage bois"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8pazim44yt.jpg",
-        "alt": "Fabrication porte d'entrée"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
         "alt": "Fabrication porte outils sur remorque"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pbu5oi48t.jpg",
-        "alt": "Réalisation de blindage pour véhicule"
       },
       {
         "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
@@ -1075,12 +1063,40 @@
         "alt": "Fabrication plateaux marais"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qw2991f14.jpg",
+        "alt": "Fabrication d'un blindage tracteur"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8q1zqti625.jpg",
         "alt": "Fabrication de portes pour les enclos des ours"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qxvw8c3j2.jpg",
+        "alt": "Fabrication d'un nouveau châssis de remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
+        "alt": "Fabrication d'une grille pour poids lourds"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qz4du3c04.jpg",
+        "alt": "Fabrication d'un passage canadien"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qzxefxt17.jpg",
+        "alt": "Réparation broyeur à branches"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r1uudtru1.jpg",
+        "alt": "Réparation d'un gyrobroyeur"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
+        "alt": "Fabrication d'une porte pour boxes"
       }
     ],
     "materiel::autoporteur": [
@@ -2686,10 +2702,6 @@
         "alt": "Remise en état plancher remorque"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p3ha2ulse.jpg",
-        "alt": "Fabrication d'un nouveau châssis remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
@@ -2710,16 +2722,8 @@
         "alt": "Fabrication d'une porte avec bardage bois"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8pazim44yt.jpg",
-        "alt": "Fabrication porte d'entrée"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
         "alt": "Fabrication porte outils sur remorque"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8pbu5oi48t.jpg",
-        "alt": "Réalisation de blindage pour véhicule"
       },
       {
         "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
@@ -2750,12 +2754,40 @@
         "alt": "Fabrication plateaux marais"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qw2991f14.jpg",
+        "alt": "Fabrication d'un blindage tracteur"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8q1zqti625.jpg",
         "alt": "Fabrication de portes pour les enclos des ours"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qxvw8c3j2.jpg",
+        "alt": "Fabrication d'un nouveau châssis de remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
+        "alt": "Fabrication d'une grille pour poids lourds"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qz4du3c04.jpg",
+        "alt": "Fabrication d'un passage canadien"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qzxefxt17.jpg",
+        "alt": "Réparation broyeur à branches"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r1uudtru1.jpg",
+        "alt": "Réparation d'un gyrobroyeur"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
+        "alt": "Fabrication d'une porte pour boxes"
       }
     ],
     "materiel::autoporteur": [
