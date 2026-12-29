@@ -74,6 +74,22 @@
         }
       ]
     },
+    "deneigement": {
+      "items": [
+        {
+          "name": "Déneigement mécanique",
+          "detail": "Parkings, voies d'accès et cours"
+        },
+        {
+          "name": "Salage",
+          "detail": "Traitement préventif et curatif des surfaces"
+        },
+        {
+          "name": "DPA",
+          "detail": "Distributeur proportionnel à l'avancement pour une meilleure densité d'épandage"
+        }
+      ]
+    },
     "transport": {
       "items": [
         {
@@ -117,6 +133,10 @@
         {
           "name": "Tracteur avec opérateur et tous ses accessoires",
           "detail": "Tracteur équipé, prêt à l'emploi"
+        },
+        {
+          "name": "Camion porte container avec opérateur",
+          "detail": "Location avec conducteur qualifié"
         }
       ]
     },
@@ -279,8 +299,24 @@
           "detail": "Force tranquille dans les endroits les plus restreints"
         },
         {
-          "name": "Grizzly 700 Raptor 4 x 4",
+          "name": "Grizzly 700 Raptor 4x4",
           "detail": "Fiabilité et solidité"
+        },
+        {
+          "name": "Porte outils sur chenilles extensibles avec treuil",
+          "detail": "Chantiers les plus extrêmes"
+        },
+        {
+          "name": "Jeeps 4x4 équipés de treuils",
+          "detail": "Véhicules polyvalents pour les petites charges"
+        },
+        {
+          "name": "Tracteurs",
+          "detail": "Pour les chantiers proches à accès compliqué"
+        },
+        {
+          "name": "Remorques",
+          "detail": "750 kg à 21 tonnes en plateau fixe ou basculant"
         }
       ]
     }
