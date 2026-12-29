@@ -986,12 +986,6 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
-    "materiel::atelier": [
-      {
-        "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
-        "alt": "Fabrication de dérouleuses de grillage"
-      }
-    ],
     "materiel::atelier-bacs-corten": [
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
@@ -2689,10 +2683,6 @@
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/7.webp",
         "alt": "Réalisation de barrières galvanisées"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8njsh7bcwm.jpg",
-        "alt": "Fabrication de dérouleuses de grillage"
       }
     ],
     "materiel::atelier-bacs-corten": [
