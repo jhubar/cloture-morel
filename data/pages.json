@@ -164,6 +164,11 @@
     "stockade",
     "preparation-chantier"
   ],
+  "materielGroups": {
+    "ferronnerie": {
+      "title": "Un aperçu de notre savoir-faire au sein de notre atelier"
+    }
+  },
   "materielOrder": [
     "autoporteur",
     "pelle-foresterie",
