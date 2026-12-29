@@ -13,22 +13,144 @@
   "materiel": {
     "autoporteur": {
       "title": "Autoporteur Protech Evo 220 B",
-      "text": "Notre autoporteur Protech Evo 220 B est une machine télécommandée automotrice à chenilles polyvalentes, spécialement conçue pour les travaux de clôtures et l'enfoncement de pieux.\n\nEquipée de chenilles extensibles pour une meilleure stabilité et une adaptation optimale aux différents terrains, elle dispose d'un enfonce-pieux mécanique, d'un mât télescopique orientable à 220 ° ainsi que d'un chargeur frontal avec attelage Euro sur lequel peut être monté de nombreux accessoires telle que des fourches à palettes, dérouleuse de grillage,...\n\nDes équipements complémentaires, tels qu'une tarière en tungstène, un poste à souder ou encore un rock spike, lui permettent de s'adapter à une grande variété de travaux même dans les conditions les plus exigeantes."
+      "text": "Notre autoporteur Protech Evo 220 B est une machine télécommandée automotrice à chenilles polyvalentes, spécialement conçue pour les travaux de clôtures et l'enfoncement de pieux.\n\nEquipée de chenilles extensibles pour une meilleure stabilité et une adaptation optimale aux différents terrains, elle dispose d'un enfonce-pieux mécanique, d'un mât télescopique orientable à 220 ° ainsi que d'un chargeur frontal avec attelage Euro sur lequel peut être monté de nombreux accessoires telle que des fourches à palettes, dérouleuse de grillage,...\n\nDes équipements complémentaires, tels qu'une tarière en tungstène, un poste à souder ou encore un rock spike, lui permettent de s'adapter à une grande variété de travaux même dans les conditions les plus exigeantes.",
+      "items": [
+        {
+          "name": "Automotrice télécommandé Protech Evo 220 B",
+          "detail": "Machine porte outils complète et autonome"
+        },
+        {
+          "name": "Adapté à toutes les clôtures et environnements",
+          "detail": "Idéal pour travailler seul"
+        }
+      ]
     },
     "pelle-foresterie": {
       "title": "Pelles forestières de 7 tonnes",
-      "text": "Nos pelles sont équipées de patins en Hardox anti-déchenillement ainsi que de chenilles métalliques munies de surpatins en caoutchouc, permettant d'intervenir dans les milieux les plus exigeants, y compris sur les terrains sensibles.\nTous les accessoires sont montés sur une attache rapide OilQuick OQ45-5 SH, permettant un accouplement et un désaccouplement rapides et sécurisés, tout en limitant les pertes d'huile afin de réduire l'impact environnemental.\nUne vingtaine d'accessoires peuvent être facilement montés sur l'ensemble de nos pelles, offrant ainsi une grande polyvalence et permettant de diversifier les applications de travail."
+      "text": "Nos pelles sont équipées de patins en Hardox anti-déchenillement ainsi que de chenilles métalliques munies de surpatins en caoutchouc, permettant d'intervenir dans les milieux les plus exigeants, y compris sur les terrains sensibles.\n\nTous les accessoires sont montés sur une attache rapide OilQuick OQ45-5 SH, permettant un accouplement et un désaccouplement rapides et sécurisés, tout en limitant les pertes d'huile afin de réduire l'impact environnemental.\n\nUne vingtaine d'accessoires peuvent être facilement montés sur l'ensemble de nos pelles, offrant ainsi une grande polyvalence et permettant de diversifier les applications de travail.",
+      "items": [
+        {
+          "name": "Blindage anti-déchenillement",
+          "detail": "Protection renforcée des chenilles"
+        },
+        {
+          "name": "Patins en caoutchouc",
+          "detail": "Préservation des sols et des revêtements"
+        },
+        {
+          "name": "Nombreux accessoires en attache rapide OilQuick",
+          "detail": "Travaux de déboisement, pose de clôture, terrassement,..."
+        }
+      ]
     },
     "enfonce-pieux-hydraulique": {
       "title": "Enfonce-pieux hydraulique / enfonce-pieux mécanique / enfonce-pieux thermique",
-      "text": "Nous avons plusieurs modèles d'enfonces-pieux afin de s'adapter à tous les sols y compris les terrains compacts, rocheux ou humides, là où une enfonceuse classique ne suffit pas.\nPour les accès compliqués, où les machines ne peuvent pas intervenir, nous avons des enfonces pieux thermiques."
+      "text": "Nous avons plusieurs modèles d'enfonces-pieux afin de s'adapter à tous les sols y compris les terrains compacts, rocheux ou humides, là où une enfonceuse classique ne suffit pas.\n\nPour les accès compliqués, où les machines ne peuvent pas intervenir, nous avons des enfonces pieux thermiques.",
+      "items": [
+        {
+          "name": "Enfoncement par vibration ou par chocs",
+          "detail": "Efficace sur sols variés et difficiles"
+        },
+        {
+          "name": "Pieux ronds, carrés et cornières",
+          "detail": "Adapté à tous types de clôtures"
+        }
+      ]
     },
     "derouleuses": {
-      "text": "Nos dérouleuses de grillage, conçues et fabriquées au sein de notre atelier, permettent de dérouler et de mettre en tension une grande variété de grillages (noués, simples torsions, soudés,...).\n\nGrâce à leur conception robuste, elles sont capables d'exercer une force de traction pouvant atteindre 600 kg, permettant d'obtenir une tension optimale des rouleaux et de réaliser des clôtures parfaitement tendues, solides et durables.\nEquipées d'un correcteur de dévers, elles s'adaptent à tous les types de terrains, même les plus inclinés, afin de garantir un déroulage régulier et une pose de grillage homogène, quelle que soit la configuration du terrain.\nAdaptées aux grillage de 50 cm à 5 mètres de hauteur, nos dérouleuses facilitent considérablement les travaux de pose, réduisent les efforts physiques et contribuent à sécuriser les interventions des opérateurs."
+      "text": "Nos dérouleuses de grillage, conçues et fabriquées au sein de notre atelier, permettent de dérouler et de mettre en tension une grande variété de grillages (noués, simples torsions, soudés,...).\n\nGrâce à leur conception robuste, elles sont capables d'exercer une force de traction pouvant atteindre 600 kg, permettant d'obtenir une tension optimale des rouleaux et de réaliser des clôtures parfaitement tendues, solides et durables.\n\nEquipées d'un correcteur de dévers, elles s'adaptent à tous les types de terrains, même les plus inclinés, afin de garantir un déroulage régulier et une pose de grillage homogène, quelle que soit la configuration du terrain.\n\nAdaptées aux grillage de 50 cm à 5 mètres de hauteur, nos dérouleuses facilitent considérablement les travaux de pose, réduisent les efforts physiques et contribuent à sécuriser les interventions des opérateurs.",
+      "items": [
+        {
+          "name": "Grande tension",
+          "detail": "Pose nette et durable du grillage"
+        },
+        {
+          "name": "Longueur 50 à 500 m",
+          "detail": "Pour les petites clôtures comme les grandes lignes"
+        },
+        {
+          "name": "Hauteur 0 à 5 m",
+          "detail": "Compatible avec tous les modèles de grillage"
+        }
+      ]
+    },
+    "transport": {
+      "items": [
+        {
+          "name": "Manitou",
+          "detail": "Manutention et levage à l'entrepôt ainsi que sur chantier"
+        },
+        {
+          "name": "Clarck électrique",
+          "detail": "Manutention et levage à l'entrepôt"
+        },
+        {
+          "name": "Fastrack 4220 avec porte engin surbaissée 3 essieux",
+          "detail": "Transport lourd et livraison de matériaux avec accès compliqués"
+        },
+        {
+          "name": "Camion porte engin avec plateau basculant",
+          "detail": "Transport machines et petites livraisons"
+        },
+        {
+          "name": "Camion porte container avec ou sans porte engin surbaissée 3 essieux",
+          "detail": "Polyvalence pour le travail et les livraisons"
+        }
+      ]
     },
     "location": {
       "title": "Location de machines & matériels",
-      "text": "Mise à disposition de l'ensemble de notre matériel professionnel avec ou sans opérateur. Idéal pour vos chantiers ponctuels ou vos projets en autonomie.\nPossibilité de conseils et de suivis sur mesure."
+      "text": "Mise à disposition de l'ensemble de notre matériel professionnel avec ou sans opérateur. Idéal pour vos chantiers ponctuels ou vos projets en autonomie.\n\nPossibilité de conseils et de suivis sur mesure.",
+      "items": [
+        {
+          "name": "Clameuse Stockade ST 315 I",
+          "detail": "Location à la journée"
+        },
+        {
+          "name": "Enfonce-pieux thermique",
+          "detail": "Location à la journée"
+        },
+        {
+          "name": "Pelle avec opérateur et tous ses accessoires",
+          "detail": "Location avec conducteur qualifié"
+        },
+        {
+          "name": "Tracteur avec opérateur et tous ses accessoires",
+          "detail": "Tracteur équipé, prêt à l'emploi"
+        }
+      ]
+    },
+    "atelier": {
+      "items": [
+        {
+          "name": "Table de découpe CNC plasma et oxycoupage 6 x 2 mètres",
+          "detail": "Découpe de tous types de tôles jusque 25 cm d'épaisseur"
+        },
+        {
+          "name": "Plieuse industrielle de 4 mètres",
+          "detail": "Pliages de tôles jusque 8 mm"
+        },
+        {
+          "name": "Table de soudure de 6 x 1,5 mètres",
+          "detail": "Soudure MIG/MAG et assemblages sur mesure"
+        },
+        {
+          "name": "Ouvrage en corten",
+          "detail": "Bacs, couvres murs, barbecues, planchas, ..."
+        },
+        {
+          "name": "Conception ferronnerie",
+          "detail": "Portails, grilles, garde-corps et ouvrages métalliques"
+        },
+        {
+          "name": "Réparation agricole et TP",
+          "detail": "Soudure et travaux de réparations"
+        },
+        {
+          "name": "Equilibrage de rotor",
+          "detail": "Broyeur, fraises, gyrobroyeur, épareuse,..."
+        }
+      ]
     },
     "stockade": {
       "title": "Clameuse Stockade ST 315I",
@@ -62,32 +184,100 @@
     {
       "id": "materiel-tarrieres",
       "title": "Tarrières",
-      "text": "Nous proposons différentes tarières équipées de mèches adaptées à tous types de sols, du plus meuble au plus compact.\nPour les terrains extrêmement rocheux, nous disposons également de mèche en tungstène, avec des diamètre allant de 100 à 600 mm.\nNos tarières sont conçues pour être montées sur notre porteur télécommandé et nos pelles, garantissant une utilisation pratique et efficace.\nNous réalisons tous types de forage circulaires, avec une profondeur pouvant atteindre 120 cm, selon la nature du terrain."
+      "text": "Nous proposons différentes tarières équipées de mèches adaptées à tous types de sols, du plus meuble au plus compact.\nPour les terrains extrêmement rocheux, nous disposons également de mèche en tungstène, avec des diamètre allant de 100 à 600 mm.\n\nNos tarières sont conçues pour être montées sur notre porteur télécommandé et nos pelles, garantissant une utilisation pratique et efficace.\n\nNous réalisons tous types de forage circulaires, avec une profondeur pouvant atteindre 120 cm, selon la nature du terrain.",
+      "items": [
+        {
+          "name": "Forage adaptés à tous les sols",
+          "detail": "Du sol meuble au sol rocheux"
+        },
+        {
+          "name": "Nombreux diamètre de forage",
+          "detail": "Adapté à toutes les utilisations"
+        }
+      ]
     },
     {
       "id": "materiel-cisaille-forestiere",
       "title": "Sécateur forestier",
-      "text": "Notre cisaille forestière TMK 300 est conçue pour faciliter et optimiser les travaux d'abattage. Elle permet de couper des arbres jusqu'à 30 cm de diamètre, tout en offrant une excellente efficacité sur le terrain.\nEquipée d'un doigt récolteur, elle permet de saisir et de couper plusieurs petits arbres en une seule opération. Cette fonctionnalité évite les mouvements inutiles de la grue, réduit rotations et permet ainsi de gagner un temps précieux sur chaque chantier.\nParticulièrement adaptée aux travaux de déboisement, d'entretien des terrains et aux interventions dans les zones difficiles d'accès, elle constitue également une solution idéale lorsque l'abattage manuel présente des risques pour les opérateurs."
+      "text": "Notre cisaille forestière TMK 300 est conçue pour faciliter et optimiser les travaux d'abattage. Elle permet de couper des arbres jusqu'à 30 cm de diamètre, tout en offrant une excellente efficacité sur le terrain.\n\nEquipée d'un doigt récolteur, elle permet de saisir et de couper plusieurs petits arbres en une seule opération. Cette fonctionnalité évite les mouvements inutiles de la grue, réduit rotations et permet ainsi de gagner un temps précieux sur chaque chantier.\n\nParticulièrement adaptée aux travaux de déboisement, d'entretien des terrains et aux interventions dans les zones difficiles d'accès, elle constitue également une solution idéale lorsque l'abattage manuel présente des risques pour les opérateurs.",
+      "items": [
+        {
+          "name": "Verrin turbo",
+          "detail": "Grande force de cisaillement même dans les essences de bois les plus durs"
+        },
+        {
+          "name": "Doigt récolteur hydraulique",
+          "detail": "Gain de temps afin d'éviter des mouvements inutiles"
+        }
+      ]
     },
     {
       "id": "materiel-broyage",
       "title": "Broyage",
-      "text": "Nous disposons de plusieurs broyeurs adaptés à une grande variété de travaux, en fonction du type de végétation, de la configuration du terrain et du résultat souhaité.\nNous réalisons le débroussaillage et la remise en état de terrains en friche, l'entretien et le nettoyage de parcelles, le broyage de végétation et de broussailles, la création et l'entretien de chemins ainsi que l'entretien des haies.\nNous réalisons le broyage de branches jusque 30 cm de diamètre.\nNos équipements, montés sur pelles ou tracteurs, nous permettent de nous adapter aux contraintes d'accès et à la nature de chaque chantier."
+      "text": "Nous disposons de plusieurs broyeurs adaptés à une grande variété de travaux, en fonction du type de végétation, de la configuration du terrain et du résultat souhaité.\n\nNous réalisons le débroussaillage et la remise en état de terrains en friche, l'entretien et le nettoyage de parcelles, le broyage de végétation et de broussailles, la création et l'entretien de chemins ainsi que l'entretien des haies.\n\nNous réalisons le broyage de branches jusque 30 cm de diamètre.\n\nNos équipements, montés sur pelles ou tracteurs, nous permettent de nous adapter aux contraintes d'accès et à la nature de chaque chantier.",
+      "items": [
+        {
+          "name": "Gyrobroyeur sur pelles",
+          "detail": "Pour gyrobroyer les végétations inférieurs à 5 cm"
+        },
+        {
+          "name": "Broyeur forestier sur pelles",
+          "detail": "Pour broyer les végétations plus denses ou morceaux de bois"
+        },
+        {
+          "name": "Broyeur à branche sur tracteur",
+          "detail": "Pour broyer branches et troncs jusque 30 cm de diamètre"
+        },
+        {
+          "name": "Broyeur à marteaux sur tracteur",
+          "detail": "Pour nettoyer terrains en friches avec végétation +/- dense"
+        }
+      ]
     },
     {
       "id": "materiel-pinces-de-manutention",
       "title": "Pinces de manutention",
-      "text": "Nous disposons d'une large gamme de pinces de manutention montées sur nos pelles, adaptées aux différents types de travaux et de matériaux à manipuler.\nDe la pince à doigts forestière à la pince de tri de démolition, nous possédons l'équipement adapté à chaque situation afin de garantir un travail efficace.\nToutes nos pinces sont équipées d'un rotor hydraulique offrant une rotation à 360 °."
+      "text": "Nous disposons d'une large gamme de pinces de manutention montées sur nos pelles, adaptées aux différents types de travaux et de matériaux à manipuler.\n\nDe la pince à doigts forestière à la pince de tri de démolition, nous possédons l'équipement adapté à chaque situation afin de garantir un travail efficace.\n\nToutes nos pinces sont équipées d'un rotor hydraulique offrant une rotation à 360 °.",
+      "items": [
+        {
+          "name": "Pinces en Hardox de démolition",
+          "detail": "Précis dans la prise de gros objets"
+        },
+        {
+          "name": "Pinces à doigts en Hardox",
+          "detail": "Précis dans la prise d'éléments moins stables avec la fermeture des doigts de manière complète"
+        }
+      ]
     },
     {
       "id": "materiel-terrassement",
       "title": "Terrassement",
-      "text": "Nous disposons de plusieurs bacs de terrassement adaptés à différents types de travaux, disponible avec ou sans inclinaison hydraulique.\nIdéals pour le creusement de tranchées, le nivellement de terrains, le déplacement de terres ainsi que les travaux de finition.\nNous proposons également une lame frontale en Hardox montée sur l'avant du tracteur. Elle est idéale pour la réfection et l'entretien de chemins, le tassage des silons, le nivellement des terres ainsi que la remise en état de terrains."
+      "text": "Nous disposons de plusieurs bacs de terrassement adaptés à différents types de travaux, disponible avec ou sans inclinaison hydraulique.\n\nIdéals pour le creusement de tranchées, le nivellement de terrains, le déplacement de terres ainsi que les travaux de finition.\nNous proposons également une lame frontale en Hardox montée sur l'avant du tracteur. Elle est idéale pour la réfection et l'entretien de chemins, le tassage des silons, le nivellement des terres ainsi que la remise en état de terrains.",
+      "items": [
+        {
+          "name": "Godets de tranchée avec et sans dents",
+          "detail": "Idéal pour ouvrir des tranchées de faible largeur"
+        },
+        {
+          "name": "Godet de curage hydraulique",
+          "detail": "Idéal pour nivellement des terres"
+        }
+      ]
     },
     {
       "id": "materiel-quads-vehicules-tout-terrain-et-remorque",
       "title": "Quads, véhicules tout-terrain et remorques",
-      "text": "Nous disposons de plusieurs véhicules tout-terrain adaptés aux déplacements et aux interventions sur tous types de terrains.\nNotre parc comprend des quads 6x6 et 4x4 ainsi que plusieurs jeep tout-terrain, permettant d'accéder facilement aux zones difficiles d'accès.\nNous possédons également de nombreuses remorques dédiés à tous les usages pouvant basculées ou non qui peuvent s'atteler derrière tous nos véhicules."
+      "text": "Nous disposons de plusieurs véhicules tout-terrain adaptés aux déplacements et aux interventions sur tous types de terrains.\nNotre parc comprend des quads 6x6 et 4x4 ainsi que plusieurs jeep tout-terrain, permettant d'accéder facilement aux zones difficiles d'accès.\n\nNous possédons également de nombreuses remorques dédiés à tous les usages pouvant basculées ou non qui peuvent s'atteler derrière tous nos véhicules.",
+      "items": [
+        {
+          "name": "Can-Am 1000 6x6",
+          "detail": "Force tranquille dans les endroits les plus restreints"
+        },
+        {
+          "name": "Grizzly 700 Raptor 4 x 4",
+          "detail": "Fiabilité et solidité"
+        }
+      ]
     }
   ]
 }
