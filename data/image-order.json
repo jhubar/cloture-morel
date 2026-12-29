@@ -2544,7 +2544,7 @@
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/4.webp",
-        "alt": "Réalisation d'un bac en acier corten"
+        "alt": "Réalisation d'un bac récolteur d'huiles"
       },
       {
         "src": "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/5.webp",
@@ -3419,6 +3419,48 @@
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
+    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H120 cm": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
+        "alt": "Image d'un poteau galvanisé récepteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
+        "alt": "Poteau galvanisé récepteur avec barrière"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
+    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H150 cm": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
+        "alt": "Image d'un poteau galvanisé récepteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
+        "alt": "Poteau galvanisé récepteur avec barrière"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
+    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H180 cm": [
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
+        "alt": "Image d'un poteau galvanisé récepteur"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
+        "alt": "Poteau galvanisé récepteur avec barrière"
+      },
+      {
+        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
+        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
+      }
+    ],
     "poteaux-galvanises-pour-barrieres::Support": [
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/1.webp",
@@ -3472,48 +3514,6 @@
       },
       {
         "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/supports/3.webp",
-        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
-      }
-    ],
-    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H120 cm": [
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
-        "alt": "Image d'un poteau galvanisé récepteur"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
-        "alt": "Poteau galvanisé récepteur avec barrière"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
-        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
-      }
-    ],
-    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H150 cm": [
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
-        "alt": "Image d'un poteau galvanisé récepteur"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
-        "alt": "Poteau galvanisé récepteur avec barrière"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
-        "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
-      }
-    ],
-    "poteaux-galvanises-pour-barrieres::Récepteur pour barrières H180 cm": [
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/1.webp",
-        "alt": "Image d'un poteau galvanisé récepteur"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/2.webp",
-        "alt": "Poteau galvanisé récepteur avec barrière"
-      },
-      {
-        "src": "/images/site/photos-materiaux/barrieres-galvanisees/poteaux-galvanises/recepteurs/3.webp",
         "alt": "Gripple T-clip pour fixer grillage et fils sur poteaux en acier"
       }
     ],
