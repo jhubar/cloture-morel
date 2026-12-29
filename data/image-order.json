@@ -999,10 +999,6 @@
         "alt": "Fabrication interface"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
-        "alt": "Remise en état plancher remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
@@ -1075,12 +1071,24 @@
         "alt": "Fabrication de râteliers"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rj1do78su.jpg",
+        "alt": "Réalisation d'un parc de contention pour bovins"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qxvw8c3j2.jpg",
         "alt": "Fabrication d'un nouveau châssis de remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rh4djmx2c.jpg",
+        "alt": "Remise en état éclairage porte engin"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rkjbl8k24.jpg",
+        "alt": "Remise en état d'un plancher de porte engins"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
@@ -1101,6 +1109,14 @@
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rah4q6va5.jpg",
         "alt": "Fabrication de bac récolteur d'huile"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rikfsauhz.jpg",
+        "alt": "Fabrication d'attaches et d'attelages"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rm5ztyrau.jpg",
+        "alt": "Interface fourche à palettes / œillet à boules et piton"
       }
     ],
     "materiel::autoporteur": [
@@ -2690,10 +2706,6 @@
         "alt": "Fabrication interface"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
-        "alt": "Remise en état plancher remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
       },
@@ -2770,12 +2782,24 @@
         "alt": "Fabrication de râteliers"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rj1do78su.jpg",
+        "alt": "Réalisation d'un parc de contention pour bovins"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qxvw8c3j2.jpg",
         "alt": "Fabrication d'un nouveau châssis de remorque"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rh4djmx2c.jpg",
+        "alt": "Remise en état éclairage porte engin"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rkjbl8k24.jpg",
+        "alt": "Remise en état d'un plancher de porte engins"
       },
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8qyg2u3za2.jpg",
@@ -2796,6 +2820,14 @@
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rah4q6va5.jpg",
         "alt": "Fabrication de bac récolteur d'huile"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rikfsauhz.jpg",
+        "alt": "Fabrication d'attaches et d'attelages"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rm5ztyrau.jpg",
+        "alt": "Interface fourche à palettes / œillet à boules et piton"
       }
     ],
     "materiel::autoporteur": [
