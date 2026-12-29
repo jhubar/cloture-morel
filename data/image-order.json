@@ -995,20 +995,8 @@
         "alt": "Réparation container"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p00cjljzy.jpg",
-        "alt": "Réalisation de barrières à fermeture automatique"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p0lok7frh.jpg",
-        "alt": "Fabrication abreuvoirs"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p0wiejuxd.jpg",
         "alt": "Fabrication interface"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p1gnv61g9.jpg",
-        "alt": "Fabrication bac récolteur d'huiles"
       },
       {
         "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
@@ -1017,10 +1005,6 @@
       {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
-        "alt": "Fabrication porte coulissante sur rail"
       },
       {
         "src": "/images/admin/materiel-atelier/my8p9grnq83c.jpg",
@@ -1071,6 +1055,26 @@
         "alt": "Fabrication de portes pour les enclos des ours"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
+        "alt": "Fabrication d'une porte pour boxes"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r99wo61yw.jpg",
+        "alt": "Fabrication de portes coulissantes sur rails"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r7cr0ccpr.jpg",
+        "alt": "Fabrication d'abreuvoirs"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r7wsp5dzf.jpg",
+        "alt": "Fabrication de portillon à ouverture automatique"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rc46wd5hc.jpg",
+        "alt": "Fabrication de râteliers"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
       },
@@ -1095,8 +1099,8 @@
         "alt": "Réparation d'un gyrobroyeur"
       },
       {
-        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
-        "alt": "Fabrication d'une porte pour boxes"
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rah4q6va5.jpg",
+        "alt": "Fabrication de bac récolteur d'huile"
       }
     ],
     "materiel::autoporteur": [
@@ -2682,20 +2686,8 @@
         "alt": "Réparation container"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8p00cjljzy.jpg",
-        "alt": "Réalisation de barrières à fermeture automatique"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p0lok7frh.jpg",
-        "alt": "Fabrication abreuvoirs"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8p0wiejuxd.jpg",
         "alt": "Fabrication interface"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p1gnv61g9.jpg",
-        "alt": "Fabrication bac récolteur d'huiles"
       },
       {
         "src": "/images/admin/materiel-atelier/my8p25fg2e0a.jpg",
@@ -2704,10 +2696,6 @@
       {
         "src": "/images/admin/materiel-atelier/my8p3zys2juq.jpg",
         "alt": "Soudure d'œillets arrimage avec l'agréation"
-      },
-      {
-        "src": "/images/admin/materiel-atelier/my8p59r2a9id.jpg",
-        "alt": "Fabrication porte coulissante sur rail"
       },
       {
         "src": "/images/admin/materiel-atelier/my8p9grnq83c.jpg",
@@ -2762,6 +2750,26 @@
         "alt": "Fabrication de portes pour les enclos des ours"
       },
       {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
+        "alt": "Fabrication d'une porte pour boxes"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r99wo61yw.jpg",
+        "alt": "Fabrication de portes coulissantes sur rails"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r7cr0ccpr.jpg",
+        "alt": "Fabrication d'abreuvoirs"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r7wsp5dzf.jpg",
+        "alt": "Fabrication de portillon à ouverture automatique"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rc46wd5hc.jpg",
+        "alt": "Fabrication de râteliers"
+      },
+      {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8pv7pvxk9t.jpg",
         "alt": "Remise en état d'une benne TP Joskin"
       },
@@ -2786,8 +2794,8 @@
         "alt": "Réparation d'un gyrobroyeur"
       },
       {
-        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8r32n1smqz.jpg",
-        "alt": "Fabrication d'une porte pour boxes"
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my8rah4q6va5.jpg",
+        "alt": "Fabrication de bac récolteur d'huile"
       }
     ],
     "materiel::autoporteur": [
