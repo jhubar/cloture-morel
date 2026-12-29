@@ -178,7 +178,8 @@
       "/images/site/photos-materiaux/outils-et-accessoires/atelier-soudure/ferronnerie/bacs-corten/1.webp",
       "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
       "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
-      "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg"
+      "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
+      "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg"
     ],
     "materiel::autoporteur": [
       "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
@@ -1002,6 +1003,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
         "alt": "Fabrication d'une porte avec bardage en douglas et cadre galvanisé"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg",
+        "alt": "Fabrication sur mesure de barrières"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [
@@ -2705,6 +2710,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
         "alt": "Fabrication d'une porte avec bardage en douglas et cadre galvanisé"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg",
+        "alt": "Fabrication sur mesure de barrières"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [
