@@ -999,10 +999,6 @@
         "alt": "Fabrication d'une porte avec bardage bois"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
-        "alt": "Fabrication porte outils sur remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
         "alt": "Réparation escalier"
       }
@@ -1109,6 +1105,18 @@
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my907fxu0o0d.jpg",
         "alt": "Soudure œillets d'arrimage"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90i8z2gu46.jpg",
+        "alt": "Equilibrage d'une tête épareuse"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90ilao1c14.jpg",
+        "alt": "Equilibrage d'un rotor de gyrobroyeur"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
+        "alt": "Fabrication d'un porte outils sur remorque"
       }
     ],
     "materiel::autoporteur": [
@@ -2698,10 +2706,6 @@
         "alt": "Fabrication d'une porte avec bardage bois"
       },
       {
-        "src": "/images/admin/materiel-atelier/my8pbdoko46w.jpg",
-        "alt": "Fabrication porte outils sur remorque"
-      },
-      {
         "src": "/images/admin/materiel-atelier/my8pcpsu251p.jpg",
         "alt": "Réparation escalier"
       }
@@ -2812,6 +2816,18 @@
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my907fxu0o0d.jpg",
         "alt": "Soudure œillets d'arrimage"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90i8z2gu46.jpg",
+        "alt": "Equilibrage d'une tête épareuse"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90ilao1c14.jpg",
+        "alt": "Equilibrage d'un rotor de gyrobroyeur"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90j8t1yev7.jpg",
+        "alt": "Fabrication d'un porte outils sur remorque"
       }
     ],
     "materiel::autoporteur": [
