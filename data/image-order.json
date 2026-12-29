@@ -1115,6 +1115,12 @@
         "alt": "Equilibrage d'un rotor de gyrobroyeur"
       }
     ],
+    "materiel::atelier-equilibrage-rotors": [
+      {
+        "src": "/images/admin/materiel-atelier-equilibrage-rotors/my919hmwf66s.jpg",
+        "alt": "Table de découpe plasma et oxycoupage MicroStep"
+      }
+    ],
     "materiel::autoporteur": [
       {
         "src": "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
@@ -2820,6 +2826,12 @@
       {
         "src": "/images/admin/materiel-atelier-couvre-mur-corten/my90ilao1c14.jpg",
         "alt": "Equilibrage d'un rotor de gyrobroyeur"
+      }
+    ],
+    "materiel::atelier-equilibrage-rotors": [
+      {
+        "src": "/images/admin/materiel-atelier-equilibrage-rotors/my919hmwf66s.jpg",
+        "alt": "Table de découpe plasma et oxycoupage MicroStep"
       }
     ],
     "materiel::autoporteur": [
