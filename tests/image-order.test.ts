@@ -124,7 +124,7 @@ describe("ordre des photos", () => {
 
   it.each([
     ["Clames Senco 33 mm", "Clames 33 mm", "/images/admin/outillage-et-accessoires-clotures-clames-33-mm/my17ailuizih.jpg"],
-    ["Clames Senco 40 mm", "Clames 40 mm", "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my17be4ul6wr.jpg"],
+    ["Clames Senco 40 mm", "Clames 40 mm", "/images/admin/outillage-et-accessoires-clotures-clames-40-mm/my7cuf9ibmzs.jpg"],
     ["Cartouche de gaz pour Senco GT 40FS", "Cartouche de gaz", "/images/admin/outillage-et-accessoires-clotures-cartouche-de-gaz/my17e2wjwo6a.jpg"],
     [
       "Carton de 12 cartouches de gaz pour Senco GT 40 FS",

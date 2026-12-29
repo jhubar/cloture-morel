@@ -188,14 +188,14 @@ export const categoryImages: Record<string, ImageSlot[]> = {
   // Quincailleries barrières galvanisées — galerie par article, voir categoryImagesBySelectionKey
   "quincailleries-pour-barrieres-galvanisees": [],
 
-  // Passage canadien
+  // Passage canadien — galerie par dimension, voir categoryImagesBySelectionKey
   "passage-canadien": seq(
     `${MAT}/barrieres-galvanisees/passages-canadiens`,
     "Passage canadien (cattle grid)",
     [1, 2],
   ),
 
-  // Fabrication sur mesure — photos à fournir
+  // Fabrication sur mesure — galerie par article, voir categoryImagesBySelectionKey
   "fabrication-sur-mesure-barrieres-galvanisees": [
     {
       src: null,
@@ -230,6 +230,12 @@ export const categoryImages: Record<string, ImageSlot[]> = {
 
   // Outillage & accessoires — galerie par référence, voir categoryImagesBySelectionKey
   "outillage-et-accessoires-clotures": [],
+
+  // Matériel électrique — galerie par référence, voir categoryImagesBySelectionKey
+  "materiel-electrique": [],
+
+  // Abris et boxes — galerie par référence, voir categoryImagesBySelectionKey
+  "abris-et-boxes": [],
 
   // Ganivelles — galerie par modèle via categoryImagesBySelectionKey
   "ganivelles-en-robiniers-faux-acacia": [
@@ -384,7 +390,8 @@ const categoryImagesBySelectionKey: Record<
     },
   },
   "poteaux-galvanises-pour-barrieres": {
-    axisKey: "modele",
+    axisKey: "reference",
+    lookupKeys: ["reference", "modele"],
     galleries: {
       Récepteur: seq(
         `${MAT}/barrieres-galvanisees/poteaux-galvanises/recepteurs`,
@@ -394,6 +401,36 @@ const categoryImagesBySelectionKey: Record<
       Support: seq(
         `${MAT}/barrieres-galvanisees/poteaux-galvanises/supports`,
         "Poteau galvanisé support",
+        [1, 2, 3],
+      ),
+      "Support pour barrières H120 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/supports`,
+        "Poteau galvanisé support H120",
+        [1, 2, 3],
+      ),
+      "Récepteur pour barrières H120 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/recepteurs`,
+        "Poteau galvanisé récepteur H120",
+        [1, 2, 3],
+      ),
+      "Support pour barrières H150 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/supports`,
+        "Poteau galvanisé support H150",
+        [1, 2, 3],
+      ),
+      "Récepteur pour barrières H150 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/recepteurs`,
+        "Poteau galvanisé récepteur H150",
+        [1, 2, 3],
+      ),
+      "Support pour barrières H180 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/supports`,
+        "Poteau galvanisé support H180",
+        [1, 2, 3],
+      ),
+      "Récepteur pour barrières H180 cm": seq(
+        `${MAT}/barrieres-galvanisees/poteaux-galvanises/recepteurs`,
+        "Poteau galvanisé récepteur H180",
         [1, 2, 3],
       ),
     },
@@ -539,6 +576,31 @@ const categoryImagesBySelectionKey: Record<
       ),
     },
   },
+  "materiel-electrique": {
+    axisKey: "reference",
+    galleries: {},
+  },
+  "abris-et-boxes": {
+    axisKey: "reference",
+    galleries: {},
+  },
+  "passage-canadien": {
+    axisKey: "reference",
+    lookupKeys: ["reference", "taille"],
+    galleries: {
+      "3,65 m x 2,8 m": seq(
+        `${MAT}/barrieres-galvanisees/passages-canadiens`,
+        "Passage canadien (cattle grid)",
+        [1, 2],
+      ),
+    },
+  },
+  "fabrication-sur-mesure-barrieres-galvanisees": {
+    axisKey: "reference",
+    galleries: {
+      "Sur mesure": [],
+    },
+  },
 };
 
 type SelectionGalleryConfig = (typeof categoryImagesBySelectionKey)[string];
@@ -552,19 +614,26 @@ function productLookupValue(product: Pick<Product, "reference" | "photoKey" | "d
   return product.details?.[key]?.trim() || "";
 }
 
-/** Clé de galerie d'un article : d'abord une galerie existante, sinon la référence ou l'axe. */
+/**
+ * Clé de galerie d'un article : d'abord une galerie déjà connue, sinon l'identité
+ * dédiée (référence, taille). Le modèle générique ne sert que sans référence.
+ */
 function productSelectionGalleryKey(
   config: SelectionGalleryConfig,
   product: Pick<Product, "reference" | "photoKey" | "details">,
 ): string | null {
   const keys = selectionLookupKeys(config);
+  const dedicatedIdentity =
+    productLookupValue(product, "reference") || product.details?.taille?.trim() || "";
+  for (const key of keys) {
+    if (dedicatedIdentity && key === "modele") continue;
+    const value = productLookupValue(product, key);
+    if (value && Object.prototype.hasOwnProperty.call(config.galleries, value)) return value;
+  }
+  if (dedicatedIdentity) return dedicatedIdentity;
   for (const key of keys) {
     const value = productLookupValue(product, key);
-    if (value && config.galleries[value]) return value;
-  }
-  if (keys.includes("reference")) {
-    const reference = productLookupValue(product, "reference");
-    if (reference) return reference;
+    if (value) return value;
   }
   return productLookupValue(product, config.axisKey) || null;
 }
@@ -650,7 +719,11 @@ export function categoryUsesSelectionGalleries(categoryId: string): boolean {
 /** Vrai si cette valeur correspond à une galerie photo de la gamme. */
 export function hasSelectionGallery(categoryId: string, value: string): boolean {
   const key = value.trim();
-  return Boolean(key && categoryImagesBySelectionKey[categoryId]?.galleries[key]);
+  return Boolean(
+    key &&
+      categoryImagesBySelectionKey[categoryId] &&
+      Object.prototype.hasOwnProperty.call(categoryImagesBySelectionKey[categoryId].galleries, key),
+  );
 }
 
 /** Crée une galerie vide pour un article dont la clé n'existait pas au démarrage. */
@@ -703,15 +776,24 @@ export function getCategoryImagesForSelection(
   if (!config) return getCategoryImages(categoryId);
 
   const keysToTry = config.lookupKeys ?? [config.axisKey];
+  const dedicatedIdentity = selection.reference?.trim() || selection.taille?.trim() || "";
   for (const key of keysToTry) {
+    if (dedicatedIdentity && key === "modele") continue;
     const value = selection[key]?.trim();
-    if (value && config.galleries[value]) {
+    if (value && Object.prototype.hasOwnProperty.call(config.galleries, value)) {
       return orderedSelectionGallery(categoryId, value, config.galleries[value]);
     }
   }
 
+  if (dedicatedIdentity) {
+    if (Object.prototype.hasOwnProperty.call(config.galleries, dedicatedIdentity)) {
+      return orderedSelectionGallery(categoryId, dedicatedIdentity, config.galleries[dedicatedIdentity]);
+    }
+    return missingSelectionGallery(categoryId, dedicatedIdentity);
+  }
+
   const axisValue = selection[config.axisKey]?.trim();
-  if (axisValue && config.galleries[axisValue]) {
+  if (axisValue && Object.prototype.hasOwnProperty.call(config.galleries, axisValue)) {
     return orderedSelectionGallery(categoryId, axisValue, config.galleries[axisValue]);
   }
 
@@ -811,6 +893,9 @@ export function poseFenceImage(fenceId: string, label: string): { src: string | 
 
 /** Photos dans l'ordre du code, sans la surcharge d'ordre. */
 export function galleryCanonicalSrcs(galleryId: string): string[] | null {
+  if (galleryId === POSE_REALISATIONS_GALLERY_ID) {
+    return poseGalleryImages.flatMap((slot) => (slot.src ? [slot.src] : []));
+  }
   if (galleryId.startsWith("materiel::")) {
     return materielCanonicalSrcs(galleryId.slice("materiel::".length));
   }
@@ -885,6 +970,35 @@ export function listAdminGalleries(
       id,
       categoryId: "page-materiel",
       label: "Photos",
+      coverIndex: 0,
+      images,
+    });
+  }
+
+  for (const subsectionId of ["bacs-corten", "couvre-mur-corten", "equilibrage-rotors"]) {
+    const id = `materiel::atelier-${subsectionId}`;
+    const canonical = materielSubsectionCanonicalImages(subsectionId);
+    const images = composeGallery(canonical, library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    galleries.push({
+      id,
+      categoryId: "page-materiel",
+      label: "Photos",
+      coverIndex: 0,
+      images,
+    });
+  }
+
+  {
+    const canonical = poseGalleryImages.flatMap((slot) => (slot.src ? [{ src: slot.src, alt: slot.alt }] : []));
+    const images = composeGallery(canonical, library, POSE_REALISATIONS_GALLERY_ID).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    galleries.push({
+      id: POSE_REALISATIONS_GALLERY_ID,
+      categoryId: "page-pose",
+      label: "Réalisations",
       coverIndex: 0,
       images,
     });
@@ -1111,6 +1225,13 @@ export const materielBacsCortenImages: ImageSlot[] = seq(
   [1, 2],
 );
 
+export const POSE_REALISATIONS_GALLERY_ID = "pose::realisations";
+
+export function materielSubsectionCanonicalImages(subsectionId: string): { src: string; alt: string }[] {
+  if (subsectionId === "bacs-corten") return visibleMachineImages(materielBacsCortenImages);
+  return [];
+}
+
 const MATERIEL_MACHINE_IDS = [
   "autoporteur",
   "pelle-foresterie",
@@ -1155,6 +1276,9 @@ export function materielGalleryId(machineId: string): string {
 
 function materielCanonicalSrcs(machineId: string): string[] | null {
   if (/^materiel-[a-z0-9-]{2,60}$/.test(machineId)) return [];
+  if (machineId.startsWith("atelier-")) {
+    return materielSubsectionCanonicalImages(machineId.slice("atelier-".length)).map((image) => image.src);
+  }
   if (!MATERIEL_MACHINE_IDS.includes(machineId as (typeof MATERIEL_MACHINE_IDS)[number])) return null;
   return materielCanonicalImages(machineId).map((image) => image.src);
 }

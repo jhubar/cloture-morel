@@ -22,10 +22,11 @@ interface PoseJourneyAdminProps {
   photosFor: (galleryId: string) => AdminPhoto[];
   onAddPhoto: (galleryId: string, file: File) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
+  onAltPhoto: (galleryId: string, src: string, alt: string) => void;
   onChange: (journey: PoseJourneyModel) => void;
 }
 
-export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto, onChange }: PoseJourneyAdminProps) {
+export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto, onAltPhoto, onChange }: PoseJourneyAdminProps) {
   const fences = journey.fences;
   const usedGoalIds = new Set([...journey.goals, ...journey.hiddenGoals].map((item) => item.id));
   const usedAnimalIds = new Set([...journey.animals, ...journey.hiddenAnimals].map((item) => item.id));
@@ -122,6 +123,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
               onMove={(direction) => onChange({ ...journey, fences: moveItem(journey.fences, index, direction) })}
               onAddPhoto={onAddPhoto}
               onRemovePhoto={onRemovePhoto}
+              onAltPhoto={onAltPhoto}
               onChange={(next) => onChange({ ...journey, fences: journey.fences.map((item) => (item.id === fence.id ? next : item)) })}
               onHide={() => onChange({ ...journey, fences: journey.fences.filter((item) => item.id !== fence.id), hiddenFences: [...journey.hiddenFences, fence] })}
             />
@@ -170,11 +172,11 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
         <summary className="cursor-pointer text-lg font-semibold text-forest-dark">3. Photos</summary>
         <div className="mt-4 grid gap-3">
           <StepFields journey={journey} stepId="photos" onChange={onChange} />
-          <Field label="Texte d'introduction" value={journey.photoIntro} onChange={(photoIntro) => onChange({ ...journey, photoIntro })} />
+          <Field label="Texte d'introduction" value={journey.photoIntro} multiline onChange={(photoIntro) => onChange({ ...journey, photoIntro })} />
           <Field label="Titre de la vue aérienne" value={journey.aerialTitle} onChange={(aerialTitle) => onChange({ ...journey, aerialTitle })} />
-          <Field label="Consigne de la vue aérienne" value={journey.aerialText} onChange={(aerialText) => onChange({ ...journey, aerialText })} />
+          <Field label="Consigne de la vue aérienne" value={journey.aerialText} multiline onChange={(aerialText) => onChange({ ...journey, aerialText })} />
           <Field label="Titre des photos du terrain" value={journey.terrainTitle} onChange={(terrainTitle) => onChange({ ...journey, terrainTitle })} />
-          <Field label="Consigne des photos du terrain" value={journey.terrainText} onChange={(terrainText) => onChange({ ...journey, terrainText })} />
+          <Field label="Consigne des photos du terrain" value={journey.terrainText} multiline onChange={(terrainText) => onChange({ ...journey, terrainText })} />
           <label className="block text-sm font-medium text-forest-dark">
             Délais proposés
             <textarea
@@ -190,7 +192,7 @@ export function PoseJourneyAdmin({ journey, photosFor, onAddPhoto, onRemovePhoto
         <summary className="cursor-pointer text-lg font-semibold text-forest-dark">4. Coordonnées</summary>
         <div className="mt-4 grid gap-3">
           <StepFields journey={journey} stepId="contact" onChange={onChange} />
-          <Field label="Texte au-dessus du formulaire" value={journey.contactIntro} onChange={(contactIntro) => onChange({ ...journey, contactIntro })} />
+          <Field label="Texte au-dessus du formulaire" value={journey.contactIntro} multiline onChange={(contactIntro) => onChange({ ...journey, contactIntro })} />
         </div>
       </details>
     </div>
@@ -205,7 +207,7 @@ function StepFields({ journey, stepId, onChange }: { journey: PoseJourneyModel; 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="Nom de l'étape" value={step.label} onChange={(label) => update({ label })} />
-      <Field label="Texte d'introduction" value={step.intro} onChange={(intro) => update({ intro })} />
+      <Field label="Texte d'introduction" value={step.intro} multiline onChange={(intro) => update({ intro })} />
     </div>
   );
 }
@@ -234,11 +236,11 @@ function GoalCard({
         <Field label="Intitulé" value={goal.label} onChange={(label) => onChange({ ...goal, label })} />
         <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
       </div>
-      <Field label="Aide" value={goal.helper} onChange={(helper) => onChange({ ...goal, helper })} />
+      <Field label="Aide" value={goal.helper} multiline onChange={(helper) => onChange({ ...goal, helper })} />
       {!goal.needsAnimal && (
         <>
           <FenceChecks selected={goal.fenceTypeIds} fences={fences} onChange={(fenceTypeIds) => onChange({ ...goal, fenceTypeIds })} />
-          <Field label="Phrase affichée au client" value={goal.reason} onChange={(reason) => onChange({ ...goal, reason })} />
+          <Field label="Phrase affichée au client" value={goal.reason} multiline onChange={(reason) => onChange({ ...goal, reason })} />
           <Field label="Usage prérempli" value={goal.usageHint} onChange={(usageHint) => onChange({ ...goal, usageHint })} />
         </>
       )}
@@ -272,7 +274,7 @@ function AnimalCard({
         <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
       </div>
       <FenceChecks selected={animal.fenceTypeIds} fences={fences} onChange={(fenceTypeIds) => onChange({ ...animal, fenceTypeIds })} />
-      <Field label="Phrase affichée au client" value={animal.reason} onChange={(reason) => onChange({ ...animal, reason })} />
+      <Field label="Phrase affichée au client" value={animal.reason} multiline onChange={(reason) => onChange({ ...animal, reason })} />
       <Field label="Usage prérempli" value={animal.usageHint} onChange={(usageHint) => onChange({ ...animal, usageHint })} />
     </article>
   );
@@ -286,6 +288,7 @@ function FenceCard({
   onMove,
   onAddPhoto,
   onRemovePhoto,
+  onAltPhoto,
   onChange,
   onHide,
 }: {
@@ -296,6 +299,7 @@ function FenceCard({
   onMove: (direction: -1 | 1) => void;
   onAddPhoto: (galleryId: string, file: File) => void;
   onRemovePhoto: (galleryId: string, src: string) => void;
+  onAltPhoto: (galleryId: string, src: string, alt: string) => void;
   onChange: (fence: PoseFence) => void;
   onHide: () => void;
 }) {
@@ -331,13 +335,24 @@ function FenceCard({
             }}
           />
         </label>
+        {photo && (
+          <label className="block text-xs font-medium text-forest-dark">
+            Légende
+            <input
+              value={photo.alt}
+              maxLength={240}
+              onChange={(event) => onAltPhoto(galleryId, photo.src, event.target.value)}
+              className={`${fieldClass} mt-1`}
+            />
+          </label>
+        )}
       </div>
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <Field label="Nom" value={fence.label} onChange={(label) => onChange({ ...fence, label })} />
           <button type="button" className="mt-6 text-sm text-terracotta-dark underline" onClick={onHide}>Masquer</button>
         </div>
-        <Field label="Aide" value={fence.helper} onChange={(helper) => onChange({ ...fence, helper })} />
+        <Field label="Aide" value={fence.helper} multiline onChange={(helper) => onChange({ ...fence, helper })} />
         <Field label="Pour qui" value={fence.forWhom} onChange={(forWhom) => onChange({ ...fence, forWhom })} />
         <label className="block text-sm font-medium text-forest-dark">
           Matériel annoncé
@@ -476,11 +491,25 @@ function FenceChecks({ selected, fences, onChange }: { selected: string[]; fence
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function Field({
+  label,
+  value,
+  onChange,
+  multiline = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  multiline?: boolean;
+}) {
   return (
     <label className="block flex-1 text-sm font-medium text-forest-dark">
       {label}
-      <input className={`${fieldClass} mt-1`} value={value} onChange={(event) => onChange(event.target.value)} />
+      {multiline ? (
+        <textarea className={`${fieldClass} mt-1`} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />
+      ) : (
+        <input className={`${fieldClass} mt-1`} value={value} onChange={(event) => onChange(event.target.value)} />
+      )}
     </label>
   );
 }

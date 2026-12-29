@@ -340,7 +340,10 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
                             <CategoryGallery images={galleryImages} />
                           </div>
                         ) : (
-                          <CategoryProductGrid category={category} familyId={activeFamily.id} />
+                          <CategoryProductGrid
+                            category={{ ...category, products }}
+                            familyId={activeFamily.id}
+                          />
                         )}
                       </section>
                     );

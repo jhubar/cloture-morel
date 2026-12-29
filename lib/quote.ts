@@ -1,5 +1,5 @@
 import { findProduct, isPublicProduct, TAX_NOTE } from "@/lib/catalog";
-import { getProductCommercialReference } from "@/lib/product-display";
+import { getProductCommercialReference, getProductConditionnement } from "@/lib/product-display";
 import { getProductPricing, resolveSellablePricing } from "@/lib/pricing";
 import type { MaterialsQuoteCustomer } from "@/lib/types";
 import type { MaterialsQuoteInput } from "@/lib/validation";
@@ -18,6 +18,8 @@ export interface QuoteLine {
   piecesPerPack: number | null;
   /** Conditionnement choisi (sachet ou carton). */
   packUnit?: "sachet" | "carton";
+  /** Texte de conditionnement libre (seau, bobine…). */
+  conditionnement?: string | null;
   /** Catalog price per piece, or null when "sur demande". */
   piecePrice: number | null;
   /** Price per sellable unit (palette price when sold by palette), or null. */
@@ -71,6 +73,7 @@ export function buildMaterialsQuote(input: MaterialsQuoteInput): MaterialsQuote 
       piecesPerPalette: pricing.piecesPerPalette,
       piecesPerPack: pricing.piecesPerPack,
       packUnit: item.packUnit,
+      conditionnement: getProductConditionnement(product),
       piecePrice: pricing.piecePrice,
       unitPrice: pricing.unitPrice,
       lineTotal:

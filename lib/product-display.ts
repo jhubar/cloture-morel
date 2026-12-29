@@ -100,6 +100,12 @@ export function getProductConditionnement(product: Product): string | null {
   return null;
 }
 
+/** Note libre saisie dans l’admin (outillage, etc.). */
+export function getProductNote(product: Product): string | null {
+  const note = product.details?.note?.trim();
+  return note || null;
+}
+
 /** Caractéristiques complémentaires (taille passage canadien, rouleau, palette…). */
 export function getProductDetailRows(
   product: Product,
@@ -122,6 +128,7 @@ export function getProductDetailRows(
       return true;
     })
     .filter(([key]) =>
+      key !== "note" &&
       key !== "note_palette" &&
       key !== "note_pack" &&
       key !== "quantite_pack" &&

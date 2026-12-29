@@ -16,6 +16,7 @@ function line(partial: Partial<QuoteLine>): QuoteLine {
     piecesPerPalette: null,
     piecesPerPack: null,
     packUnit: undefined,
+    conditionnement: null,
     piecePrice: null,
     unitPrice: null,
     lineTotal: null,
@@ -235,5 +236,25 @@ describe("intégration — buildMaterialsQuote + rendu", () => {
     expect(html).toContain("palette de 100 pièces");
     expect(html).toContain("595,00");
     expect(html).toContain("1 190,00");
+  });
+
+  it("reprend le conditionnement libre d'un article outillage", () => {
+    const quote = buildMaterialsQuote({
+      customer: {
+        firstName: "Jean",
+        lastName: "Dupont",
+        email: "jean@example.com",
+        phone: "0470000000",
+        address: "Rue de Test 1, 4000 Liège",
+      },
+      items: [
+        {
+          productId: "outillage-et-accessoires-clotures-clames-33-mm-11",
+          quantity: 1,
+        },
+      ],
+    });
+    expect(quote.lines[0]?.conditionnement).toBe("1 seau de 2700 clames");
+    expect(squish(renderQuoteLinesTable(quote))).toContain("1 seau de 2700 clames");
   });
 });

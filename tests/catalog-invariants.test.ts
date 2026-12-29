@@ -59,14 +59,19 @@ describe("Invariants du catalogue", () => {
     for (const category of catalog.categories) {
       if (!categoryUsesSelectionGalleries(category.id)) continue;
       for (const product of category.products) {
-        const photoKey = product.photoKey?.trim() || product.reference.trim();
-        const taille = product.details?.taille_rouleau?.trim() ?? "";
+        const photoKey = product.photoKey?.trim() || product.reference?.trim() || "";
+        const taille = product.details?.taille_rouleau?.trim() || product.details?.taille?.trim() || "";
         const modele = product.details?.modele?.trim() ?? "";
         const galleryKey =
+          (photoKey && hasSelectionGallery(category.id, photoKey) && photoKey) ||
           (taille && hasSelectionGallery(category.id, taille) && taille) ||
-          (modele && hasSelectionGallery(category.id, modele) && modele) ||
-          photoKey;
+          photoKey ||
+          product.reference?.trim() ||
+          taille;
         expect(hasSelectionGallery(category.id, galleryKey), product.id).toBe(true);
+        if (category.id === "poteaux-galvanises-pour-barrieres" && product.reference?.trim()) {
+          expect(hasSelectionGallery(category.id, product.reference.trim()), product.id).toBe(true);
+        }
       }
     }
   });
@@ -79,6 +84,16 @@ describe("Invariants du catalogue", () => {
       reference: "Kit quincailleries pour portillons",
     });
     expect(kit[0]?.src).toBeNull();
+
+    const ganivelle = getCategoryImagesForSelection("ganivelles-en-robiniers-faux-acacia", {
+      reference: "H.50 cm",
+      taille_rouleau: "10 mètres",
+    });
+    const ganivelleSrc = ganivelle[0]?.src ?? "";
+    expect(ganivelleSrc.length).toBeGreaterThan(0);
+    expect(
+      ganivelleSrc.includes("/ganivelles/ganivelles/produit/") || ganivelleSrc.includes("h-50-cm"),
+    ).toBe(true);
   });
 
   it("garde les photos des consommables clameuse déjà renommés", () => {

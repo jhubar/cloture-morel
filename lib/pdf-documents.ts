@@ -373,7 +373,7 @@ export function catalogueCell(line: QuoteLine, fieldId: string, money: (amount: 
       const kind = line.packUnit === "carton" ? "carton" : "sachet";
       return `${kind} de ${line.piecesPerPack} pièces`;
     }
-    return "";
+    return line.conditionnement?.trim() || "";
   }
   if (fieldId === "quantite") {
     const plural = line.quantity > 1;

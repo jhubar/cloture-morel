@@ -211,6 +211,11 @@ export function FenceGuide({ onPick, onUsageHint, onBrowseAll }: FenceGuideProps
                   <span className="block text-sm font-semibold text-forest-dark">
                     {type.label}
                   </span>
+                  {type.helper && (
+                    <span className="mt-1 block text-xs text-bark-muted">
+                      {type.helper}
+                    </span>
+                  )}
                   <span className="mt-1 block flex-1 text-xs text-bark-muted">
                     {type.forWhom}
                   </span>

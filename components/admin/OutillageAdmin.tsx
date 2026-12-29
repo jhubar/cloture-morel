@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
 import type { ArticleDraft } from "@/components/admin/ArticleAdder";
-import type { AdminRow } from "@/lib/admin/rows";
+import { adminShowsFallbackTaille, displayAdminIdentity, type AdminRow } from "@/lib/admin/rows";
 import {
   AVAILABILITY_VALUES,
   evaluateDraft,
@@ -268,9 +268,13 @@ export function OutillageAdmin({
           note: simple ? "" : form.note,
         },
         [
-          ...rows.map((row) => ({ article: row.article, reference: drafts[row.id]?.dimension ?? row.reference })),
+          ...rows.map((row) => ({
+            article: row.article,
+            reference: displayAdminIdentity(drafts[row.id]?.dimension ?? row.reference, row.taille),
+          })),
           ...pending.map((item) => ({ article: item.article, reference: item.reference })),
         ],
+        categoryId,
       );
       const pendingId = pendingOutillageId(prepared.article, prepared.reference);
       onAdd({ ...prepared, id: pendingId });
@@ -782,7 +786,7 @@ function ExistingCard({
             value={denominationValue(current, row)}
             onChange={(event) => {
               const article = event.target.value;
-              const reference = current.dimension ?? row.reference;
+              const reference = displayAdminIdentity(current.dimension ?? row.reference, row.taille);
               onChange(row.id, { label: reference.trim() ? `${article} — ${reference.trim()}` : article });
             }}
             className={cn(fieldClass, "mt-1", evaluation.labelError && "border-terracotta")}
@@ -791,7 +795,11 @@ function ExistingCard({
         <label className="text-xs font-medium text-forest-dark">
           {simple ? "Référence" : "Modèle / référence"}
           <input
-            value={current.dimension ?? row.reference}
+            value={
+              adminShowsFallbackTaille(row.reference, row.taille) && !(current.dimension ?? "").trim()
+                ? (row.taille ?? "")
+                : (current.dimension ?? row.reference)
+            }
             onChange={(event) => {
               const reference = event.target.value;
               const article = denominationValue(current, row);

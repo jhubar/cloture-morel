@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { FENCE_TYPES } from "@/lib/fence-types";
 import {
+  MATERIEL_GROUPS,
+  MATERIEL_ITEMS,
   MATERIEL_MACHINES,
+  MATERIEL_PAGE,
+  POSE_PAGE,
   POSE_PROJECTS,
   pageCopyModel,
   parsePageCopy,
+  readPageCopy,
   toPageCopyFile,
   type CopyItem,
 } from "@/lib/page-copy";
@@ -32,6 +37,7 @@ describe("textes Pose et Matériel", () => {
     expect(model.materiel.find((item) => item.id === "atelier")?.title).toBe(
       MATERIEL_MACHINES.find((item) => item.id === "atelier")?.title,
     );
+    expect(model.materiel.find((item) => item.id === "atelier")?.items).toEqual(MATERIEL_ITEMS.atelier);
   });
 
   it("n'enregistre que le texte modifié", () => {
@@ -62,6 +68,7 @@ describe("textes Pose et Matériel", () => {
           title: "Broyeur forestier",
           text: "Broyage des branches sur le chantier.",
           price: "180",
+          items: [{ name: "Broyage", detail: "Branches et souches" }],
           builtin: false,
         },
       ],
@@ -75,9 +82,58 @@ describe("textes Pose et Matériel", () => {
           title: "Broyeur forestier",
           text: "Broyage des branches sur le chantier.",
           price: "180.00",
+          items: [{ name: "Broyage", detail: "Branches et souches" }],
         },
       ],
     });
+  });
+
+  it("enregistre les points d'une fiche Matériel", () => {
+    const model = pageCopyModel({}, fences);
+    const autoporteur = model.materiel.find((item) => item.id === "autoporteur");
+    expect(autoporteur?.items).toEqual(MATERIEL_ITEMS.autoporteur);
+    const next = {
+      ...model,
+      materiel: model.materiel.map((machine) =>
+        machine.id === "autoporteur"
+          ? {
+              ...machine,
+              items: [
+                { name: "Autoporteur Protech Evo 220 B", detail: "Machine télécommandée à chenilles" },
+                { name: "Accessoires", detail: "Tarière, poste à souder, rock spike" },
+              ],
+            }
+          : machine,
+      ),
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materiel?.autoporteur?.items).toEqual([
+      { name: "Autoporteur Protech Evo 220 B", detail: "Machine télécommandée à chenilles" },
+      { name: "Accessoires", detail: "Tarière, poste à souder, rock spike" },
+    ]);
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.materiel.find((item) => item.id === "autoporteur")?.items).toEqual(
+      saved.materiel?.autoporteur?.items,
+    );
+  });
+
+  it("accepte une publication qui ne change que les points Matériel", () => {
+    const parsed = publishPricesSchema.safeParse({
+      baseSha: "abc",
+      changes: [],
+      pages: {
+        materiel: {
+          stockade: {
+            items: [{ name: "Stockade ST 315I", detail: "Clamage automatique du grillage" }],
+          },
+        },
+      },
+      pagesSha: "",
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsePageCopy(parsed.success ? parsed.data.pages : {}).materiel?.stockade?.items).toEqual([
+      { name: "Stockade ST 315I", detail: "Clamage automatique du grillage" },
+    ]);
   });
 
   it("enregistre l'ordre des cartes Pose", () => {
@@ -132,5 +188,85 @@ describe("textes Pose et Matériel", () => {
     });
     expect(parsed.success).toBe(true);
     expect(parsePageCopy(parsed.success ? parsed.data.pages : {}).poseProjectsOrder).toEqual(["anti-gibier", "grillage"]);
+  });
+
+  it("reprend les points d'origine du fichier pages actuel", () => {
+    const model = pageCopyModel(readPageCopy(), fences);
+    expect(model.materiel.find((item) => item.id === "autoporteur")?.items).toEqual(MATERIEL_ITEMS.autoporteur);
+    expect(model.materielPage).toEqual(MATERIEL_PAGE);
+    expect(model.posePage).toEqual(POSE_PAGE);
+    expect(model.materielGroups[0]?.subsections.map((item) => item.id)).toEqual(
+      MATERIEL_GROUPS[0]?.subsections.map((item) => item.id),
+    );
+  });
+
+  it("enregistre une liste de points vide et la distingue des points d'origine", () => {
+    const model = pageCopyModel({}, fences);
+    const next = {
+      ...model,
+      materiel: model.materiel.map((machine) => (machine.id === "derouleuses" ? { ...machine, items: [] } : machine)),
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materiel?.derouleuses?.items).toEqual([]);
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.materiel.find((item) => item.id === "derouleuses")?.items).toEqual([]);
+    expect(publishPricesSchema.safeParse({ baseSha: "abc", changes: [], pages: saved, pagesSha: "" }).success).toBe(true);
+  });
+
+  it("conserve les points d'une fiche masquée", () => {
+    const model = pageCopyModel({}, fences);
+    const atelier = model.materiel.find((item) => item.id === "atelier");
+    expect(atelier).toBeTruthy();
+    const hidden = {
+      ...atelier!,
+      items: [{ name: "Ferronnerie corten", detail: "Bacs et couvre-murs" }],
+    };
+    const next = {
+      ...model,
+      materiel: model.materiel.filter((item) => item.id !== "atelier"),
+      materielHidden: [hidden],
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materiel?.atelier?.items).toEqual(hidden.items);
+    const restored = pageCopyModel(parsePageCopy(saved), fences);
+    expect(restored.materielHidden.find((item) => item.id === "atelier")?.items).toEqual(hidden.items);
+  });
+
+  it("réécrit les points déjà personnalisés si seul le titre change", () => {
+    const custom = [{ name: "Stockade ST 315I", detail: "Clamage automatique du grillage" }];
+    const model = pageCopyModel(parsePageCopy({ materiel: { stockade: { items: custom } } }), fences);
+    const next = {
+      ...model,
+      materiel: model.materiel.map((machine) =>
+        machine.id === "stockade" ? { ...machine, title: "Clameuse Stockade" } : machine,
+      ),
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materiel?.stockade?.items).toEqual(custom);
+    expect(saved.materiel?.stockade?.title).toBe("Clameuse Stockade");
+  });
+
+  it("ignore des points tous invalides et reprend ceux d'origine", () => {
+    const model = pageCopyModel(parsePageCopy({ materiel: { stockade: { items: [{ name: "", detail: "x" }] } } }), fences);
+    expect(model.materiel.find((item) => item.id === "stockade")?.items).toEqual(MATERIEL_ITEMS.stockade);
+  });
+
+  it("enregistre l'intro Matériel et une sous-fiche Ferronnerie", () => {
+    const model = pageCopyModel({}, fences);
+    const next = {
+      ...model,
+      materielPage: { ...model.materielPage, introTitle: "Nos machines de chantier" },
+      materielGroups: model.materielGroups.map((group) => ({
+        ...group,
+        subsections: group.subsections.map((subsection) =>
+          subsection.id === "equilibrage-rotors" ? { ...subsection, text: "Équilibrage en atelier." } : subsection,
+        ),
+      })),
+      posePage: { ...model.posePage, galleryTitle: "Nos chantiers" },
+    };
+    const saved = toPageCopyFile(next, fences);
+    expect(saved.materielPage?.introTitle).toBe("Nos machines de chantier");
+    expect(saved.materielGroups?.ferronnerie?.subsections?.["equilibrage-rotors"]?.text).toBe("Équilibrage en atelier.");
+    expect(saved.posePage?.galleryTitle).toBe("Nos chantiers");
   });
 });

@@ -6,7 +6,9 @@ import {
   LayoutGrid,
   Tractor,
   TreePine,
+  Warehouse,
   Wrench,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { getCategoryTree, publicProducts } from "@/lib/catalog";
@@ -72,6 +74,18 @@ const FAMILY_META: Record<string, FamilyMeta> = {
       "Tout le nécessaire pour poser, tendre et entretenir vos clôtures.",
     icon: Wrench,
   },
+  "materiel-electrique": {
+    label: "Matériel électrique",
+    description:
+      "Équipements électriques pour vos clôtures et installations.",
+    icon: Zap,
+  },
+  "abris-et-boxes": {
+    label: "Abris et boxes",
+    description:
+      "Abris et boxes pour animaux et rangement.",
+    icon: Warehouse,
+  },
   "ganivelles-en-robiniers-faux-acacia": {
     label: "Ganivelles bois",
     description:
@@ -96,6 +110,8 @@ const FAMILY_ORDER: string[] = [
   "ganivelles-en-robiniers-faux-acacia",
   "brandes-de-bruyere",
   "outillage-et-accessoires-clotures",
+  "materiel-electrique",
+  "abris-et-boxes",
 ];
 
 const FALLBACK_ICON: LucideIcon = Fence;

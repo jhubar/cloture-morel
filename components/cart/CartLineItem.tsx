@@ -5,8 +5,10 @@ import type { ResolvedCartItem } from "@/lib/types";
 import { formatEUR, formatPrice } from "@/lib/format";
 import { useCartStore } from "@/lib/cart-store";
 import {
+  getProductConditionnement,
   getProductDisplaySubtitle,
   getProductDisplayTitle,
+  getProductNote,
 } from "@/lib/product-display";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 
@@ -50,6 +52,9 @@ export function CartLineItem({ line }: CartLineItemProps) {
         : "Nombre de sachets"
       : "Quantité";
 
+  const conditionnement = getProductConditionnement(product);
+  const note = getProductNote(product);
+
   const piecesTotal =
     isPalette && piecesPerPalette
       ? quantity * piecesPerPalette
@@ -69,6 +74,10 @@ export function CartLineItem({ line }: CartLineItemProps) {
           </p>
         )}
         <p className="break-words text-xs text-bark-muted">{category.title}</p>
+        {conditionnement && (
+          <p className="break-words text-xs text-bark-muted">{conditionnement}</p>
+        )}
+        {note && <p className="mt-1 break-words text-xs text-bark">{note}</p>}
         <p className="mt-1 break-words text-xs text-bark-muted">{unitLine}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
           <QuantityStepper

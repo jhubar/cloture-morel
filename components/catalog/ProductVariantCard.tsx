@@ -17,7 +17,15 @@ import {
   getVariantAxesForGroup,
   type ProductGroup,
 } from "@/lib/product-variants";
-import { getProductConditionnement } from "@/lib/product-display";
+import {
+  getProductConditionnement,
+  getProductDetailRows,
+  getProductNote,
+} from "@/lib/product-display";
+import {
+  ProductCharacteristics,
+  ProductNote,
+} from "@/components/catalog/ProductCharacteristics";
 import { SellableUnitPricing } from "@/components/catalog/SellableUnitPricing";
 import { PackUnitPicker } from "@/components/catalog/PackUnitPicker";
 import { AvailabilityBadge } from "@/components/catalog/AvailabilityBadge";
@@ -70,6 +78,8 @@ export function ProductVariantCard({
   const basePricing = getProductPricing(product);
   const sellablePricing = resolveSellablePricing(basePricing, packUnit);
   const conditionnement = getProductConditionnement(product);
+  const detailRows = getProductDetailRows(product);
+  const note = getProductNote(product);
   const hasTruckPrice = isNumericPrice(product.prixCamionCompletHTVA);
   const imageSelection = selectionForProductPhotos(category.id, selection, product);
   const imageSlots = getCategoryImagesForSelection(category.id, imageSelection);
@@ -191,6 +201,8 @@ export function ProductVariantCard({
               {group.variants.length} déclinaisons — choisissez vos options puis ajoutez au
               panier
             </p>
+            <ProductNote note={note} />
+            <ProductCharacteristics rows={detailRows} />
           </div>
           <AvailabilityBadge availability={product.disponibilite} />
         </div>

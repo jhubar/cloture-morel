@@ -29,8 +29,8 @@ import {
   pendingOutillagePublishError,
   syncItemOrder,
   usesDedicatedArticleAdmin,
+  usesSimpleArticleAdmin,
 } from "@/lib/admin/outillage";
-import { isQuincaillerieCategoryId } from "@/lib/quincaillerie";
 import {
   adminPendingMatchesSearch,
   adminRowMatchesSearch,
@@ -88,7 +88,7 @@ import {
   type AdminGallery,
 } from "@/lib/assets";
 import { FENCE_TYPES } from "@/lib/fence-types";
-import { normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
+import { normalizeMaterielItems, normalizeMaterielPrice, toPageCopyFile, type MaterielMachine, type PageCopyModel } from "@/lib/page-copy";
 import { getProductPricing } from "@/lib/pricing";
 import { parsePiquetReference } from "@/lib/product-variants";
 import { formatEUR, formatPrice } from "@/lib/format";
@@ -301,7 +301,10 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return [{ id, categoryId: "page-materiel", label: "Photos" }];
     });
     const pendingGalleries = articles.flatMap((item) => {
-      const format = baseline.find((row) => row.categoryId === item.categoryId)?.format ?? "";
+      const format =
+        data.categories.find((category) => category.id === item.categoryId)?.format ??
+        baseline.find((row) => row.categoryId === item.categoryId)?.format ??
+        "";
       const dedicated = usesDedicatedArticleAdmin(item.categoryId, format);
       if (!dedicated && !categoryUsesSelectionGalleries(item.categoryId)) return [];
       const id = dedicated
@@ -314,7 +317,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return [{ id, categoryId: item.categoryId, label: item.reference }];
     });
     return [...known, ...extras, ...pendingGalleries];
-  }, [articles, baseline, data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
+  }, [articles, baseline, data.categories, data.galleries, equestre, imageOrders, pages.materiel, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.poseJourney, savedPhotoAlts]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
   const orderDirty = JSON.stringify(productOrders) !== JSON.stringify(savedProductOrders);
@@ -339,11 +342,24 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       return caught instanceof PricePatchError ? caught.message : "Le prix est invalide.";
     }
   }, null);
+  const materielItemsError = [...pages.materiel, ...pages.materielHidden].reduce<string | null>((found, machine) => {
+    if (found) return found;
+    try {
+      normalizeMaterielItems(machine.items ?? []);
+      return null;
+    } catch (caught) {
+      const message = caught instanceof PricePatchError ? caught.message : "Un point de la fiche est invalide.";
+      return `${machine.title} : ${message}`;
+    }
+  }, null);
   const journeyMessage = poseJourneyError(pages.poseJourney);
   const pdfMessage = pdfDocumentsError(pages.pdfDocuments);
   const pendingOutillageMessage = articles.reduce<string | null>((found, item) => {
     if (found) return found;
-    const format = baseline.find((row) => row.categoryId === item.categoryId)?.format ?? "";
+    const format =
+      data.categories.find((category) => category.id === item.categoryId)?.format ??
+      baseline.find((row) => row.categoryId === item.categoryId)?.format ??
+      "";
     if (!usesDedicatedArticleAdmin(item.categoryId, format)) return found;
     return pendingOutillagePublishError(item);
   }, null);
@@ -353,6 +369,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     dimensionError ??
     structuredDimensionError ??
     materielPriceError ??
+    materielItemsError ??
     equestreError ??
     journeyMessage ??
     pdfMessage ??
@@ -366,6 +383,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     Boolean(structuredDimensionError) ||
     Boolean(equestreError) ||
     Boolean(materielPriceError) ||
+    Boolean(materielItemsError) ||
     Boolean(journeyMessage) ||
     Boolean(pdfMessage) ||
     Boolean(pendingOutillageMessage);
@@ -430,10 +448,23 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     if (!query) return listed;
     return listed.filter((group) => {
       if (group.rows.length > 0) return true;
-      return articles.some(
-        (item) =>
-          item.categoryId === group.categoryId &&
-          adminPendingMatchesSearch(item, group, query),
+      if (
+        articles.some(
+          (item) =>
+            item.categoryId === group.categoryId &&
+            adminPendingMatchesSearch(item, group, query),
+        )
+      ) {
+        return true;
+      }
+      return adminRowMatchesSearch(
+        {
+          label: group.title,
+          categoryTitle: group.title,
+          parentTitle: group.parentTitle,
+          subParentTitle: group.subParentTitle,
+        },
+        query,
       );
     });
   }, [articles, baseline, data.categories, drafts, search]);
@@ -1230,18 +1261,21 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         const sibling =
           [...inCategory].reverse().find((row) => sameArticleIdentity(row.article, item.article)) ??
           inCategory.at(-1);
+        const categoryFormat =
+          data.categories.find((category) => category.id === item.categoryId)?.format ??
+          sibling?.format ??
+          "standard_note";
         const pieces = sibling?.piecesPerPalette ?? null;
         const pieceCount = pieces && /^\d+$/.test(pieces.trim()) ? Number(pieces) : null;
         const palette = pieceCount != null && pieceCount > 1;
-        const outillage = isOutillageFormat(sibling?.format ?? "");
-        const quincaillerie = isQuincaillerieCategoryId(item.categoryId);
-        const dedicated = outillage || quincaillerie;
+        const outillage = isOutillageFormat(categoryFormat);
+        const dedicated = usesDedicatedArticleAdmin(item.categoryId, categoryFormat);
         const packPrice = typeof item.prixUnitaireHTVA === "number" ? item.prixUnitaireHTVA : null;
         const row: AdminRow = {
           id: articleProductId(item.categoryId, item.article, item.reference, ids),
           categoryId: item.categoryId,
           categoryTitle: item.categoryTitle,
-          format: sibling?.format ?? "standard_note",
+          format: categoryFormat,
           article: item.article,
           label: `${item.article} — ${item.reference}`,
           reference: item.reference,
@@ -1501,15 +1535,41 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       <div className="mt-8">
         {area === "pose" ? (
           <>
-          <PdfLayoutAdmin
-            documentId="pose"
-            zones={pages.pdfDocuments.pose}
-            onChange={(pose) => {
-              setPublished(false);
-              setError(null);
-              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, pose } }));
-            }}
-          />
+          <p className="text-sm">
+            <a href="/pose" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
+              Voir la page Pose
+            </a>
+          </p>
+          <section className="mt-4 rounded-xl border border-sand-300 bg-white p-4">
+            <h2 className="font-display text-xl font-semibold text-forest-dark">Haut de la page Pose</h2>
+            <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="pose-hero-title">
+              Titre
+              <input
+                id="pose-hero-title"
+                value={pages.posePage.heroTitle}
+                onChange={(event) => {
+                  setPublished(false);
+                  setError(null);
+                  setPages((current) => ({ ...current, posePage: { ...current.posePage, heroTitle: event.target.value } }));
+                }}
+                className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30"
+              />
+            </label>
+            <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="pose-hero-text">
+              Texte d’introduction
+              <textarea
+                id="pose-hero-text"
+                rows={4}
+                value={pages.posePage.heroText}
+                onChange={(event) => {
+                  setPublished(false);
+                  setError(null);
+                  setPages((current) => ({ ...current, posePage: { ...current.posePage, heroText: event.target.value } }));
+                }}
+                className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30"
+              />
+            </label>
+          </section>
           <div className="mt-8">
           <PageCopyEditor
             intro="Modifiez les cartes de la page Pose et changez leur ordre. Le premier de chaque liste apparaît en premier. Le parcours du devis se règle juste en dessous, étape par étape."
@@ -1530,12 +1590,53 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             onChange={updatePages}
             onMove={movePages}
           />
+          <section className="mt-8 rounded-xl border border-sand-300 bg-white p-4">
+            <h2 className="font-display text-xl font-semibold text-forest-dark">Galerie des réalisations</h2>
+            <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="pose-gallery-title">
+              Titre
+              <input
+                id="pose-gallery-title"
+                value={pages.posePage.galleryTitle}
+                onChange={(event) => {
+                  setPublished(false);
+                  setError(null);
+                  setPages((current) => ({ ...current, posePage: { ...current.posePage, galleryTitle: event.target.value } }));
+                }}
+                className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30"
+              />
+            </label>
+            <label className="mt-3 block text-sm font-medium text-forest-dark" htmlFor="pose-gallery-text">
+              Texte
+              <textarea
+                id="pose-gallery-text"
+                rows={3}
+                value={pages.posePage.galleryText}
+                onChange={(event) => {
+                  setPublished(false);
+                  setError(null);
+                  setPages((current) => ({ ...current, posePage: { ...current.posePage, galleryText: event.target.value } }));
+                }}
+                className="mt-1 w-full rounded-lg border border-sand-300 bg-white px-3 py-2 text-base text-bark focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/30"
+              />
+            </label>
+            <div className="mt-4">
+              <PhotoGalleryEditor
+                galleries={[{ id: "pose::realisations", categoryId: "page-pose", label: "Réalisations", coverIndex: 0, images: [] }]}
+                photos={{ "pose::realisations": photosFor("pose::realisations") }}
+                onAdd={addPhoto}
+                onMove={moveImage}
+                onRemove={removePhoto}
+                onAlt={setPhotoAlt}
+              />
+            </div>
+          </section>
           <div className="mt-8">
             <PoseJourneyAdmin
               journey={pages.poseJourney}
               photosFor={photosFor}
               onAddPhoto={addPhoto}
               onRemovePhoto={removePhoto}
+              onAltPhoto={setPhotoAlt}
               onChange={(poseJourney) => {
                 setPublished(false);
                 setError(null);
@@ -1543,14 +1644,38 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               }}
             />
           </div>
+          <div className="mt-8">
+          <PdfLayoutAdmin
+            documentId="pose"
+            zones={pages.pdfDocuments.pose}
+            onChange={(pose) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, pdfDocuments: { ...current.pdfDocuments, pose } }));
+            }}
+          />
+          </div>
           </div>
           </>
         ) : area === "materiel" ? (
           <MaterielAdmin
             machines={pages.materiel}
             hidden={pages.materielHidden}
+            page={pages.materielPage}
+            groups={pages.materielGroups}
             photosFor={(machineId) => photosFor(materielGalleryId(machineId))}
+            photosForGallery={photosFor}
             onChange={onMaterielChange}
+            onPageChange={(materielPage) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, materielPage }));
+            }}
+            onGroupsChange={(materielGroups) => {
+              setPublished(false);
+              setError(null);
+              setPages((current) => ({ ...current, materielGroups }));
+            }}
             onAddPhoto={addPhoto}
             onMovePhoto={moveImage}
             onRemovePhoto={removePhoto}
@@ -1572,6 +1697,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             photosFor={photosFor}
             onAddPhoto={addPhoto}
             onRemovePhoto={removePhoto}
+            onAltPhoto={setPhotoAlt}
             onClearPhotos={(galleryIds) => {
               setPublished(false);
               setError(null);
@@ -1593,7 +1719,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
           <OutillageAdmin
             title={activeCategory.title}
             categoryId={activeCategory.categoryId}
-            simple={isQuincaillerieCategoryId(activeCategory.categoryId)}
+            simple={usesSimpleArticleAdmin(activeCategory.categoryId, activeCategory.format)}
             rows={baseline.filter(
               (row) => row.categoryId === activeCategory.categoryId && !removedIds.has(row.id),
             )}
@@ -1766,10 +1892,16 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
                 current.filter((entry) => (entry.id ?? pendingOutillageId(entry.article, entry.reference)) !== id),
               );
               if (item) {
-                setProductOrders((current) => ({
-                  ...current,
-                  [item.categoryId]: (current[item.categoryId] ?? []).filter((key) => key !== id),
-                }));
+                setProductOrders((current) => {
+                  const nextKeys = (current[item.categoryId] ?? []).filter((key) => key !== id);
+                  const saved = savedProductOrders[item.categoryId];
+                  if (saved == null && nextKeys.length === 0) {
+                    const next = { ...current };
+                    delete next[item.categoryId];
+                    return next;
+                  }
+                  return { ...current, [item.categoryId]: nextKeys };
+                });
               }
             }}
             onRemoveRow={(row) => {
@@ -1983,7 +2115,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               {pagesDirty && (
                 <li className="rounded-lg bg-white px-3 py-2 text-sm">
                   <p className="font-medium text-forest-dark">Pose et matériel</p>
-                  <p className="text-bark-muted">Noms ou descriptions modifiés</p>
+                  <p className="text-bark-muted">Textes, points, ordre ou galerie modifiés</p>
                 </li>
               )}
               {equestreDirty && (
