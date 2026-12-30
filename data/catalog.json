@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:49:51.220Z",
+  "generatedAt": "2026-12-30T14:51:29.014Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1538,6 +1538,17 @@
           "details": {
             "note": "Cable de jonction doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
             "conditionnement": "Bobine de 50 mètres"
+          }
+        },
+        {
+          "id": "materiel-electrique-interrupteur-interrupteur",
+          "article": "Interrupteur",
+          "reference": "Interrupteur",
+          "label": "Interrupteur — Interrupteur",
+          "prixUnitaireHTVA": 17,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Interrupteur permettant de couper et de rallumer le courant sur une clôture"
           }
         }
       ]

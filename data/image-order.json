@@ -1036,6 +1036,16 @@
         "alt": "Equifil terra 3"
       }
     ],
+    "materiel-electrique::Interrupteur": [
+      {
+        "src": "/images/admin/materiel-electrique-interrupteur/mya96ajrck7b.jpg",
+        "alt": "Interrupteur"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-interrupteur/mya96ak24kgh.jpg",
+        "alt": "Interrupteur 2"
+      }
+    ],
     "materiel-electrique::Œufs renforcés": [
       {
         "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8iepo3nvg.jpg",
@@ -2799,6 +2809,16 @@
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
         "alt": "Equifil terra 3"
+      }
+    ],
+    "materiel-electrique::Interrupteur": [
+      {
+        "src": "/images/admin/materiel-electrique-interrupteur/mya96ajrck7b.jpg",
+        "alt": "Interrupteur"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-interrupteur/mya96ak24kgh.jpg",
+        "alt": "Interrupteur 2"
       }
     ],
     "materiel-electrique::Œufs renforcés": [
