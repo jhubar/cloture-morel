@@ -178,7 +178,57 @@
       "subsections": {
         "couvre-mur-corten": {
           "title": "Réalisation de structures en acier et réparation agricole + TP",
-          "text": "Fabrication de structures en acier en tout genre : \n-Plateaux supports pour pelles dans les zones humides.\n-Fabrication de blindage pour véhicule.\n-Fabrication aménagements étables et enclos pour animaux.\n-Remise en état de remorques.\n-Fabrication de passages canadien ou passages pour véhicule.\n-Réparation matériel et accessoire agricole.\n-Fabrication aménagement bâtiment industriel.\n-Fabrication interfaces / attelages et attaches.\n-Réparation containers et soudure œillets d'arrimage.\n-Conceptions et fabrications de machines et accessoires.\n-Equilibrage de rotors à axe horizontal.\n-Possibilité de faire galvanisé / peindre / métallisé / poudré."
+          "text": "Fabrication de structures en acier en tout genre : \n-Plateaux supports pour pelles dans les zones humides.\n-Fabrication de blindage pour véhicule.\n-Fabrication aménagements étables et enclos pour animaux.\n-Remise en état de remorques.\n-Fabrication de passages canadien ou passages pour véhicule.\n-Réparation matériel et accessoire agricole.\n-Fabrication aménagement bâtiment industriel.\n-Fabrication interfaces / attelages et attaches.\n-Réparation containers et soudure œillets d'arrimage.\n-Conceptions et fabrications de machines et accessoires.\n-Equilibrage de rotors à axe horizontal.\n-Possibilité de faire galvanisé / peindre / métallisé / poudré.",
+          "items": [
+            {
+              "name": "Plateaux supports pour pelles dans les zones humides.",
+              "detail": ""
+            },
+            {
+              "name": "Fabrication de blindage pour véhicule.",
+              "detail": ""
+            },
+            {
+              "name": "Fabrication aménagements étables et enclos pour animaux.",
+              "detail": ""
+            },
+            {
+              "name": "Remise en état de remorques.",
+              "detail": ""
+            },
+            {
+              "name": "Fabrication de passages canadien ou passages pour véhicule.",
+              "detail": ""
+            },
+            {
+              "name": "Réparation matériel et accessoire agricole.",
+              "detail": ""
+            },
+            {
+              "name": "Fabrication aménagement bâtiment industriel.",
+              "detail": ""
+            },
+            {
+              "name": "Fabrication interfaces / attelages et attaches.",
+              "detail": ""
+            },
+            {
+              "name": "Réparation containers et soudure œillets d'arrimage.",
+              "detail": ""
+            },
+            {
+              "name": "Conceptions et fabrications de machines et accessoires.",
+              "detail": ""
+            },
+            {
+              "name": "Equilibrage de rotors à axe horizontal.",
+              "detail": ""
+            },
+            {
+              "name": "Possibilité de faire galvanisé / peindre / métallisé / poudré.",
+              "detail": ""
+            }
+          ]
         },
         "bacs-corten": {
           "title": "Ferronnerie artisanale, créations en acier Corten, barbecues et ouvrages métalliques sur mesure",
