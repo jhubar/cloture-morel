@@ -1158,6 +1158,16 @@
         "alt": "Fil galvanisé à l'intérieur"
       }
     ],
+    "materiel-electrique::Fil galvanisé Morel Wire 2,5 mm High Tensile": [
+      {
+        "src": "/images/admin/materiel-electrique-fil-galvanis-morel-wire-2-5-mm-high-tens/myadfsjcwwp9.jpg",
+        "alt": "Par bobine ou par palette complète"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-galvanis-morel-wire-2-5-mm-high-tens/myadfsn86h2s.jpg",
+        "alt": "Clôture en grillage + 2 x 2 rangées électriques en fil Morel Wire 2,5 mm High tensile"
+      }
+    ],
     "materiel-electrique::Interrupteur": [
       {
         "src": "/images/admin/materiel-electrique-interrupteur/mya96ajrck7b.jpg",
@@ -3113,6 +3123,16 @@
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
         "alt": "Fil galvanisé à l'intérieur"
+      }
+    ],
+    "materiel-electrique::Fil galvanisé Morel Wire 2,5 mm High Tensile": [
+      {
+        "src": "/images/admin/materiel-electrique-fil-galvanis-morel-wire-2-5-mm-high-tens/myadfsjcwwp9.jpg",
+        "alt": "Par bobine ou par palette complète"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-galvanis-morel-wire-2-5-mm-high-tens/myadfsn86h2s.jpg",
+        "alt": "Clôture en grillage + 2 x 2 rangées électriques en fil Morel Wire 2,5 mm High tensile"
       }
     ],
     "materiel-electrique::Interrupteur": [

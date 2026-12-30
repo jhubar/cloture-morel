@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:46:16.066Z",
+  "generatedAt": "2026-12-30T16:51:38.126Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1490,6 +1490,18 @@
           "details": {
             "note": "Le meilleur conducteur pour réaliser des clôtures électriques pour chevaux.",
             "conditionnement": "Bobine de 250 mètres"
+          }
+        },
+        {
+          "id": "materiel-electrique-conducteurs-fil-galvanise-morel-wire-2-5-mm-high-tensile",
+          "article": "Conducteurs",
+          "reference": "Fil galvanisé Morel Wire 2,5 mm High Tensile",
+          "label": "Conducteurs — Fil galvanisé Morel Wire 2,5 mm High Tensile",
+          "prixUnitaireHTVA": 105,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Fil galvanisé haute résistance en 2,5 mm par bobine de 25 kg",
+            "conditionnement": "Par bobine de 625 mètres"
           }
         },
         {
