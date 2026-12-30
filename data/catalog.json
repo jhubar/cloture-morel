@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:20:52.496Z",
+  "generatedAt": "2026-12-30T14:26:30.307Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1490,6 +1490,18 @@
           "details": {
             "note": "Le meilleur conducteur pour réaliser des clôtures électriques pour chevaux.",
             "conditionnement": "Bobine de 250 mètres"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-courts-a-vis",
+          "article": "Isolateurs",
+          "reference": "Courts à vis",
+          "label": "Isolateurs — Courts à vis",
+          "prixUnitaireHTVA": 75,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Isolateurs à noyaux métalliques qui se vissent directement dans les poteaux en bois",
+            "conditionnement": "1 seau de 250 isolateurs"
           }
         }
       ]

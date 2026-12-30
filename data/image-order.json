@@ -988,6 +988,16 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel-electrique::Courts à vis": [
+      {
+        "src": "/images/admin/materiel-electrique-courts-vis/mya89s0f5irn.jpg",
+        "alt": "Isolateurs courts XDI 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-courts-vis/mya89s0mpxs1.jpg",
+        "alt": "Isolateurs courts XDI"
+      }
+    ],
     "materiel-electrique::Fil EquiFil Terra": [
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
@@ -2703,6 +2713,16 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel-electrique::Courts à vis": [
+      {
+        "src": "/images/admin/materiel-electrique-courts-vis/mya89s0f5irn.jpg",
+        "alt": "Isolateurs courts XDI 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-courts-vis/mya89s0mpxs1.jpg",
+        "alt": "Isolateurs courts XDI"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
