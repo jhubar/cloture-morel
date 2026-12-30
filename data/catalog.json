@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:43:45.568Z",
+  "generatedAt": "2026-12-30T16:46:16.066Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1493,6 +1493,18 @@
           }
         },
         {
+          "id": "materiel-electrique-conducteurs-cordons-elastiques",
+          "article": "Conducteurs",
+          "reference": "Cordons élastiques",
+          "label": "Conducteurs — Cordons élastiques",
+          "prixUnitaireHTVA": 120,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Permet de réaliser des barrières électriques en accouplant une poignée + connecteur + isolateurs ancrage",
+            "conditionnement": "Par bobine de 50 mètres"
+          }
+        },
+        {
           "id": "materiel-electrique-isolateurs-courts-a-vis",
           "article": "Isolateurs",
           "reference": "Courts à vis",
@@ -1502,18 +1514,6 @@
           "details": {
             "note": "Isolateurs à noyaux métalliques qui se vissent directement dans les poteaux en bois",
             "conditionnement": "1 seau de 250 isolateurs"
-          }
-        },
-        {
-          "id": "materiel-electrique-isolateurs-de-coins-oeufs-renforces",
-          "article": "Isolateurs",
-          "reference": "Œufs renforcés",
-          "label": "Isolateurs — Œufs renforcés",
-          "prixUnitaireHTVA": 160,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Œufs utilisés dans les départs / arrivées ou encore les coins rentrants de clôtures.",
-            "conditionnement": "1 seau de 100 pièces"
           }
         },
         {
@@ -1529,6 +1529,42 @@
           }
         },
         {
+          "id": "materiel-electrique-isolateurs-ancrage-3-directions",
+          "article": "Isolateurs",
+          "reference": "Ancrage 3 directions",
+          "label": "Isolateurs — Ancrage 3 directions",
+          "prixUnitaireHTVA": 13.5,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Isolateurs à placer au niveau des barrières électriques (cordons, ressorts,...)",
+            "conditionnement": "Par carton de 4 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-de-coins-oeufs-renforces",
+          "article": "Isolateurs",
+          "reference": "Œufs renforcés",
+          "label": "Isolateurs — Œufs renforcés",
+          "prixUnitaireHTVA": 160,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Œufs utilisés dans les départs / arrivées ou encore les coins rentrants de clôtures.",
+            "conditionnement": "1 seau de 100 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-de-coins-oeufs-crochets",
+          "article": "Isolateurs",
+          "reference": "Œufs crochets",
+          "label": "Isolateurs — Œufs crochets",
+          "prixUnitaireHTVA": 12.3,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Œufs crochets permettant les départs / arrivées ou encore les coins rentrants de clôtures",
+            "conditionnement": "Par 4 pièces"
+          }
+        },
+        {
           "id": "materiel-electrique-cable-de-terre-doublement-isole-pour-mettre-dans-le-sol",
           "article": "Câble de terre",
           "reference": "Doublement isolé pouvant être mis dans le sol",
@@ -1540,18 +1576,6 @@
             "conditionnement": "Bobine de 50 mètres"
           },
           "photoKey": "Doublement isolé pour mettre dans le sol"
-        },
-        {
-          "id": "materiel-electrique-interrupteur-interrupteur",
-          "article": "Interrupteur",
-          "reference": "",
-          "label": "Interrupteur",
-          "prixUnitaireHTVA": 17,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Interrupteur permettant de couper et de rallumer le courant sur une clôture"
-          },
-          "photoKey": "Interrupteur"
         },
         {
           "id": "materiel-electrique-cable-de-terre-souple-pour-les-liaisons-aeriennes",
@@ -1578,16 +1602,40 @@
           }
         },
         {
-          "id": "materiel-electrique-isolateurs-ancrage-3-directions",
-          "article": "Isolateurs",
-          "reference": "Ancrage 3 directions",
-          "label": "Isolateurs — Ancrage 3 directions",
-          "prixUnitaireHTVA": 13.5,
+          "id": "materiel-electrique-connecteurs-cables-isoles",
+          "article": "Connecteurs",
+          "reference": "Câbles isolés",
+          "label": "Connecteurs — Câbles isolés",
+          "prixUnitaireHTVA": 26.5,
           "disponibilite": "En stock",
           "details": {
-            "note": "Isolateurs à placer au niveau des barrières électriques (cordons, ressorts,...)",
-            "conditionnement": "Par carton de 4 pièces"
+            "note": "Permet de relier 2 bobines de câbles isolés ensemble. Ce connecteur \"sous-marin\" peut être mis en terre ou aérien",
+            "conditionnement": "Par 2 pièces"
           }
+        },
+        {
+          "id": "materiel-electrique-connecteurs-boulons-d-assemblage",
+          "article": "Connecteurs",
+          "reference": "Boulons d'assemblage",
+          "label": "Connecteurs — Boulons d'assemblage",
+          "prixUnitaireHTVA": 137,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Boulons d'assemblage permettant la bonne connexion électrique entre les différents fils évitant toutes connexions précaires.",
+            "conditionnement": "Par boite de 100 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-interrupteur-interrupteur",
+          "article": "Interrupteur",
+          "reference": "",
+          "label": "Interrupteur",
+          "prixUnitaireHTVA": 17,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Interrupteur permettant de couper et de rallumer le courant sur une clôture"
+          },
+          "photoKey": "Interrupteur"
         },
         {
           "id": "materiel-electrique-poignees-bi-matiere-isolees",
@@ -1613,30 +1661,6 @@
           }
         },
         {
-          "id": "materiel-electrique-connecteurs-cables-isoles",
-          "article": "Connecteurs",
-          "reference": "Câbles isolés",
-          "label": "Connecteurs — Câbles isolés",
-          "prixUnitaireHTVA": 26.5,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Permet de relier 2 bobines de câbles isolés ensemble. Ce connecteur \"sous-marin\" peut être mis en terre ou aérien",
-            "conditionnement": "Par 2 pièces"
-          }
-        },
-        {
-          "id": "materiel-electrique-conducteurs-cordons-elastiques",
-          "article": "Conducteurs",
-          "reference": "Cordons élastiques",
-          "label": "Conducteurs — Cordons élastiques",
-          "prixUnitaireHTVA": 120,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Permet de réaliser des barrières électriques en accouplant une poignée + connecteur + isolateurs ancrage",
-            "conditionnement": "Par bobine de 50 mètres"
-          }
-        },
-        {
           "id": "materiel-electrique-devidoir-derouleur-de-bobines-de-fils-electriques",
           "article": "Dévidoir",
           "reference": "Dérouleur de bobines de fils électriques",
@@ -1645,18 +1669,6 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Facilite le déroulage de tous types de fils et conducteurs. Le dévidoir peut être enfoncé dans le sol"
-          }
-        },
-        {
-          "id": "materiel-electrique-connecteurs-boulons-d-assemblage",
-          "article": "Connecteurs",
-          "reference": "Boulons d'assemblage",
-          "label": "Connecteurs — Boulons d'assemblage",
-          "prixUnitaireHTVA": 137,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Boulons d'assemblage permettant la bonne connexion électrique entre les différents fils évitant toutes connexions précaires.",
-            "conditionnement": "Par boite de 100 pièces"
           }
         },
         {
@@ -1690,18 +1702,6 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Electrificateurs sur secteur, sur batterie, solaire, solaire avec batterie,..."
-          }
-        },
-        {
-          "id": "materiel-electrique-isolateurs-de-coins-oeufs-crochets",
-          "article": "Isolateurs",
-          "reference": "Œufs crochets",
-          "label": "Isolateurs — Œufs crochets",
-          "prixUnitaireHTVA": 12.3,
-          "disponibilite": "En stock",
-          "details": {
-            "note": "Œufs crochets permettant les départs / arrivées ou encore les coins rentrants de clôtures",
-            "conditionnement": "Par 4 pièces"
           }
         }
       ]
