@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:58:42.801Z",
+  "generatedAt": "2026-12-30T15:23:28.133Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1563,6 +1563,18 @@
           "details": {
             "note": "Câble souple en 2,5 mm haute conductivité isolé permettant les liaisons aériennes",
             "conditionnement": "Bobine de 25 mètres"
+          }
+        },
+        {
+          "id": "materiel-electrique-connecteurs-cordons",
+          "article": "Connecteurs",
+          "reference": "Cordons",
+          "label": "Connecteurs — Cordons",
+          "prixUnitaireHTVA": 52,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Connecteurs Inox pour cordons pouvant servir à la liaison de deux bobines ou à réaliser une fixation",
+            "conditionnement": "1 boîte de 25 pièces"
           }
         }
       ]

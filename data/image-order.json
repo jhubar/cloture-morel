@@ -988,6 +988,20 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel-electrique::Cordons": [
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaa1q6jswhe.jpg",
+        "alt": "Liaison de deux cordons ensemble"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaa1q6daixs.jpg",
+        "alt": "Boites de connecteurs"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaaao7jcy83.jpg",
+        "alt": "Connecteur pour attacher cordons à un œufs ou encore à une poignée"
+      }
+    ],
     "materiel-electrique::Courts à vis": [
       {
         "src": "/images/admin/materiel-electrique-courts-vis/mya89s0mpxs1.jpg",
@@ -2779,6 +2793,20 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel-electrique::Cordons": [
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaa1q6jswhe.jpg",
+        "alt": "Liaison de deux cordons ensemble"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaa1q6daixs.jpg",
+        "alt": "Boites de connecteurs"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons/myaaao7jcy83.jpg",
+        "alt": "Connecteur pour attacher cordons à un œufs ou encore à une poignée"
       }
     ],
     "materiel-electrique::Courts à vis": [
