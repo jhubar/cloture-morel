@@ -1112,6 +1112,28 @@
         "alt": "Dévidoir"
       }
     ],
+    "materiel-electrique::Electrificateurs en tout genre": [
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoe8tupc.jpg",
+        "alt": "Electrificateur sur secteur 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoeamw7z.jpg",
+        "alt": "Electrificateur solaire avec batterie"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoe7q5il.jpg",
+        "alt": "Electrificateur sur secteur 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoeb92vf.jpg",
+        "alt": "Electrificateur sur batterie"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoedrf93.jpg",
+        "alt": "Electrificateur solaire avec batterie 2"
+      }
+    ],
     "materiel-electrique::Ensemble ressort galvanisé tendeur": [
       {
         "src": "/images/admin/materiel-electrique-ensemble-ressort-galvanis-tendeur/myactb9owuzb.jpg",
@@ -3035,6 +3057,28 @@
       {
         "src": "/images/admin/materiel-electrique-d-rouleur-de-bobines-de-fils/myabr7vn7rbf.jpg",
         "alt": "Dévidoir"
+      }
+    ],
+    "materiel-electrique::Electrificateurs en tout genre": [
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoe8tupc.jpg",
+        "alt": "Electrificateur sur secteur 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoeamw7z.jpg",
+        "alt": "Electrificateur solaire avec batterie"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoe7q5il.jpg",
+        "alt": "Electrificateur sur secteur 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoeb92vf.jpg",
+        "alt": "Electrificateur sur batterie"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-electrificateurs-en-tout-genre/myacwoedrf93.jpg",
+        "alt": "Electrificateur solaire avec batterie 2"
       }
     ],
     "materiel-electrique::Ensemble ressort galvanisé tendeur": [

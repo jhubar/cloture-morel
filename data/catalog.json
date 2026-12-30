@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:33:52.558Z",
+  "generatedAt": "2026-12-30T16:37:20.886Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1679,6 +1679,17 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Ensemble tendeur avec œuf crochet composé d'un ressort permettant au conducteur de rester toujours sous tension"
+          }
+        },
+        {
+          "id": "materiel-electrique-electrificateurs-electrificateurs-en-tout-genre",
+          "article": "Electrificateurs",
+          "reference": "Electrificateurs en tout genre",
+          "label": "Electrificateurs — Electrificateurs en tout genre",
+          "prixUnitaireHTVA": "Sur demande",
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Electrificateurs sur secteur, sur batterie, solaire, solaire avec batterie,..."
           }
         }
       ]
