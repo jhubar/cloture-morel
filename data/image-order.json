@@ -988,6 +988,20 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel-electrique::Ancrage 3 directions": [
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
+        "alt": "Isolateurs ancrage placé au niveau d'une barrière électrique comme départ et fin"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
+        "alt": "Isolateurs ancrage"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
+        "alt": "Isolateurs ancrage 2"
+      }
+    ],
     "materiel-electrique::Cordons": [
       {
         "src": "/images/admin/materiel-electrique-cordons/myaa1q6jswhe.jpg",
@@ -2809,6 +2823,20 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel-electrique::Ancrage 3 directions": [
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
+        "alt": "Isolateurs ancrage placé au niveau d'une barrière électrique comme départ et fin"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
+        "alt": "Isolateurs ancrage"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
+        "alt": "Isolateurs ancrage 2"
       }
     ],
     "materiel-electrique::Cordons": [

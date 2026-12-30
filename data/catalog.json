@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T15:31:39.119Z",
+  "generatedAt": "2026-12-30T15:41:25.320Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1575,6 +1575,18 @@
           "details": {
             "note": "Connecteurs Inox pour cordons pouvant servir à la liaison de deux bobines ou à réaliser une fixation",
             "conditionnement": "1 boîte de 25 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-ancrage-3-directions",
+          "article": "Isolateurs",
+          "reference": "Ancrage 3 directions",
+          "label": "Isolateurs — Ancrage 3 directions",
+          "prixUnitaireHTVA": 13.5,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Isolateurs à placer au niveau des barrières électriques (cordons, ressorts,...)",
+            "conditionnement": "Par carton de 4 pièces"
           }
         }
       ]
