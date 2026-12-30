@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:27:40.375Z",
+  "generatedAt": "2026-12-30T17:31:08.736Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1728,7 +1728,8 @@
       "format": "outillage",
       "dualPricing": false,
       "notes": [
-        "Abris et boxes pour animaux."
+        "Nous concevons et réalisons des abris et boxes pour animaux entièrement sur mesure, adaptés à vos besoins et à votre terrain.",
+        "Nous prenons en charge votre projet de A à Z : préparation et terrassement du terrain, réalisation des structures, montage des abris ainsi que tous les travaux de ferronnerie (portes, portillons, barrières et autres aménagements métalliques)."
       ],
       "products": [
         {
