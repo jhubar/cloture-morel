@@ -143,18 +143,6 @@
     "atelier": {
       "items": [
         {
-          "name": "Table de découpe CNC plasma et oxycoupage 6 x 2 mètres",
-          "detail": "Découpe de tous types de tôles jusque 25 cm d'épaisseur"
-        },
-        {
-          "name": "Plieuse industrielle de 4 mètres",
-          "detail": "Pliages de tôles jusque 8 mm"
-        },
-        {
-          "name": "Table de soudure de 6 x 1,5 mètres",
-          "detail": "Soudure MIG/MAG et assemblages sur mesure"
-        },
-        {
           "name": "Ouvrage en corten",
           "detail": "Bacs, couvres murs, barbecues, planchas, ..."
         },
