@@ -1016,6 +1016,16 @@
         "alt": "Poignées 1"
       }
     ],
+    "materiel-electrique::Boulons d'assemblage": [
+      {
+        "src": "/images/admin/materiel-electrique-boulons-d-assemblage/myabxfwqrbed.jpg",
+        "alt": "Connexion sécurisée"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-boulons-d-assemblage/myabxfx0nut6.jpg",
+        "alt": "Aucun parasite sur les liaisons"
+      }
+    ],
     "materiel-electrique::Cordons": [
       {
         "src": "/images/admin/materiel-electrique-cordons/myaa1q6jswhe.jpg",
@@ -2897,6 +2907,16 @@
       {
         "src": "/images/admin/materiel-electrique-bi-mati-re/myab17dmdf0d.jpg",
         "alt": "Poignées 1"
+      }
+    ],
+    "materiel-electrique::Boulons d'assemblage": [
+      {
+        "src": "/images/admin/materiel-electrique-boulons-d-assemblage/myabxfwqrbed.jpg",
+        "alt": "Connexion sécurisée"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-boulons-d-assemblage/myabxfx0nut6.jpg",
+        "alt": "Aucun parasite sur les liaisons"
       }
     ],
     "materiel-electrique::Cordons": [

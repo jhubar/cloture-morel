@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:04:17.793Z",
+  "generatedAt": "2026-12-30T16:08:57.398Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1645,6 +1645,18 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Facilite le déroulage de tous types de fils et conducteurs. Le dévidoir peut être enfoncé dans le sol"
+          }
+        },
+        {
+          "id": "materiel-electrique-connecteurs-boulons-d-assemblage",
+          "article": "Connecteurs",
+          "reference": "Boulons d'assemblage",
+          "label": "Connecteurs — Boulons d'assemblage",
+          "prixUnitaireHTVA": 137,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Boulons d'assemblage permettant la bonne connexion électrique entre les différents fils évitant toutes connexions précaires.",
+            "conditionnement": "Par boite de 100 pièces"
           }
         }
       ]
