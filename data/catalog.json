@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:26:30.307Z",
+  "generatedAt": "2026-12-30T14:33:47.963Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1502,6 +1502,18 @@
           "details": {
             "note": "Isolateurs à noyaux métalliques qui se vissent directement dans les poteaux en bois",
             "conditionnement": "1 seau de 250 isolateurs"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-de-coins-oeufs-renforces",
+          "article": "Isolateurs de coins",
+          "reference": "Œufs renforcés",
+          "label": "Isolateurs de coins — Œufs renforcés",
+          "prixUnitaireHTVA": 160,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Œufs utilisés dans les départs / arrivées ou encore les coins rentrants de clôtures.",
+            "conditionnement": "1 seau de 100 pièces"
           }
         }
       ]

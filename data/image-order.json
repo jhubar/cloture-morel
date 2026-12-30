@@ -1012,6 +1012,20 @@
         "alt": "Equifil terra 3"
       }
     ],
+    "materiel-electrique::Œufs renforcés": [
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8iepo3nvg.jpg",
+        "alt": "Oeufs placés dans coins avec fil high tensile"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8ieqbbjir.jpg",
+        "alt": "Oeufs placés en départ de clôture"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8ieqzkhix.jpg",
+        "alt": "Oeufs placés avec barbelés high tensile"
+      }
+    ],
     "materiel::atelier-bacs-corten": [
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
@@ -2737,6 +2751,20 @@
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
         "alt": "Equifil terra 3"
+      }
+    ],
+    "materiel-electrique::Œufs renforcés": [
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8iepo3nvg.jpg",
+        "alt": "Oeufs placés dans coins avec fil high tensile"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8ieqbbjir.jpg",
+        "alt": "Oeufs placés en départ de clôture"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8ieqzkhix.jpg",
+        "alt": "Oeufs placés avec barbelés high tensile"
       }
     ],
     "materiel::atelier": [
