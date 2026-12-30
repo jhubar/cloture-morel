@@ -1008,6 +1008,20 @@
         "alt": "Isolateurs à distance 10 cm XDI"
       }
     ],
+    "materiel-electrique::Doublement isolé pour mettre dans le sol": [
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
+        "alt": "Câble de terre doublement isolé 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya94765py5d.jpg",
+        "alt": "Câble de terre doublement isolé 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
+        "alt": "Câble de terre doublement isolé 3"
+      }
+    ],
     "materiel-electrique::Fil EquiFil Terra": [
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
@@ -2757,6 +2771,20 @@
       {
         "src": "/images/admin/materiel-electrique-distants-de-10-cm-vis/mya8pkqyj7q4.jpg",
         "alt": "Isolateurs à distance 10 cm XDI"
+      }
+    ],
+    "materiel-electrique::Doublement isolé pour mettre dans le sol": [
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
+        "alt": "Câble de terre doublement isolé 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya94765py5d.jpg",
+        "alt": "Câble de terre doublement isolé 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
+        "alt": "Câble de terre doublement isolé 3"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [

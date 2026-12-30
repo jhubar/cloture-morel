@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:38:28.101Z",
+  "generatedAt": "2026-12-30T14:49:51.220Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1526,6 +1526,18 @@
           "details": {
             "note": "Isolateurs à noyaux métalliques distants de 10 cm qui se vissent directement dans les poteaux en bois",
             "conditionnement": "1 seau de 100"
+          }
+        },
+        {
+          "id": "materiel-electrique-cable-de-terre-doublement-isole-pour-mettre-dans-le-sol",
+          "article": "Câble de terre",
+          "reference": "Doublement isolé pour mettre dans le sol",
+          "label": "Câble de terre — Doublement isolé pour mettre dans le sol",
+          "prixUnitaireHTVA": 80,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Cable de jonction doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
+            "conditionnement": "Bobine de 50 mètres"
           }
         }
       ]
