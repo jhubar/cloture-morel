@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T13:04:32.021Z",
+  "generatedAt": "2026-12-30T14:20:52.496Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1479,7 +1479,20 @@
       "notes": [
         "Matériel électrique pour vos clôtures et installations."
       ],
-      "products": []
+      "products": [
+        {
+          "id": "materiel-electrique-conducteurs-fil-equifil-terra",
+          "article": "Conducteurs",
+          "reference": "Fil EquiFil Terra",
+          "label": "Conducteurs — Fil EquiFil Terra",
+          "prixUnitaireHTVA": 270,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Le meilleur conducteur pour réaliser des clôtures électriques pour chevaux.",
+            "conditionnement": "Bobine de 250 mètres"
+          }
+        }
+      ]
     },
     {
       "id": "abris-et-boxes",

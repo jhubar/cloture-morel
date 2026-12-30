@@ -988,6 +988,20 @@
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
       }
     ],
+    "materiel-electrique::Fil EquiFil Terra": [
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
+        "alt": "Equifil terra"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8286j7xf9.jpg",
+        "alt": "Equifil terra 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
+        "alt": "Equifil terra 3"
+      }
+    ],
     "materiel::atelier-bacs-corten": [
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my8ple6jrb67.jpg",
@@ -2689,6 +2703,20 @@
       {
         "src": "/images/admin/grillage-a-mailles-progressives-8-80-15/mxz0erdw4mu9.jpg",
         "alt": "Gripples T-clip comme départ et arrivée pour les grillages"
+      }
+    ],
+    "materiel-electrique::Fil EquiFil Terra": [
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
+        "alt": "Equifil terra"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8286j7xf9.jpg",
+        "alt": "Equifil terra 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
+        "alt": "Equifil terra 3"
       }
     ],
     "materiel::atelier": [
