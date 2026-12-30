@@ -1010,20 +1010,20 @@
     ],
     "materiel-electrique::Doublement isolé pour mettre dans le sol": [
       {
-        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
-        "alt": "Câble de terre doublement isolé 2"
-      },
-      {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya94765py5d.jpg",
         "alt": "Câble de terre doublement isolé 1"
       },
       {
-        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
-        "alt": "Raccord à l'électrification+"
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
+        "alt": "Câble de terre doublement isolé 2"
       },
       {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9swle75v9.jpg",
         "alt": "Mise en place d'un câble souterrain pour alimenter la clôture en électricité"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
+        "alt": "Raccord à l'électrification+"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
@@ -2803,20 +2803,20 @@
     ],
     "materiel-electrique::Doublement isolé pour mettre dans le sol": [
       {
-        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
-        "alt": "Câble de terre doublement isolé 2"
-      },
-      {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya94765py5d.jpg",
         "alt": "Câble de terre doublement isolé 1"
       },
       {
-        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
-        "alt": "Raccord à l'électrification+"
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya947612trw.jpg",
+        "alt": "Câble de terre doublement isolé 2"
       },
       {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9swle75v9.jpg",
         "alt": "Mise en place d'un câble souterrain pour alimenter la clôture en électricité"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
+        "alt": "Raccord à l'électrification+"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
