@@ -1044,6 +1044,12 @@
         "alt": "Boite d'isolateurs"
       }
     ],
+    "materiel-electrique::Câbles isolés": [
+      {
+        "src": "/images/admin/materiel-electrique-c-bles-isol-s/myabhgygm934.jpg",
+        "alt": "Connecteur de câbles"
+      }
+    ],
     "materiel-electrique::Distants de 10 cm à vis": [
       {
         "src": "/images/admin/materiel-electrique-distants-de-10-cm-vis/mya8pkqyj7q4.jpg",
@@ -2903,6 +2909,12 @@
       {
         "src": "/images/admin/materiel-electrique-courts-vis/myaahld5n0fw.jpg",
         "alt": "Boite d'isolateurs"
+      }
+    ],
+    "materiel-electrique::Câbles isolés": [
+      {
+        "src": "/images/admin/materiel-electrique-c-bles-isol-s/myabhgygm934.jpg",
+        "alt": "Connecteur de câbles"
       }
     ],
     "materiel-electrique::Distants de 10 cm à vis": [

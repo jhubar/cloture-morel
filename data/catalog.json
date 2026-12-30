@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T15:53:40.204Z",
+  "generatedAt": "2026-12-30T15:56:15.653Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1610,6 +1610,18 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Embout pour visseuse afin de pouvoir visser les isolateurs à vis dans le bois"
+          }
+        },
+        {
+          "id": "materiel-electrique-connecteurs-cables-isoles",
+          "article": "Connecteurs",
+          "reference": "Câbles isolés",
+          "label": "Connecteurs — Câbles isolés",
+          "prixUnitaireHTVA": 26.5,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Permet de relier 2 bobines de câbles isolés ensemble. Ce connecteur \"sous-marin\" peut être mis en terre ou aérien",
+            "conditionnement": "Par 2 pièces"
           }
         }
       ]
