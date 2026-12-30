@@ -1218,6 +1218,16 @@
         "alt": "Embout unniversel pour isolateurs"
       }
     ],
+    "materiel-electrique::Œufs crochets": [
+      {
+        "src": "/images/admin/materiel-electrique-ufs-crochets/myad2sbnhp4e.jpg",
+        "alt": "Œuf dans coins rentrant"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-crochets/myad2sc6bgyp.jpg",
+        "alt": "Œuf dans départ / arrivée ligne électrique"
+      }
+    ],
     "materiel-electrique::Œufs renforcés": [
       {
         "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8iepo3nvg.jpg",
@@ -3163,6 +3173,16 @@
       {
         "src": "/images/admin/materiel-electrique-universel-pour-les-isolateurs-vis/myabe8z0c4cq.jpg",
         "alt": "Embout unniversel pour isolateurs"
+      }
+    ],
+    "materiel-electrique::Œufs crochets": [
+      {
+        "src": "/images/admin/materiel-electrique-ufs-crochets/myad2sbnhp4e.jpg",
+        "alt": "Œuf dans coins rentrant"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ufs-crochets/myad2sc6bgyp.jpg",
+        "alt": "Œuf dans départ / arrivée ligne électrique"
       }
     ],
     "materiel-electrique::Œufs renforcés": [

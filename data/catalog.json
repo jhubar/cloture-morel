@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:37:20.886Z",
+  "generatedAt": "2026-12-30T16:41:20.757Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1690,6 +1690,18 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Electrificateurs sur secteur, sur batterie, solaire, solaire avec batterie,..."
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-de-coins-oeufs-crochets",
+          "article": "Isolateurs de coins",
+          "reference": "Œufs crochets",
+          "label": "Isolateurs de coins — Œufs crochets",
+          "prixUnitaireHTVA": 12.3,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Œufs crochets permettant les départs / arrivées ou encore les coins rentrants de clôtures",
+            "conditionnement": "Par 4 pièces"
           }
         }
       ]
