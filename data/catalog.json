@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:41:20.757Z",
+  "generatedAt": "2026-12-30T16:43:45.568Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1506,9 +1506,9 @@
         },
         {
           "id": "materiel-electrique-isolateurs-de-coins-oeufs-renforces",
-          "article": "Isolateurs de coins",
+          "article": "Isolateurs",
           "reference": "Œufs renforcés",
-          "label": "Isolateurs de coins — Œufs renforcés",
+          "label": "Isolateurs — Œufs renforcés",
           "prixUnitaireHTVA": 160,
           "disponibilite": "En stock",
           "details": {
@@ -1694,9 +1694,9 @@
         },
         {
           "id": "materiel-electrique-isolateurs-de-coins-oeufs-crochets",
-          "article": "Isolateurs de coins",
+          "article": "Isolateurs",
           "reference": "Œufs crochets",
-          "label": "Isolateurs de coins — Œufs crochets",
+          "label": "Isolateurs — Œufs crochets",
           "prixUnitaireHTVA": 12.3,
           "disponibilite": "En stock",
           "details": {
