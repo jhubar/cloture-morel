@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T15:43:36.061Z",
+  "generatedAt": "2026-12-30T15:53:40.204Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1599,6 +1599,17 @@
           "details": {
             "note": "Poignées électriques permettant de réaliser des barrières",
             "conditionnement": "Par 4 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-embout-de-vissage-universel-pour-les-isolateurs-a-vis",
+          "article": "Embout de vissage",
+          "reference": "Universel pour les isolateurs à vis",
+          "label": "Embout de vissage — Universel pour les isolateurs à vis",
+          "prixUnitaireHTVA": 8,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Embout pour visseuse afin de pouvoir visser les isolateurs à vis dans le bois"
           }
         }
       ]
