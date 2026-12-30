@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:08:57.398Z",
+  "generatedAt": "2026-12-30T16:23:42.785Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1657,6 +1657,17 @@
           "details": {
             "note": "Boulons d'assemblage permettant la bonne connexion électrique entre les différents fils évitant toutes connexions précaires.",
             "conditionnement": "Par boite de 100 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-pitons-pitons-a-visser",
+          "article": "Pitons",
+          "reference": "Pitons à visser",
+          "label": "Pitons — Pitons à visser",
+          "prixUnitaireHTVA": 3.2,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Pitons 168 mm diamètre 12 mm facilitant les départs/arrivées/coins de clôtures afin de démarrer une ligne électrique"
           }
         }
       ]

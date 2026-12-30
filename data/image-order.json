@@ -1140,6 +1140,32 @@
         "alt": "Interrupteur fixé sur poteaux en robiniers faux acacia"
       }
     ],
+    "materiel-electrique::Pitons à visser": [
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace624e685.jpg",
+        "alt": "Piton M12 168 mm"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace637w8g9.jpg",
+        "alt": "Pitons fixés dans un mur en béton"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace64spnzx.jpg",
+        "alt": "Piton mis dans un coin rentrant avec œufs crochets"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace65wmjnj.jpg",
+        "alt": "Piton mis dans un coins sortant avec oeufs crochets"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace68ih2xl.jpg",
+        "alt": "Piton mis en fin de ligne électrique avec oeufs crochet"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace69rwgo9.jpg",
+        "alt": "Piton mis en début de ligne électrique avec ensemble tendeurs/ressort"
+      }
+    ],
     "materiel-electrique::Souple pour les liaisons aériennes": [
       {
         "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eilo5cca.jpg",
@@ -3031,6 +3057,32 @@
       {
         "src": "/images/admin/materiel-electrique-interrupteur/myaba51c6nuj.jpg",
         "alt": "Interrupteur fixé sur poteaux en robiniers faux acacia"
+      }
+    ],
+    "materiel-electrique::Pitons à visser": [
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace624e685.jpg",
+        "alt": "Piton M12 168 mm"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace637w8g9.jpg",
+        "alt": "Pitons fixés dans un mur en béton"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace64spnzx.jpg",
+        "alt": "Piton mis dans un coin rentrant avec œufs crochets"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace65wmjnj.jpg",
+        "alt": "Piton mis dans un coins sortant avec oeufs crochets"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace68ih2xl.jpg",
+        "alt": "Piton mis en fin de ligne électrique avec oeufs crochet"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-pitons-visser/myace69rwgo9.jpg",
+        "alt": "Piton mis en début de ligne électrique avec ensemble tendeurs/ressort"
       }
     ],
     "materiel-electrique::Souple pour les liaisons aériennes": [
