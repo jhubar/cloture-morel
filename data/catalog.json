@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:52:21.677Z",
+  "generatedAt": "2026-12-30T14:52:33.343Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1544,13 +1544,14 @@
         {
           "id": "materiel-electrique-interrupteur-interrupteur",
           "article": "Interrupteur",
-          "reference": "Interrupteur",
-          "label": "Interrupteur — Interrupteur",
+          "reference": "",
+          "label": "Interrupteur",
           "prixUnitaireHTVA": 17,
           "disponibilite": "En stock",
           "details": {
             "note": "Interrupteur permettant de couper et de rallumer le courant sur une clôture"
-          }
+          },
+          "photoKey": "Interrupteur"
         }
       ]
     },
