@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:03:54.109Z",
+  "generatedAt": "2026-12-30T16:04:17.793Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1644,7 +1644,7 @@
           "prixUnitaireHTVA": 120,
           "disponibilite": "En stock",
           "details": {
-            "note": "Facilite le déroulage de tous types de fils et conducteurs"
+            "note": "Facilite le déroulage de tous types de fils et conducteurs. Le dévidoir peut être enfoncé dans le sol"
           }
         }
       ]
