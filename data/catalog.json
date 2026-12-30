@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:33:47.963Z",
+  "generatedAt": "2026-12-30T14:38:28.101Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1514,6 +1514,18 @@
           "details": {
             "note": "Œufs utilisés dans les départs / arrivées ou encore les coins rentrants de clôtures.",
             "conditionnement": "1 seau de 100 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-isolateurs-distants-de-10-cm-a-vis",
+          "article": "Isolateurs",
+          "reference": "Distants de 10 cm à vis",
+          "label": "Isolateurs — Distants de 10 cm à vis",
+          "prixUnitaireHTVA": 60,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Isolateurs à noyaux métalliques distants de 10 cm qui se vissent directement dans les poteaux en bois",
+            "conditionnement": "1 seau de 100"
           }
         }
       ]
