@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:52:33.343Z",
+  "generatedAt": "2026-12-30T14:54:10.441Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1536,7 +1536,7 @@
           "prixUnitaireHTVA": 80,
           "disponibilite": "En stock",
           "details": {
-            "note": "Câble de jonction doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
+            "note": "Câble en 2,5 mm haute conductivité doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
             "conditionnement": "Bobine de 50 mètres"
           },
           "photoKey": "Doublement isolé pour mettre dans le sol"
