@@ -179,7 +179,8 @@
       "/images/admin/materiel-atelier-bacs-corten/my8phhfrlnjs.jpg",
       "/images/admin/materiel-atelier-bacs-corten/my8poo2eui23.jpg",
       "/images/admin/materiel-atelier-bacs-corten/my90lhhqb51j.jpg",
-      "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg"
+      "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg",
+      "/images/admin/materiel-atelier-bacs-corten/mya6xts99dia.jpg"
     ],
     "materiel::autoporteur": [
       "/images/admin/materiel-autoporteur/my7feo88uoys.jpg",
@@ -1007,6 +1008,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg",
         "alt": "Fabrication sur mesure de barrières"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/mya6xts99dia.jpg",
+        "alt": "Portail autoportant télécommandé"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [
@@ -2720,6 +2725,10 @@
       {
         "src": "/images/admin/materiel-atelier-bacs-corten/my90t6o5bvh8.jpg",
         "alt": "Fabrication sur mesure de barrières"
+      },
+      {
+        "src": "/images/admin/materiel-atelier-bacs-corten/mya6xts99dia.jpg",
+        "alt": "Portail autoportant télécommandé"
       }
     ],
     "materiel::atelier-couvre-mur-corten": [

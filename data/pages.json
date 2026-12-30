@@ -232,7 +232,21 @@
         },
         "bacs-corten": {
           "title": "Ferronnerie artisanale, créations en acier Corten, barbecues et ouvrages métalliques sur mesure",
-          "text": "Fabrication sur mesure de bacs en acier Corten pour jardinières, potagers et aménagements extérieurs.\n\nFabrication de couvres mur et couvercles de protection en acier Corten.\n\nFabrication de portails et boites aux lettres en acier Corten. \n\nFabrication de remorques plancha et barbecue en acier Corten.\n\nL'acier corten développe une patine protectrice naturellement, sans traitement. Dimensions, hauteurs et compartiments adaptés à votre projet.\n\nFabrication de portails sur mesure. Automatisé ou non."
+          "text": "Fabrications métalliques sur mesure pour votre aménagement extérieur.",
+          "items": [
+            {
+              "name": "Du sur mesure",
+              "detail": "Nous adaptons votre idée en un projet concret"
+            },
+            {
+              "name": "Ouvrages en acier Corten",
+              "detail": "L'acier corten développe une patine protectrice naturellement, sans traitement. Dimensions, hauteurs et compartiments adaptés à votre projet."
+            },
+            {
+              "name": "Fabrication de portails",
+              "detail": "Automatisation possible"
+            }
+          ]
         },
         "equilibrage-rotors": {
           "title": "Un atelier équipé pour donner vie à vos projets",
