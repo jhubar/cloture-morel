@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T15:41:25.320Z",
+  "generatedAt": "2026-12-30T15:43:36.061Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1587,6 +1587,18 @@
           "details": {
             "note": "Isolateurs à placer au niveau des barrières électriques (cordons, ressorts,...)",
             "conditionnement": "Par carton de 4 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-poignees-bi-matiere-isolees",
+          "article": "Poignées",
+          "reference": "Bi matière isolées",
+          "label": "Poignées — Bi matière isolées",
+          "prixUnitaireHTVA": 15,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Poignées électriques permettant de réaliser des barrières",
+            "conditionnement": "Par 4 pièces"
           }
         }
       ]

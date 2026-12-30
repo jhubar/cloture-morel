@@ -1002,6 +1002,16 @@
         "alt": "Isolateurs ancrage 2"
       }
     ],
+    "materiel-electrique::Bi matière isolées": [
+      {
+        "src": "/images/admin/materiel-electrique-bi-mati-re/myab17dmdf0d.jpg",
+        "alt": "Poignées 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-bi-mati-re/myab17fuwuaz.jpg",
+        "alt": "IMG 7465"
+      }
+    ],
     "materiel-electrique::Cordons": [
       {
         "src": "/images/admin/materiel-electrique-cordons/myaa1q6jswhe.jpg",
@@ -2837,6 +2847,16 @@
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
         "alt": "Isolateurs ancrage 2"
+      }
+    ],
+    "materiel-electrique::Bi matière isolées": [
+      {
+        "src": "/images/admin/materiel-electrique-bi-mati-re/myab17dmdf0d.jpg",
+        "alt": "Poignées 1"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-bi-mati-re/myab17fuwuaz.jpg",
+        "alt": "IMG 7465"
       }
     ],
     "materiel-electrique::Cordons": [
