@@ -1030,6 +1030,16 @@
         "alt": "Connecteur pour attacher cordons à un œufs ou encore à une poignée"
       }
     ],
+    "materiel-electrique::Cordons élastiques": [
+      {
+        "src": "/images/admin/materiel-electrique-cordons-lastiques/myabmxilv9fi.jpg",
+        "alt": "Cordon élastiques pour barrières"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons-lastiques/myabmxmx1lb9.jpg",
+        "alt": "Montage complet d'une barrière électrique avec cordons élastiques"
+      }
+    ],
     "materiel-electrique::Courts à vis": [
       {
         "src": "/images/admin/materiel-electrique-courts-vis/myaaggg15z2a.jpg",
@@ -2895,6 +2905,16 @@
       {
         "src": "/images/admin/materiel-electrique-cordons/myaaao7jcy83.jpg",
         "alt": "Connecteur pour attacher cordons à un œufs ou encore à une poignée"
+      }
+    ],
+    "materiel-electrique::Cordons élastiques": [
+      {
+        "src": "/images/admin/materiel-electrique-cordons-lastiques/myabmxilv9fi.jpg",
+        "alt": "Cordon élastiques pour barrières"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-cordons-lastiques/myabmxmx1lb9.jpg",
+        "alt": "Montage complet d'une barrière électrique avec cordons élastiques"
       }
     ],
     "materiel-electrique::Courts à vis": [

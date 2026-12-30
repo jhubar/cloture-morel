@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T15:56:15.653Z",
+  "generatedAt": "2026-12-30T16:00:39.701Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1622,6 +1622,18 @@
           "details": {
             "note": "Permet de relier 2 bobines de câbles isolés ensemble. Ce connecteur \"sous-marin\" peut être mis en terre ou aérien",
             "conditionnement": "Par 2 pièces"
+          }
+        },
+        {
+          "id": "materiel-electrique-conducteurs-cordons-elastiques",
+          "article": "Conducteurs",
+          "reference": "Cordons élastiques",
+          "label": "Conducteurs — Cordons élastiques",
+          "prixUnitaireHTVA": 120,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Permet de réaliser des barrières électriques en accouplant une poignée + connecteur + isolateurs ancrage",
+            "conditionnement": "Par bobine de 50 mètres"
           }
         }
       ]
