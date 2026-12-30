@@ -1096,6 +1096,12 @@
         "alt": "Raccord à l'électrificateur"
       }
     ],
+    "materiel-electrique::Dérouleur de bobines de fils électriques": [
+      {
+        "src": "/images/admin/materiel-electrique-d-rouleur-de-bobines-de-fils/myabr7vn7rbf.jpg",
+        "alt": "Dévidoir"
+      }
+    ],
     "materiel-electrique::Fil EquiFil Terra": [
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
@@ -2971,6 +2977,12 @@
       {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
         "alt": "Raccord à l'électrificateur"
+      }
+    ],
+    "materiel-electrique::Dérouleur de bobines de fils électriques": [
+      {
+        "src": "/images/admin/materiel-electrique-d-rouleur-de-bobines-de-fils/myabr7vn7rbf.jpg",
+        "alt": "Dévidoir"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
