@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T17:03:12.502Z",
+  "generatedAt": "2026-12-30T17:27:40.375Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1737,7 +1737,7 @@
           "reference": "Sur mesure",
           "label": "Abris — Sur mesure",
           "prixUnitaireHTVA": "Sur demande",
-          "disponibilite": "En stock",
+          "disponibilite": "Sur commande",
           "details": {
             "note": "Réalisation d'abris sur mesure de A-Z"
           }
