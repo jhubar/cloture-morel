@@ -1046,6 +1046,20 @@
         "alt": "Interrupteur 2"
       }
     ],
+    "materiel-electrique::Souple pour les liaisons aériennes": [
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eilo5cca.jpg",
+        "alt": "Câble liaison 1,6 mm"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eimcm5r1.jpg",
+        "alt": "Ligature entre deux nouvelles lignes électriques"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eiminldw.jpg",
+        "alt": "Raccord sur isolateurs à ruban"
+      }
+    ],
     "materiel-electrique::Œufs renforcés": [
       {
         "src": "/images/admin/materiel-electrique-ufs-renforc-s/mya8iepo3nvg.jpg",
@@ -2819,6 +2833,20 @@
       {
         "src": "/images/admin/materiel-electrique-interrupteur/mya96ak24kgh.jpg",
         "alt": "Interrupteur 2"
+      }
+    ],
+    "materiel-electrique::Souple pour les liaisons aériennes": [
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eilo5cca.jpg",
+        "alt": "Câble liaison 1,6 mm"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eimcm5r1.jpg",
+        "alt": "Ligature entre deux nouvelles lignes électriques"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-souple-pour-les-liaisons-a-riennes/mya9eiminldw.jpg",
+        "alt": "Raccord sur isolateurs à ruban"
       }
     ],
     "materiel-electrique::Œufs renforcés": [

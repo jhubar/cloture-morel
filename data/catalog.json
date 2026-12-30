@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:54:10.441Z",
+  "generatedAt": "2026-12-30T14:58:42.801Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1552,6 +1552,18 @@
             "note": "Interrupteur permettant de couper et de rallumer le courant sur une clôture"
           },
           "photoKey": "Interrupteur"
+        },
+        {
+          "id": "materiel-electrique-cable-de-terre-souple-pour-les-liaisons-aeriennes",
+          "article": "Câble de terre",
+          "reference": "Souple pour les liaisons aériennes",
+          "label": "Câble de terre — Souple pour les liaisons aériennes",
+          "prixUnitaireHTVA": 39,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Câble souple en 2,5 mm haute conductivité isolé permettant les liaisons aériennes",
+            "conditionnement": "Bobine de 25 mètres"
+          }
         }
       ]
     },
