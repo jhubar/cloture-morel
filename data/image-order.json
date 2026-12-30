@@ -990,16 +990,16 @@
     ],
     "materiel-electrique::Ancrage 3 directions": [
       {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
+        "alt": "Isolateurs ancrage 2"
+      },
+      {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
         "alt": "Isolateurs ancrage placé au niveau d'une barrière électrique comme départ et fin"
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
         "alt": "Isolateurs ancrage"
-      },
-      {
-        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
-        "alt": "Isolateurs ancrage 2"
       }
     ],
     "materiel-electrique::Bi matière isolées": [
@@ -1009,7 +1009,7 @@
       },
       {
         "src": "/images/admin/materiel-electrique-bi-mati-re/myab17fuwuaz.jpg",
-        "alt": "IMG 7465"
+        "alt": "Barrière électrique réalisée en cordons élastique et poignée"
       }
     ],
     "materiel-electrique::Cordons": [
@@ -2837,16 +2837,16 @@
     ],
     "materiel-electrique::Ancrage 3 directions": [
       {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
+        "alt": "Isolateurs ancrage 2"
+      },
+      {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
         "alt": "Isolateurs ancrage placé au niveau d'une barrière électrique comme départ et fin"
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
         "alt": "Isolateurs ancrage"
-      },
-      {
-        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
-        "alt": "Isolateurs ancrage 2"
       }
     ],
     "materiel-electrique::Bi matière isolées": [
@@ -2856,7 +2856,7 @@
       },
       {
         "src": "/images/admin/materiel-electrique-bi-mati-re/myab17fuwuaz.jpg",
-        "alt": "IMG 7465"
+        "alt": "Barrière électrique réalisée en cordons élastique et poignée"
       }
     ],
     "materiel-electrique::Cordons": [
