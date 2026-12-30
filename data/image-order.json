@@ -1019,7 +1019,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
-        "alt": "Câble de terre doublement isolé 3"
+        "alt": "Raccord à l'électrification+"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9swle75v9.jpg",
+        "alt": "Mise en place d'un câble souterrain pour alimenter la clôture en électricité"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
@@ -1029,11 +1033,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8286j7xf9.jpg",
-        "alt": "Equifil terra 2"
+        "alt": "Excellente visibilité"
       },
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
-        "alt": "Equifil terra 3"
+        "alt": "Fil galvanisé à l'intérieur"
       }
     ],
     "materiel-electrique::Interrupteur": [
@@ -2808,7 +2812,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9476av0ju.jpg",
-        "alt": "Câble de terre doublement isolé 3"
+        "alt": "Raccord à l'électrification+"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-doublement-isol-pour-mettre-dans-le-sol/mya9swle75v9.jpg",
+        "alt": "Mise en place d'un câble souterrain pour alimenter la clôture en électricité"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
@@ -2818,11 +2826,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8286j7xf9.jpg",
-        "alt": "Equifil terra 2"
+        "alt": "Excellente visibilité"
       },
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya829tv9gw0.jpg",
-        "alt": "Equifil terra 3"
+        "alt": "Fil galvanisé à l'intérieur"
       }
     ],
     "materiel-electrique::Interrupteur": [
