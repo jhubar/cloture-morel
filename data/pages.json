@@ -250,7 +250,37 @@
         },
         "equilibrage-rotors": {
           "title": "Un atelier équipé pour donner vie à vos projets",
-          "text": "-Conception 3D et design technique : Maîtrise du logiciel Solidworks pour la conception, la modélisation et la réalisation de plans techniques.\n-Découpe plasma et oxycoupage : Table de découpe grand format de 6 x 2 mètres, permettant la découpe de différentes nuances de métaux, avec une capacité allant jusqu'à 250 mm d'épaisseur dans l'acier.\n-Pliage industriel : Plieuse de 4 mètres permettant le pliage de tôles en acier jusqu'à 8 mm d'épaisseur.\n-Table de soudure grand format : Surface de travail de 6 x 1,5 mètres pour la réalisation d'ensembles métalliques de grande dimension.\n-Manutention industrielle : Plusieurs ponts roulants pour faciliter la manipulation et le déplacement de pièces lourdes et volumineuses.\n-Soudure professionnelle : Postes à souder pouvant atteindre 500 ampères, adaptés aux différents travaux et épaisseurs de métaux.\n-Usinage : Tour à métaux pour les opérations d'usinage, d'ajustage et de finition.\n\nUn équipement polyvalent et complet qui nous permet de répondre à une grande variété de demandes, du travail de précision aux réalisations industrielles de grande envergure, avec une attention particulière portée à la qualité et aux finitions."
+          "text": "Un équipement polyvalent et complet qui nous permet de répondre à une grande variété de demandes, du travail de précision aux réalisations industrielles de grande envergure, avec une attention particulière portée à la qualité et aux finitions.",
+          "items": [
+            {
+              "name": "Conception 3D et design technique",
+              "detail": "Maîtrise du logiciel Solidworks pour la conception, la modélisation et la réalisation de plans techniques"
+            },
+            {
+              "name": "Découpe plasma et oxycoupage",
+              "detail": "Table de découpe grand format de 6 x 2 mètres, permettant la découpe de différentes nuances de métaux, avec une capacité allant jusqu'à 250 mm d'épaisseur dans l'acier"
+            },
+            {
+              "name": "Pliage industriel",
+              "detail": "Plieuse de 4 mètres permettant le pliage de tôles en acier jusqu'à 8 mm d'épaisseur"
+            },
+            {
+              "name": "Table de soudure grand format",
+              "detail": "Surface de travail de 6 x 1,5 mètres pour la réalisation d'ensembles métalliques de grande dimension"
+            },
+            {
+              "name": "Manutention industrielle",
+              "detail": "Plusieurs ponts roulants pour faciliter la manipulation et le déplacement de pièces lourdes et volumineuses"
+            },
+            {
+              "name": "Soudure professionnelle",
+              "detail": "Postes à souder pouvant atteindre 500 ampères, adaptés aux différents travaux et épaisseurs de métaux"
+            },
+            {
+              "name": "Usinage",
+              "detail": "Tour à métaux pour les opérations d'usinage, d'ajustage et de finition"
+            }
+          ]
         }
       },
       "subsectionsOrder": [
