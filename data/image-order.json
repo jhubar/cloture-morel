@@ -991,7 +991,7 @@
     "materiel-electrique::Ancrage 3 directions": [
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
-        "alt": "Isolateurs ancrage 2"
+        "alt": "Isolateurs ancrage 1"
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
@@ -999,7 +999,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
-        "alt": "Isolateurs ancrage"
+        "alt": "Isolateurs ancrage 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myab5pfaxbph.jpg",
+        "alt": "Boite de 4"
       }
     ],
     "materiel-electrique::Bi matière isolées": [
@@ -2838,7 +2842,7 @@
     "materiel-electrique::Ancrage 3 directions": [
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg90ghl.jpg",
-        "alt": "Isolateurs ancrage 2"
+        "alt": "Isolateurs ancrage 1"
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdi3z6fn.jpg",
@@ -2846,7 +2850,11 @@
       },
       {
         "src": "/images/admin/materiel-electrique-ancrage-3-directions/myaaxdg4zdjy.jpg",
-        "alt": "Isolateurs ancrage"
+        "alt": "Isolateurs ancrage 2"
+      },
+      {
+        "src": "/images/admin/materiel-electrique-ancrage-3-directions/myab5pfaxbph.jpg",
+        "alt": "Boite de 4"
       }
     ],
     "materiel-electrique::Bi matière isolées": [
