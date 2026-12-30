@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T14:51:29.014Z",
+  "generatedAt": "2026-12-30T14:52:21.677Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1531,14 +1531,15 @@
         {
           "id": "materiel-electrique-cable-de-terre-doublement-isole-pour-mettre-dans-le-sol",
           "article": "Câble de terre",
-          "reference": "Doublement isolé pour mettre dans le sol",
-          "label": "Câble de terre — Doublement isolé pour mettre dans le sol",
+          "reference": "Doublement isolé pouvant être mis dans le sol",
+          "label": "Câble de terre — Doublement isolé pouvant être mis dans le sol",
           "prixUnitaireHTVA": 80,
           "disponibilite": "En stock",
           "details": {
-            "note": "Cable de jonction doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
+            "note": "Câble de jonction doublement isolé pouvant être mis en terre qui permet les jonctions entre clôtures",
             "conditionnement": "Bobine de 50 mètres"
-          }
+          },
+          "photoKey": "Doublement isolé pour mettre dans le sol"
         },
         {
           "id": "materiel-electrique-interrupteur-interrupteur",
