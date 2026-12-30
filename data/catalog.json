@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:23:42.785Z",
+  "generatedAt": "2026-12-30T16:33:52.558Z",
   "source": "admin",
   "currency": "EUR",
   "taxNote": "Tous les prix sont HTVA",
@@ -1668,6 +1668,17 @@
           "disponibilite": "En stock",
           "details": {
             "note": "Pitons 168 mm diamètre 12 mm facilitant les départs/arrivées/coins de clôtures afin de démarrer une ligne électrique"
+          }
+        },
+        {
+          "id": "materiel-electrique-tendeurs-ensemble-ressort-galvanise-tendeur",
+          "article": "Tendeurs",
+          "reference": "Ensemble ressort galvanisé tendeur",
+          "label": "Tendeurs — Ensemble ressort galvanisé tendeur",
+          "prixUnitaireHTVA": 17.15,
+          "disponibilite": "En stock",
+          "details": {
+            "note": "Ensemble tendeur avec œuf crochet composé d'un ressort permettant au conducteur de rester toujours sous tension"
           }
         }
       ]

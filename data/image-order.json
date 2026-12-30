@@ -1112,6 +1112,12 @@
         "alt": "Dévidoir"
       }
     ],
+    "materiel-electrique::Ensemble ressort galvanisé tendeur": [
+      {
+        "src": "/images/admin/materiel-electrique-ensemble-ressort-galvanis-tendeur/myactb9owuzb.jpg",
+        "alt": "Ensemble tendeur ressort avec œuf crochet fixé sur piton"
+      }
+    ],
     "materiel-electrique::Fil EquiFil Terra": [
       {
         "src": "/images/admin/materiel-electrique-fil-equifil-terra/mya8251txvmb.jpg",
@@ -3029,6 +3035,12 @@
       {
         "src": "/images/admin/materiel-electrique-d-rouleur-de-bobines-de-fils/myabr7vn7rbf.jpg",
         "alt": "Dévidoir"
+      }
+    ],
+    "materiel-electrique::Ensemble ressort galvanisé tendeur": [
+      {
+        "src": "/images/admin/materiel-electrique-ensemble-ressort-galvanis-tendeur/myactb9owuzb.jpg",
+        "alt": "Ensemble tendeur ressort avec œuf crochet fixé sur piton"
       }
     ],
     "materiel-electrique::Fil EquiFil Terra": [
