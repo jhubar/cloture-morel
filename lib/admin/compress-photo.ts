@@ -1,8 +1,11 @@
 /** Réduit une photo pour l'envoi : JPEG, assez légère pour en publier plusieurs ensemble. */
-export async function compressPhoto(file: File): Promise<{ preview: string; content: string }> {
+export async function compressPhoto(
+  file: File,
+  options?: { maxEdge?: number },
+): Promise<{ preview: string; content: string }> {
   const bitmap = await createImageBitmap(file);
   try {
-    let maxEdge = 1400;
+    let maxEdge = Math.min(1600, Math.max(1, options?.maxEdge ?? 1400));
     let quality = 0.8;
     for (let attempt = 0; attempt < 6; attempt += 1) {
       const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));

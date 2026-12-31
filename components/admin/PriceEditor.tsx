@@ -15,6 +15,12 @@ import { PageCopyEditor } from "@/components/admin/PageCopyEditor";
 import { PdfLayoutAdmin } from "@/components/admin/PdfLayoutAdmin";
 import { PoseJourneyAdmin } from "@/components/admin/PoseJourneyAdmin";
 import { PhotoGalleryEditor, type AdminPhoto } from "@/components/admin/PhotoGalleryEditor";
+import { FamilyPhotosAdmin, type FamilyPhotoChoice } from "@/components/admin/FamilyPhotosAdmin";
+import {
+  HomeCarouselEditor,
+  type HomeCarouselPhotoChoice,
+  type HomeCarouselUploadRequest,
+} from "@/components/admin/HomeCarouselEditor";
 import { compressPhoto, photoFileName } from "@/lib/admin/compress-photo";
 import { logout, publishPrices } from "@/lib/admin/actions";
 import { articleProductId, sameArticleIdentity } from "@/lib/admin/article-additions";
@@ -77,12 +83,21 @@ import {
   type PriceDraft,
   type PriceLabel,
 } from "@/lib/admin/prices";
-import { sameImageOrder } from "@/lib/image-order";
+import { familyGalleryId, isAdminUploadSrc, sameImageOrder } from "@/lib/image-order";
+import {
+  HomeCarouselError,
+  nextHomeCarouselSlideId,
+  parseHomeCarousel,
+  uniqueHomeCarouselSrcs,
+  type HomeCarouselSlide,
+} from "@/lib/home-carousel";
 import { equestreModelError } from "@/lib/equestre-draft";
 import {
   categoryUsesSelectionGalleries,
   galleryCanonicalSrcs,
+  isCatalogRecapOrTechnicalImage,
   materielGalleryId,
+  POSE_REALISATIONS_GALLERY_ID,
   registerSelectionGallery,
   relinkPosePhotos,
   type AdminGallery,
@@ -208,11 +223,14 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   const [equestre, setEquestre] = useState(data.equestre);
   const [savedEquestre, setSavedEquestre] = useState(data.equestre);
   const [equestreSha, setEquestreSha] = useState(data.equestreSha);
-  const [area, setArea] = useState<"catalogue" | "pose" | "materiel">("catalogue");
-  const [section, setSection] = useState<"prix" | "equestre" | "pdf">("prix");
+  const [area, setArea] = useState<"accueil" | "catalogue" | "pose" | "materiel">("catalogue");
+  const [section, setSection] = useState<"prix" | "familles" | "equestre" | "pdf">("prix");
   const [pages, setPages] = useState(data.pages);
   const [savedPages, setSavedPages] = useState(data.pages);
   const [pagesSha, setPagesSha] = useState(data.pagesSha);
+  const [homeCarousel, setHomeCarousel] = useState<HomeCarouselSlide[]>(data.homeCarousel);
+  const [savedHomeCarousel, setSavedHomeCarousel] = useState<HomeCarouselSlide[]>(data.homeCarousel);
+  const [homeCarouselSha, setHomeCarouselSha] = useState(data.homeCarouselSha);
   const [categoryId, setCategoryId] = useState(data.rows[0]?.categoryId ?? "");
   const [imageOrders, setImageOrders] = useState(() =>
     Object.fromEntries(data.galleries.map((gallery) => [gallery.id, gallery.images.map((image) => image.src)])),
@@ -288,7 +306,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }, null);
   const newPhotoCount = Object.keys(photoUploads).length;
   const photoMessage =
-    newPhotoCount > 16 ? "Publiez au maximum 16 nouvelles photos à la fois." : null;
+    newPhotoCount > 32 ? "Publiez au maximum 32 nouvelles photos à la fois." : null;
   const atelierPhotoMessage = [...new Set([...data.galleries.map((gallery) => gallery.id), ...Object.keys(imageOrders)])].some(
     (galleryId) =>
       isAtelierGalleryId(galleryId) &&
@@ -351,7 +369,17 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }, [articles, baseline, data.categories, data.galleries, equestre, imageOrders, pages.materiel, pages.materielGroups, pages.poseJourney, photoAlts, savedEquestre, savedImageOrders, savedPages.materiel, savedPages.materielGroups, savedPages.poseJourney, savedPhotoAlts]);
   const equestreDirty = JSON.stringify(equestre) !== JSON.stringify(savedEquestre);
   const pagesDirty = JSON.stringify(pages) !== JSON.stringify(savedPages);
+  const carouselDirty = JSON.stringify(homeCarousel) !== JSON.stringify(savedHomeCarousel);
   const orderDirty = JSON.stringify(productOrders) !== JSON.stringify(savedProductOrders);
+  const carouselMessage = (() => {
+    if (!carouselDirty) return null;
+    try {
+      parseHomeCarousel({ slides: homeCarousel });
+      return null;
+    } catch (caught) {
+      return caught instanceof HomeCarouselError ? caught.message : "Le carrousel est invalide.";
+    }
+  })();
   const equestreError = equestreModelError(equestre);
   const modificationCount =
     changes.length +
@@ -362,6 +390,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     removals.length +
     (equestreDirty ? 1 : 0) +
     (pagesDirty ? 1 : 0) +
+    (carouselDirty ? 1 : 0) +
     (orderDirty ? 1 : 0);
   const structuredDimensionError = Object.values(dimensionErrors).find((message) => message) ?? null;
   const materielPriceError = pages.materiel.reduce<string | null>((found, machine) => {
@@ -438,6 +467,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     journeyMessage ??
     pdfMessage ??
     pendingOutillageMessage ??
+    carouselMessage ??
     pageTitleError ??
     (invalidPriceRow
       ? `Catalogue › Prix › ${invalidPriceRow.categoryTitle} › ${invalidPriceRow.label} : prix invalide.`
@@ -456,6 +486,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     Boolean(journeyMessage) ||
     Boolean(pdfMessage) ||
     Boolean(pendingOutillageMessage) ||
+    Boolean(carouselMessage) ||
     Boolean(pageTitleError);
 
   useEffect(() => {
@@ -628,19 +659,13 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     return imageOrders[galleryId] ?? galleryCanonicalSrcs(galleryId) ?? [];
   }
 
-  function removePhoto(galleryId: string, src: string) {
-    const list = gallerySrcs(galleryId);
-    const next = list.includes(src)
-      ? list.filter((item) => item !== src)
-      : isPoseFenceGallery(galleryId)
-        ? []
-        : list;
-    setPublished(false);
-    setError(null);
-    setImageOrders((current) => ({
-      ...current,
-      [galleryId]: next,
-    }));
+  function photoStillUsed(src: string, orders: Record<string, string[]>, slides: HomeCarouselSlide[]): boolean {
+    if (Object.values(orders).some((list) => list.includes(src))) return true;
+    return uniqueHomeCarouselSrcs(slides).includes(src);
+  }
+
+  function forgetUnusedPhoto(src: string, orders: Record<string, string[]>, slides: HomeCarouselSlide[]) {
+    if (photoStillUsed(src, orders, slides)) return;
     setPhotoUploads((current) => {
       if (!current[src]) return current;
       const next = { ...current };
@@ -653,6 +678,176 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       delete next[src];
       return next;
     });
+  }
+
+  function familyCover(familyId: string): FamilyPhotoChoice | null {
+    const src = gallerySrcs(familyGalleryId(familyId))[0];
+    if (!src) return null;
+    return {
+      src,
+      alt: photoAlts[src] ?? "Photo",
+      preview: photoPreviews[src],
+    };
+  }
+
+  function familyChoicesFor(familyId: string, categoryIds: string[]): FamilyPhotoChoice[] {
+    const seen = new Set<string>();
+    const photos: FamilyPhotoChoice[] = [];
+    const push = (src: string | undefined, alt: string) => {
+      if (!src || seen.has(src) || isCatalogRecapOrTechnicalImage(src)) return;
+      seen.add(src);
+      photos.push({ src, alt: photoAlts[src] ?? alt, preview: photoPreviews[src] });
+    };
+    for (const photo of data.familyChoices[familyId] ?? []) push(photo.src, photo.alt);
+    const cover = familyCover(familyId);
+    if (cover) push(cover.src, cover.alt);
+    for (const gallery of data.galleries) {
+      if (!categoryIds.includes(gallery.categoryId) && gallery.id !== familyGalleryId(familyId)) continue;
+      for (const src of gallerySrcs(gallery.id)) {
+        if (isCatalogRecapOrTechnicalImage(src)) continue;
+        const known = gallery.images.find((image) => image.src === src);
+        push(src, known?.alt ?? "Photo");
+      }
+    }
+    return photos;
+  }
+
+  function setFamilyCover(familyId: string, photo: FamilyPhotoChoice | null) {
+    const galleryId = familyGalleryId(familyId);
+    const previous = gallerySrcs(galleryId)[0];
+    const nextOrders = { ...imageOrders, [galleryId]: photo ? [photo.src] : [] };
+    setPublished(false);
+    setError(null);
+    setImageOrders(nextOrders);
+    if (photo) {
+      setPhotoAlts((current) => ({ ...current, [photo.src]: photo.alt || current[photo.src] || "Photo" }));
+    }
+    if (previous && previous !== photo?.src) forgetUnusedPhoto(previous, nextOrders, homeCarousel);
+  }
+
+  async function uploadFamilyPhoto(familyId: string, file: File) {
+    setError(null);
+    if (!data.canPublish) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Choisissez une photo JPEG, PNG ou WebP.");
+      return;
+    }
+    try {
+      const compressed = await compressPhoto(file);
+      const slug = familyId
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const src = `/images/admin/famille-${slug}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+      if (!isAdminUploadSrc(src)) {
+        setError("Cette photo ne peut pas être ajoutée.");
+        return;
+      }
+      const alt = photoFileName(file.name);
+      setPhotoAlts((current) => ({ ...current, [src]: alt }));
+      setPhotoPreviews((current) => ({ ...current, [src]: compressed.preview }));
+      setPhotoUploads((current) => ({ ...current, [src]: compressed.content }));
+      setFamilyCover(familyId, { src, alt, preview: compressed.preview });
+    } catch {
+      setError("Cette photo est trop lourde ou illisible. Essayez une autre.");
+    }
+  }
+
+  function carouselPhotoChoices(): HomeCarouselPhotoChoice[] {
+    const seen = new Set<string>();
+    const photos: HomeCarouselPhotoChoice[] = [];
+    const push = (src: string | undefined, alt: string) => {
+      if (!src || seen.has(src) || isCatalogRecapOrTechnicalImage(src)) return;
+      seen.add(src);
+      photos.push({ src, alt: photoAlts[src] ?? alt });
+    };
+    for (const slide of [...homeCarousel, ...savedHomeCarousel]) {
+      push(slide.imageDesktop, slide.alt);
+      push(slide.imageTablet, slide.alt);
+      push(slide.imageMobile, slide.alt);
+    }
+    const poseGallery = data.galleries.find((gallery) => gallery.id === POSE_REALISATIONS_GALLERY_ID);
+    for (const src of gallerySrcs(POSE_REALISATIONS_GALLERY_ID)) {
+      const known = poseGallery?.images.find((image) => image.src === src);
+      push(src, known?.alt ?? "Réalisation de clôture");
+    }
+    return photos;
+  }
+
+  function carouselCataloguePhotoChoices(): HomeCarouselPhotoChoice[] {
+    const seen = new Set(carouselPhotoChoices().map((photo) => photo.src));
+    const photos: HomeCarouselPhotoChoice[] = [];
+    for (const gallery of data.galleries) {
+      if (gallery.id === POSE_REALISATIONS_GALLERY_ID) continue;
+      for (const image of gallery.images) {
+        if (!image.src || seen.has(image.src) || isCatalogRecapOrTechnicalImage(image.src)) continue;
+        seen.add(image.src);
+        photos.push({ src: image.src, alt: photoAlts[image.src] ?? image.alt });
+      }
+    }
+    return photos;
+  }
+
+  function applyCarouselSlides(slides: HomeCarouselSlide[]) {
+    setPublished(false);
+    setError(null);
+    const previous = uniqueHomeCarouselSrcs(homeCarousel);
+    setHomeCarousel(slides);
+    for (const src of previous) forgetUnusedPhoto(src, imageOrders, slides);
+  }
+
+  async function uploadCarouselPhoto(request: HomeCarouselUploadRequest, file: File) {
+    setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Choisissez une photo JPEG, PNG ou WebP.");
+      return;
+    }
+    try {
+      const compressed = await compressPhoto(file, { maxEdge: 1600 });
+      const src = `/images/admin/home-carousel/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const alt = photoFileName(file.name);
+      setPhotoPreviews((current) => ({ ...current, [src]: compressed.preview }));
+      setPhotoUploads((current) => ({ ...current, [src]: compressed.content }));
+      setPhotoAlts((current) => ({ ...current, [src]: alt }));
+      if (request.slideId === null) {
+        applyCarouselSlides([
+          ...homeCarousel,
+          {
+            id: nextHomeCarouselSlideId(homeCarousel),
+            alt: "Réalisation de clôture par Clôtures Morel",
+            imageDesktop: src,
+          },
+        ]);
+        return;
+      }
+      applyCarouselSlides(
+        homeCarousel.map((slide) => {
+          if (slide.id !== request.slideId) return slide;
+          if (request.slot === "desktop") return { ...slide, imageDesktop: src };
+          if (request.slot === "tablet") return { ...slide, imageTablet: src };
+          return { ...slide, imageMobile: src };
+        }),
+      );
+    } catch {
+      setError("Cette photo est trop lourde ou illisible. Essayez une autre.");
+    }
+  }
+
+  function removePhoto(galleryId: string, src: string) {
+    const list = gallerySrcs(galleryId);
+    const next = list.includes(src)
+      ? list.filter((item) => item !== src)
+      : isPoseFenceGallery(galleryId)
+        ? []
+        : list;
+    setPublished(false);
+    setError(null);
+    const nextOrders = {
+      ...imageOrders,
+      [galleryId]: next,
+    };
+    setImageOrders(nextOrders);
+    forgetUnusedPhoto(src, nextOrders, homeCarousel);
   }
 
   async function addPhoto(galleryId: string, file: File) {
@@ -1306,11 +1501,16 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         };
       }),
       uploads: Object.entries(photoUploads)
-        .filter(([src]) => Object.values(imageOrders).some((list) => list.includes(src)))
+        .filter(
+          ([src]) =>
+            Object.values(imageOrders).some((list) => list.includes(src)) ||
+            uniqueHomeCarouselSrcs(homeCarousel).includes(src),
+        )
         .map(([src, content]) => ({ src, content })),
       imageOrderSha,
       ...(equestreDirty ? { equestre, equestreSha } : {}),
       ...(pageFile ? { pages: pageFile, pagesSha } : {}),
+      ...(carouselDirty ? { homeCarousel: { slides: homeCarousel }, homeCarouselSha } : {}),
     });
     } catch {
       setPending(false);
@@ -1329,6 +1529,8 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
     if (equestreDirty) setSavedEquestre(equestre);
     if (pagesDirty && result.pagesSha != null) setPagesSha(result.pagesSha);
     if (pagesDirty) setSavedPages(pages);
+    if (carouselDirty && result.homeCarouselSha != null) setHomeCarouselSha(result.homeCarouselSha);
+    if (carouselDirty) setSavedHomeCarousel(homeCarousel);
     setSavedImageOrders(imageOrders);
     setSavedPhotoAlts(photoAlts);
     setPhotoUploads({});
@@ -1515,12 +1717,12 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-[calc(13rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-[calc(10rem+env(safe-area-inset-bottom,0px))] lg:px-8 [&_a]:scroll-mb-52 [&_button]:scroll-mb-52 [&_input]:scroll-mb-52 [&_select]:scroll-mb-52 [&_textarea]:scroll-mb-52">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-[calc(16rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:pb-[calc(13rem+env(safe-area-inset-bottom,0px))] lg:px-8 [&_a]:scroll-mb-56 [&_button]:scroll-mb-56 [&_input]:scroll-mb-56 [&_select]:scroll-mb-56 [&_textarea]:scroll-mb-56">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold text-forest-dark">Administration</h1>
           <p className="mt-2 max-w-2xl text-bark-muted">
-            Choisissez Catalogue, Pose ou Matériel. La publication met le site à jour en une à deux minutes.
+            Choisissez Accueil, Catalogue, Pose ou Matériel. La publication met le site à jour en une à deux minutes.
           </p>
         </div>
         <SecondaryButton type="button" onClick={onLogout}>
@@ -1545,6 +1747,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Sections du site">
         {(
           [
+            ["accueil", "Accueil"],
             ["catalogue", "Catalogue"],
             ["pose", "Pose"],
             ["materiel", "Matériel"],
@@ -1579,6 +1782,7 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
         {(
           [
             ["prix", "Prix"],
+            ["familles", "Photos des familles"],
             ["equestre", "Clôtures équestres"],
             ["pdf", "PDF du devis"],
           ] as const
@@ -1659,7 +1863,37 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
       )}
 
       <div className="mt-8">
-        {area === "pose" ? (
+        {area === "accueil" ? (
+          <HomeCarouselEditor
+            slides={homeCarousel}
+            onChange={applyCarouselSlides}
+            existingPhotos={carouselPhotoChoices()}
+            cataloguePhotos={carouselCataloguePhotoChoices()}
+            previews={photoPreviews}
+            onUpload={data.canPublish ? uploadCarouselPhoto : undefined}
+            homepageHref="/"
+          />
+        ) : area === "catalogue" && section === "familles" ? (
+          <>
+            <p className="mb-4 text-sm">
+              <a href="/catalogue" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
+                Voir la page Catalogue
+              </a>
+            </p>
+            <FamilyPhotosAdmin
+              families={data.families.map((family) => ({ id: family.id, label: family.label }))}
+              covers={Object.fromEntries(data.families.map((family) => [family.id, familyCover(family.id)]))}
+              choices={Object.fromEntries(
+                data.families.map((family) => [family.id, familyChoicesFor(family.id, family.categoryIds)]),
+              )}
+              canPublish={data.canPublish}
+              onPick={(familyId, photo) => setFamilyCover(familyId, photo)}
+              onUpload={uploadFamilyPhoto}
+              onClear={(familyId) => setFamilyCover(familyId, null)}
+              onAlt={(_familyId, src, alt) => setPhotoAlt(familyGalleryId(_familyId), src, alt)}
+            />
+          </>
+        ) : area === "pose" ? (
           <>
           <p className="text-sm">
             <a href="/pose" target="_blank" rel="noreferrer" className="font-medium text-forest underline-offset-2 hover:underline">
@@ -2277,10 +2511,16 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
             </Dialog.Title>
             <Dialog.Description className="mt-2 text-sm text-bark-muted">
               {data.canPublish
-                ? "Le site, les pages Pose et Matériel et les devis reprendront ces textes, dimensions, quantités et prix après le prochain déploiement."
+                ? "Le site, la page d’accueil, les pages Pose et Matériel et les devis reprendront ces textes, photos, dimensions, quantités et prix après le prochain déploiement."
                 : "La publication n’est pas encore configurée. Ces modifications ne seront pas enregistrées."}
             </Dialog.Description>
             <ul className="mt-4 space-y-3">
+              {carouselDirty && (
+                <li className="rounded-lg bg-white px-3 py-2 text-sm">
+                  <p className="font-medium text-forest-dark">Page d’accueil</p>
+                  <p className="text-bark-muted">Photos du carrousel modifiées</p>
+                </li>
+              )}
               {pagesDirty && (
                 <li className="rounded-lg bg-white px-3 py-2 text-sm">
                   <p className="font-medium text-forest-dark">Pose et matériel</p>
@@ -2296,7 +2536,9 @@ export function PriceEditor({ data }: { data: AdminEditorData }) {
               {imageEdits.map((edit) => (
                 <li key={edit.id} className="rounded-lg bg-white px-3 py-2 text-sm">
                   <p className="font-medium text-forest-dark">
-                    Photos{edit.label !== "Photos" ? ` — ${edit.label}` : ""}
+                    {edit.id.startsWith("famille::")
+                      ? `Photo de famille — ${edit.label}`
+                      : `Photos${edit.label !== "Photos" ? ` — ${edit.label}` : ""}`}
                   </p>
                   <p className="text-bark-muted">Photos ou légendes modifiées</p>
                 </li>

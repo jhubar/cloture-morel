@@ -8,6 +8,13 @@ import {
   MAX_MATERIEL_SUBSECTIONS,
 } from "@/lib/page-copy";
 import { isAtelierGalleryId, MAX_ATELIER_GALLERY_PHOTOS } from "@/lib/atelier-gallery";
+import {
+  isHomeCarouselImageSrc,
+  MAX_HOME_CAROUSEL_ALT,
+  MAX_HOME_CAROUSEL_SLIDES,
+  MAX_HOME_CAROUSEL_SRC,
+  MIN_HOME_CAROUSEL_SLIDES,
+} from "@/lib/home-carousel";
 import { isValidBelgianVat } from "@/lib/vat";
 
 /**
@@ -348,6 +355,43 @@ export const pageCopySchema = z
   })
   .strict();
 
+const homeCarouselSrcSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(MAX_HOME_CAROUSEL_SRC)
+  .refine((src) => isHomeCarouselImageSrc(src), { message: "Chemin de photo invalide." });
+
+const homeCarouselSlideSchema = z
+  .object({
+    id: z.string().trim().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/),
+    alt: z.string().trim().min(1).max(MAX_HOME_CAROUSEL_ALT),
+    imageDesktop: homeCarouselSrcSchema,
+    imageTablet: homeCarouselSrcSchema.optional(),
+    imageMobile: homeCarouselSrcSchema.optional(),
+  })
+  .strict();
+
+export const homeCarouselPublishSchema = z
+  .object({
+    slides: z.array(homeCarouselSlideSchema).min(MIN_HOME_CAROUSEL_SLIDES).max(MAX_HOME_CAROUSEL_SLIDES),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    const ids = new Set<string>();
+    for (const slide of value.slides) {
+      if (ids.has(slide.id)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Deux diapositives ont le même identifiant.",
+          path: ["slides"],
+        });
+        return;
+      }
+      ids.add(slide.id);
+    }
+  });
+
 export const publishPricesSchema = z
   .object({
     baseSha: z.string().trim().min(1),
@@ -414,6 +458,13 @@ export const publishPricesSchema = z
             const atelier = isAtelierGalleryId(order.id);
             const maxPhotos = atelier ? MAX_ATELIER_GALLERY_PHOTOS : 40;
             const maxAdded = atelier ? MAX_ATELIER_GALLERY_PHOTOS : 20;
+            if (order.id.startsWith("famille::") && order.srcs.length > 1) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Une famille ne peut avoir qu'une photo.",
+                path: ["srcs"],
+              });
+            }
             if (order.srcs.length > maxPhotos) {
               ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -454,12 +505,14 @@ export const publishPricesSchema = z
           })
           .strict(),
       )
-      .max(16)
+      .max(32)
       .optional(),
     imageOrderSha: z.string().max(100).optional(),
     equestreSha: z.string().max(100).optional(),
     pages: pageCopySchema.optional(),
     pagesSha: z.string().max(100).optional(),
+    homeCarousel: homeCarouselPublishSchema.optional(),
+    homeCarouselSha: z.string().max(100).optional(),
     equestre: z
       .object({
         essences: z
@@ -584,7 +637,8 @@ export const publishPricesSchema = z
         (value.productOrders?.length ?? 0) === 0 &&
         (value.imageOrders?.length ?? 0) === 0 &&
         value.equestre == null &&
-        value.pages == null
+        value.pages == null &&
+        value.homeCarousel == null
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

@@ -1,16 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ImageSlot } from "@/lib/assets";
+import type { ResolvedHomeCarouselSlide } from "@/lib/home-carousel";
 import { cn } from "@/lib/utils";
 
 /** Minimum horizontal travel (px) to register a swipe. */
 const SWIPE_THRESHOLD = 40;
 
 interface HeroCarouselProps {
-  images: ImageSlot[];
+  slides: ResolvedHomeCarouselSlide[];
   /** Autoplay interval in ms. */
   interval?: number;
   className?: string;
@@ -20,9 +19,11 @@ interface HeroCarouselProps {
  * Full-bleed background carousel for the homepage hero.
  * Crossfades between realisation photos, pauses on hover/focus,
  * and stays on the first frame when the user prefers reduced motion.
+ * Art direction uses <picture> so the browser picks desktop / tablet / phone
+ * before paint, without a JS matchMedia swap.
  */
 export function HeroCarousel({
-  images,
+  slides,
   interval = 5000,
   className,
 }: HeroCarouselProps) {
@@ -32,12 +33,12 @@ export function HeroCarousel({
   const touchStartX = useRef<number | null>(null);
 
   const goNext = useCallback(() => {
-    setActive((current) => (current + 1) % images.length);
-  }, [images.length]);
+    setActive((current) => (current + 1) % slides.length);
+  }, [slides.length]);
 
   const goPrev = useCallback(() => {
-    setActive((current) => (current - 1 + images.length) % images.length);
-  }, [images.length]);
+    setActive((current) => (current - 1 + slides.length) % slides.length);
+  }, [slides.length]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -49,17 +50,21 @@ export function HeroCarousel({
     return () => query.removeEventListener("change", onChange);
   }, []);
 
+  useEffect(() => {
+    setActive((current) => (slides.length === 0 ? 0 : Math.min(current, slides.length - 1)));
+  }, [slides.length]);
+
   // Depends on `active` so the timer restarts after each change (auto or
   // manual): a manual swipe/arrow gives the visitor a full interval to look.
   useEffect(() => {
-    if (paused || images.length <= 1) return;
+    if (paused || slides.length <= 1) return;
     if (reducedMotion.current) return;
 
     const timer = window.setInterval(goNext, interval);
     return () => window.clearInterval(timer);
-  }, [paused, images.length, interval, active, goNext]);
+  }, [paused, slides.length, interval, active, goNext]);
 
-  if (images.length === 0) return null;
+  if (slides.length === 0) return null;
 
   const handleTouchStart = (event: React.TouchEvent) => {
     touchStartX.current = event.touches[0]?.clientX ?? null;
@@ -99,25 +104,37 @@ export function HeroCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {images.map((image, index) => (
-        <div
-          key={image.src ?? index}
-          aria-hidden={index !== active}
-          className={cn(
-            "absolute inset-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none",
-            index === active ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <Image
-            src={image.src ?? ""}
-            alt={index === active ? image.alt : ""}
-            fill
-            priority={index === 0}
-            className="object-cover"
-            sizes="100vw"
-          />
-        </div>
-      ))}
+      {slides.map((slide, index) => {
+        const previous = (active - 1 + slides.length) % slides.length;
+        const next = (active + 1) % slides.length;
+        const mounted = index === active || index === previous || index === next;
+        if (!mounted) return null;
+        return (
+          <div
+            key={slide.id}
+            aria-hidden={index !== active}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none",
+              index === active ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <picture className="absolute inset-0 block h-full w-full">
+              <source media="(max-width: 639px)" srcSet={slide.imageMobile} />
+              <source media="(min-width: 640px) and (max-width: 1023px)" srcSet={slide.imageTablet} />
+              {/* Native img: next/image cannot sit inside <picture> art direction. */}
+              <img
+                src={slide.imageDesktop}
+                alt={index === active ? slide.alt : ""}
+                className="h-full w-full object-cover"
+                sizes="100vw"
+                fetchPriority={index === 0 ? "high" : "auto"}
+                loading={index === active ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </picture>
+          </div>
+        );
+      })}
 
       {/* Readability gradient — darker at the bottom where the copy sits. */}
       <div
@@ -125,7 +142,7 @@ export function HeroCarousel({
         className="absolute inset-0 bg-gradient-to-t from-forest-dark/85 via-forest-dark/45 to-forest-dark/25"
       />
 
-      {images.length > 1 && (
+      {slides.length > 1 && (
         <>
           <button
             type="button"
@@ -146,14 +163,14 @@ export function HeroCarousel({
         </>
       )}
 
-      {images.length > 1 && (
+      {slides.length > 1 && (
         <div className="absolute inset-x-0 bottom-5 z-10 flex justify-center gap-2.5 sm:bottom-7">
-          {images.map((image, index) => (
+          {slides.map((slide, index) => (
             <button
-              key={image.src ?? index}
+              key={slide.id}
               type="button"
               onClick={() => setActive(index)}
-              aria-label={`Afficher la réalisation ${index + 1} sur ${images.length}`}
+              aria-label={`Afficher la réalisation ${index + 1} sur ${slides.length}`}
               aria-current={index === active}
               className={cn(
                 "h-2.5 rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",

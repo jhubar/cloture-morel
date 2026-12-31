@@ -16,9 +16,30 @@ export interface ImageLibrary {
 export const EMPTY_IMAGE_LIBRARY: ImageLibrary = { galleries: {}, added: {}, removed: {}, captions: {} };
 
 const ADMIN_UPLOAD_SRC = /^\/images\/admin\/[a-z0-9][a-z0-9/_-]{0,160}\.(?:jpe?g|png|webp)$/;
+const SITE_PHOTO_SRC = /^\/images\/site\/[a-zA-Z0-9][a-zA-Z0-9/_.-]{0,240}\.(?:jpe?g|png|webp)$/;
+const FAMILY_GALLERY_PREFIX = "famille::";
 
 export function isAdminUploadSrc(src: string): boolean {
   return ADMIN_UPLOAD_SRC.test(src) && !src.includes("..");
+}
+
+/** Photo déjà en ligne dans public/images/site/. */
+export function isSitePhotoSrc(src: string): boolean {
+  return SITE_PHOTO_SRC.test(src) && !src.includes("..");
+}
+
+export function familyGalleryId(familyId: string): string {
+  return `${FAMILY_GALLERY_PREFIX}${familyId}`;
+}
+
+export function familyIdFromGalleryId(galleryId: string): string | null {
+  if (!galleryId.startsWith(FAMILY_GALLERY_PREFIX)) return null;
+  const familyId = galleryId.slice(FAMILY_GALLERY_PREFIX.length);
+  return familyId && !familyId.includes("::") ? familyId : null;
+}
+
+export function isFamilyGalleryId(galleryId: string): boolean {
+  return familyIdFromGalleryId(galleryId) !== null;
 }
 
 export interface ImageOrderFile {
@@ -174,5 +195,17 @@ export function composeGallery<T extends { src: string | null; alt: string }>(
     ...canonical.filter((slot) => slot.src && !removed.has(slot.src)).map(withCaption),
     ...added,
   ];
+  // Une couverture de famille peut reprendre une photo déjà en ligne, sans nouvel envoi.
+  if (isFamilyGalleryId(galleryId)) {
+    const seen = new Set(pool.flatMap((slot) => (slot.src ? [slot.src] : [])));
+    for (const src of library.galleries[galleryId] ?? []) {
+      if (!src || removed.has(src) || seen.has(src) || canonicalSrcs.has(src)) continue;
+      if (!isSitePhotoSrc(src) && !isAdminUploadSrc(src)) continue;
+      const alt = captions.get(src) ?? "Photo";
+      pool.push(withCaption({ src, alt, hint: src } as unknown as T));
+      seen.add(src);
+    }
+    return orderImages(pool, library.galleries[galleryId]).slice(0, 1);
+  }
   return orderImages(pool, library.galleries[galleryId]);
 }

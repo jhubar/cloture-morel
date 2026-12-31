@@ -6,7 +6,7 @@ import { Check, Plus, Truck } from "lucide-react";
 import type { Category } from "@/lib/types";
 import { formatEUR, formatPrice, isNumericPrice } from "@/lib/format";
 import { getProductPricing, getSellableUnitPlural, resolveSellablePricing, type PackUnit } from "@/lib/pricing";
-import { getCategoryImagesForSelection, getCategoryGalleryPreviewIndex, getCategoryGalleryFit, productFamilyImages, selectionForProductPhotos } from "@/lib/assets";
+import { getCategoryImagesForSelection, getCategoryGalleryPreviewIndex, getCategoryGalleryFit, getFamilyImage, selectionForProductPhotos } from "@/lib/assets";
 import { useCartStore } from "@/lib/cart-store";
 import { ImageSlot } from "@/components/ui/ImageSlot";
 import { GalleryThumb, Lightbox } from "@/components/ui/Lightbox";
@@ -87,7 +87,7 @@ export function ProductVariantCard({
     .map((s) => ({ src: s.src ?? "", alt: s.alt }))
     .filter((img) => img.src !== "");
   const placeholderSlot = imageSlots.find((slot) => !slot.src);
-  const familyImage = familyId ? productFamilyImages[familyId] : undefined;
+  const familyImage = familyId ? getFamilyImage(familyId, familyLabel || category.title) : undefined;
   const galleryImages =
     catImages.length > 0
       ? catImages
