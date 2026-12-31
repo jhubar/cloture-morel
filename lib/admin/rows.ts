@@ -3,6 +3,7 @@ import type { EquestreAdminModel } from "@/lib/equestre-draft";
 import { listEquestreFallbackProducts } from "@/lib/equestre-builder";
 import { readEquestreFile, type EquestreFile } from "@/lib/equestre-config";
 import type { PageCopyModel } from "@/lib/page-copy";
+import type { HomeCarouselSlide } from "@/lib/home-carousel";
 import type { Catalog, Category, Price, Product, ProductDetails } from "@/lib/types";
 import { getProductPricing } from "@/lib/pricing";
 import { isDimensionLike } from "@/lib/product-display";
@@ -106,6 +107,12 @@ export interface AdminCategoryOption {
   format: string;
 }
 
+export interface AdminFamilyOption {
+  id: string;
+  label: string;
+  categoryIds: string[];
+}
+
 export interface AdminEditorData {
   baseSha: string;
   canPublish: boolean;
@@ -119,6 +126,10 @@ export interface AdminEditorData {
   equestreSha: string;
   pages: PageCopyModel;
   pagesSha: string;
+  families: AdminFamilyOption[];
+  familyChoices: Record<string, { src: string; alt: string }[]>;
+  homeCarousel: HomeCarouselSlide[];
+  homeCarouselSha: string;
 }
 
 export function adminCategoryOptionLabel(category: {

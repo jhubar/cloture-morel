@@ -10,11 +10,18 @@ import {
 } from "@/lib/image-order";
 import { parseEquestreFile, serializeEquestreFile, type EquestreFile } from "@/lib/equestre-config";
 import { parsePageCopy, serializePageCopy, type PageCopyFile } from "@/lib/page-copy";
+import {
+  homeCarouselSlidesOrFallback,
+  readHomeCarousel,
+  serializeHomeCarouselJson,
+  type HomeCarouselSlide,
+} from "@/lib/home-carousel";
 
 const CATALOG_PATH = "data/catalog.json";
 const IMAGE_ORDER_PATH = "data/image-order.json";
 const EQUESTRE_PATH = "data/equestre.json";
 const PAGES_PATH = "data/pages.json";
+const HOME_CAROUSEL_PATH = "data/home-carousel.json";
 
 export class CatalogConflictError extends Error {
   constructor() {
@@ -365,6 +372,41 @@ export async function writeRemotePages(input: {
   return written.content?.sha ?? "";
 }
 
+export interface RemoteHomeCarousel {
+  sha: string | null;
+  slides: HomeCarouselSlide[];
+}
+
+export async function readRemoteHomeCarousel(): Promise<RemoteHomeCarousel> {
+  const config = readGitHubConfig();
+  const url = new URL(contentUrl(config, HOME_CAROUSEL_PATH));
+  url.searchParams.set("ref", config.branch);
+
+  const response = await fetch(url, {
+    headers: githubHeaders(config.token),
+    cache: "no-store",
+  });
+
+  if (response.status === 404) {
+    return { sha: null, slides: readHomeCarousel() };
+  }
+  if (!response.ok) {
+    throw new GitHubCatalogError(`Lecture du carrousel impossible (${response.status}).`);
+  }
+
+  const payload = (await response.json()) as { sha?: string; content?: string };
+  if (!payload.sha || !payload.content) {
+    throw new GitHubCatalogError("Réponse GitHub incomplète.");
+  }
+
+  const json = Buffer.from(payload.content.replace(/\n/g, ""), "base64").toString("utf8");
+  try {
+    return { sha: payload.sha, slides: homeCarouselSlidesOrFallback(JSON.parse(json)) };
+  } catch {
+    return { sha: payload.sha, slides: readHomeCarousel() };
+  }
+}
+
 interface RemoteFileChange {
   path: string;
   /** Contenu déjà en base64. `null` supprime le fichier. */
@@ -496,6 +538,10 @@ export interface RemotePublishInput {
   };
   equestre?: { sha: string | null; file: EquestreFile };
   pages?: { sha: string | null; file: PageCopyFile };
+  homeCarousel?: { sha: string | null; slides: HomeCarouselSlide[] };
+  /** Envois hors galerie (carrousel), dans le même commit. */
+  uploads?: { src: string; content: string }[];
+  removed?: string[];
 }
 
 export interface RemotePublishResult {
@@ -503,31 +549,47 @@ export interface RemotePublishResult {
   imageOrderSha?: string;
   equestreSha?: string;
   pagesSha?: string;
+  homeCarouselSha?: string;
 }
 
-/** Écrit catalogue, photos, pages et clôtures équestres dans le même commit. */
+function uniqueUploads(
+  uploads: { src: string; content: string }[],
+): { src: string; content: string }[] {
+  const seen = new Set<string>();
+  const next: { src: string; content: string }[] = [];
+  for (const upload of uploads) {
+    if (seen.has(upload.src)) continue;
+    seen.add(upload.src);
+    next.push(upload);
+  }
+  return next;
+}
+
+/** Écrit catalogue, photos, pages, carrousel et clôtures équestres dans le même commit. */
 export async function publishRemoteChanges(input: RemotePublishInput): Promise<RemotePublishResult> {
   const files: RemoteFileChange[] = [];
   const expected: Record<string, string | null> = {};
+  const uploads = uniqueUploads([...(input.images?.uploads ?? []), ...(input.uploads ?? [])]);
+  const removed = [...new Set([...(input.images?.removed ?? []), ...(input.removed ?? [])])];
 
   if (input.catalog) {
     files.push({ path: CATALOG_PATH, content: utf8Base64(serializeCatalog(input.catalog.catalog)) });
     expected[CATALOG_PATH] = input.catalog.sha;
   }
+  for (const upload of uploads) {
+    const path = `public${upload.src}`;
+    files.push({ path, content: upload.content });
+    expected[path] = null;
+  }
   if (input.images) {
-    for (const upload of input.images.uploads) {
-      const path = `public${upload.src}`;
-      files.push({ path, content: upload.content });
-      expected[path] = null;
-    }
     files.push({
       path: IMAGE_ORDER_PATH,
       content: utf8Base64(serializeImageLibrary(input.images.library)),
     });
     expected[IMAGE_ORDER_PATH] = input.images.sha;
-    for (const src of input.images.removed) {
-      files.push({ path: `public${src}`, content: null });
-    }
+  }
+  for (const src of removed) {
+    files.push({ path: `public${src}`, content: null });
   }
   if (input.equestre) {
     files.push({ path: EQUESTRE_PATH, content: utf8Base64(serializeEquestreFile(input.equestre.file)) });
@@ -537,6 +599,13 @@ export async function publishRemoteChanges(input: RemotePublishInput): Promise<R
     files.push({ path: PAGES_PATH, content: utf8Base64(serializePageCopy(input.pages.file)) });
     expected[PAGES_PATH] = input.pages.sha;
   }
+  if (input.homeCarousel) {
+    files.push({
+      path: HOME_CAROUSEL_PATH,
+      content: utf8Base64(serializeHomeCarouselJson(input.homeCarousel.slides)),
+    });
+    expected[HOME_CAROUSEL_PATH] = input.homeCarousel.sha;
+  }
 
   const written = await commitRemoteFiles({ message: input.message, files, expected });
   return {
@@ -544,5 +613,6 @@ export async function publishRemoteChanges(input: RemotePublishInput): Promise<R
     imageOrderSha: written[IMAGE_ORDER_PATH],
     equestreSha: written[EQUESTRE_PATH],
     pagesSha: written[PAGES_PATH],
+    homeCarouselSha: written[HOME_CAROUSEL_PATH],
   };
 }

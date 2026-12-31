@@ -55,11 +55,11 @@ Ajouter 1 palette au panier, puis ouvrir le [panier](http://localhost:3000/panie
 
 - [ ] [Catalogue — Matériel électrique](http://localhost:3000/catalogue?famille=materiel-electrique)
 
-**À vérifier :** la famille apparaît dans la grille. Tant qu’aucun article n’est publié, la page indique que les références sont en cours d’intégration.
+**À vérifier :** la famille apparaît dans la grille. Le texte sous le titre reprend la description publiée dans l’admin Prix. Les articles Conducteurs, Isolateurs, Câble de terre et les autres fiches publiées sont visibles.
 
 - [ ] [Catalogue — Abris et boxes](http://localhost:3000/catalogue?famille=abris-et-boxes)
 
-**À vérifier :** même principe que Matériel électrique.
+**À vérifier :** sous le titre, les deux paragraphes publiés dans l’admin s’affichent en entier (« Nous concevons et réalisons des abris et boxes… », puis « Nous prenons en charge votre projet de A à Z… »). L’ancienne phrase « Abris et boxes pour animaux et rangement. » n’apparaît plus. La fiche **Abris — Sur mesure** est visible, prix **Sur demande**.
 
 **Clameuse Stockade — à sélectionner dans le picker de variantes :**
 
@@ -113,9 +113,12 @@ Vérifier qu'un piquet est bien facturé **à la palette** et qu'un consommable 
 ## 6. Pages de contexte (régression rapide)
 
 - [ ] [Accueil](http://localhost:3000/)
+
+**À vérifier :** le carrousel du haut de page fait défiler les réalisations. Sur ordinateur, tablette et smartphone, la photo adaptée s’affiche ; si une taille n’a pas de photo dédiée, la photo ordinateur est utilisée. Les textes du bandeau restent inchangés.
+
 - [ ] [Catalogue (grille familles)](http://localhost:3000/catalogue)
 
-**À vérifier :** les familles Matériel électrique et Abris et boxes sont visibles, avec 0 produit tant que Nicolas n’a rien ajouté.
+**À vérifier :** les familles Matériel électrique et Abris et boxes sont visibles. La carte **Abris et boxes** reprend le premier paragraphe de la description publiée dans l’admin. Chaque famille de la grille montre la photo principale choisie dans l’admin **Photos des familles**.
 - [ ] [Contact](http://localhost:3000/contact)
 
 ---
@@ -147,3 +150,11 @@ Page absente du menu et du footer. Sans les variables d'environnement, l'adresse
 - [ ] [Admin — Pose](http://localhost:3000/admin)
 
 **À vérifier :** l’onglet **Pose** permet de modifier le titre et le texte du haut de page, les cartes, la galerie des réalisations (photos, ordre, légendes) et le parcours du devis. Chaque carte Domaines d’intervention et Services complémentaires a **Masquer sur le site** ; une carte masquée reste éditable dans **Masquées sur le site** avec **Afficher sur le site**, et revient à sa place d’origine. **Remettre** une question, un animal ou une proposition du devis la replace aussi à son rang. La dernière carte visible ne peut pas être masquée. Les photos de proposition ont une légende. Le lien **PDF du devis** descend jusqu’au PDF Pose.
+
+- [ ] [Admin — Accueil](http://localhost:3000/admin)
+
+**À vérifier :** l’onglet **Accueil** permet d’ajouter, retirer et réordonner les diapositives du carrousel. Chaque diapositive a une photo **Ordinateur**, et peut avoir une photo **Tablette** et **Smartphone**. Si tablette ou smartphone est vide, le texte indique que la photo ordinateur est utilisée. **Choisir une photo existante** ouvre le sélecteur sous la diapositive, avec les réalisations et une recherche. Les textes du bandeau ne sont pas modifiables. **Voir la page d’accueil** ouvre le site publié dans un nouvel onglet.
+
+- [ ] [Admin — Photos des familles](http://localhost:3000/admin)
+
+**À vérifier :** dans **Catalogue**, le sous-onglet **Photos des familles** montre une photo par famille. On peut reprendre une photo de cette famille ou en envoyer une nouvelle, qui remplace l’affichée. La légende est modifiable. **Matériel électrique** et **Abris et boxes** peuvent rester sans photo.

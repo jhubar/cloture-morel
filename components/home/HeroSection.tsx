@@ -1,11 +1,11 @@
 import { PrimaryButton, SecondaryButton } from "@/components/ui/Button";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
-import { heroCarouselImages } from "@/lib/assets";
+import { resolvedHomeCarouselSlides } from "@/lib/home-carousel";
 
 export function HeroSection() {
   return (
     <section className="relative isolate flex min-h-[88vh] flex-col justify-end overflow-hidden bg-forest-dark lg:min-h-[100svh]">
-      <HeroCarousel images={heroCarouselImages} />
+      <HeroCarousel slides={resolvedHomeCarouselSlides()} />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pb-24 lg:px-8 lg:pb-28">
         <p className="font-display text-4xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-6xl">

@@ -131,10 +131,19 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
           <p className="mt-1 text-sm font-medium uppercase tracking-wide text-bark-muted">
             {activeFamily.techTitle}
           </p>
-          {activeFamily.description && (
-            <p className="mt-3 max-w-2xl text-bark-muted">
-              {activeFamily.description} {TAX_NOTE}.
-            </p>
+          {activeFamily.descriptionNotes.length > 0 ? (
+            <div className="mt-3 max-w-2xl space-y-2 text-bark-muted">
+              {activeFamily.descriptionNotes.map((note) => (
+                <p key={note}>{note}</p>
+              ))}
+              <p>{TAX_NOTE}.</p>
+            </div>
+          ) : (
+            activeFamily.description && (
+              <p className="mt-3 max-w-2xl text-bark-muted">
+                {activeFamily.description} {TAX_NOTE}.
+              </p>
+            )
           )}
           <div className="mt-6 space-y-4">
             <CatalogSearchBar
@@ -316,7 +325,7 @@ export default async function CataloguePage({ searchParams }: CataloguePageProps
                             )}
                           </div>
                         )}
-                        {category.notes.length > 0 && (
+                        {category.notes.length > 0 && activeFamily.descriptionNotes.length === 0 && (
                           <details className="mb-5 rounded-lg bg-white p-4 text-sm text-bark-muted ring-1 ring-inset ring-sand-300">
                             <summary className="cursor-pointer font-medium text-forest-dark">
                               Informations sur cette gamme

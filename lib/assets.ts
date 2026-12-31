@@ -6,7 +6,16 @@
 
 import catalogData from "@/data/catalog.json";
 import { isEquestreOptionGallery } from "@/lib/equestre-photos";
-import { composeGallery, isAdminUploadSrc, savedImageLibrary, type ImageLibrary } from "@/lib/image-order";
+import {
+  composeGallery,
+  familyGalleryId,
+  familyIdFromGalleryId,
+  isAdminUploadSrc,
+  isFamilyGalleryId,
+  savedImageLibrary,
+  type ImageLibrary,
+} from "@/lib/image-order";
+import { getFamilies, getFamilyById } from "@/lib/families";
 import {
   builtinPoseFenceGalleries,
   isPoseFenceGallery,
@@ -83,24 +92,6 @@ export const heroImage: ImageSlot = {
   alt: "Réalisation de clôture par Clôtures Morel",
   hint: `${REAL}/1.webp`,
 };
-
-/** Homepage hero carousel — sélection de réalisations variées qui défilent. */
-export const heroCarouselImages: ImageSlot[] = (
-  [
-    [1, "Clôture posée par Clôtures Morel en région liégeoise"],
-    [5, "Grillage et piquets sur terrain agricole"],
-    [12, "Barrière et clôture en bois exotique"],
-    [18, "Clôture de grande longueur en pleine campagne"],
-    [23, "Chantier de pose de clôture professionnelle"],
-    [30, "Ganivelles et clôture décorative en robinier"],
-    [36, "Clôture équestre et pâturage clôturé"],
-    [41, "Réalisation de clôture soignée par Clôtures Morel"],
-  ] as [number, string][]
-).map(([n, alt]) => ({
-  src: `${REAL}/${n}.webp`,
-  alt,
-  hint: `${REAL}/${n}.webp`,
-}));
 
 /** Pose page — galerie des 42 réalisations numérotées par le client. */
 export const poseGalleryImages: ImageSlot[] = [
@@ -672,7 +663,7 @@ const categoryGalleryPreview: Record<
 > = {};
 
 /** Exclut récapitulatifs et dessins techniques des galeries « famille / catégorie ». */
-function isCatalogRecapOrTechnicalImage(src: string | null): boolean {
+export function isCatalogRecapOrTechnicalImage(src: string | null): boolean {
   if (!src) return false;
   if (src.endsWith("/recap.webp")) return true;
   if (src.includes("/recap-tubes-demi-extensibles.webp")) return true;
@@ -892,8 +883,22 @@ export function poseFenceImage(fenceId: string, label: string): { src: string | 
   return { src: image?.src ?? null, alt: image?.alt || label };
 }
 
+function familyCanonicalSlots(familyId: string): ImageSlot[] {
+  const slot = productFamilyImages[familyId];
+  return slot?.src ? [slot] : [];
+}
+
+function knownFamilyId(familyId: string): boolean {
+  return Boolean(getFamilyById(familyId) ?? productFamilyImages[familyId]);
+}
+
 /** Photos dans l'ordre du code, sans la surcharge d'ordre. */
 export function galleryCanonicalSrcs(galleryId: string): string[] | null {
+  const familyId = familyIdFromGalleryId(galleryId);
+  if (familyId) {
+    if (!knownFamilyId(familyId)) return null;
+    return familyCanonicalSlots(familyId).flatMap((slot) => (slot.src ? [slot.src] : []));
+  }
   if (galleryId === POSE_REALISATIONS_GALLERY_ID) {
     return poseGalleryImages.flatMap((slot) => (slot.src ? [slot.src] : []));
   }
@@ -927,6 +932,21 @@ export function listAdminGalleries(
     ...Object.keys(categoryImagesBySelectionKey),
   ]);
   const galleries: AdminGallery[] = [];
+
+  for (const family of getFamilies()) {
+    const id = familyGalleryId(family.id);
+    const canonical = familyCanonicalSlots(family.id);
+    const images = composeGallery(canonical, library, id).flatMap((image) =>
+      image.src ? [{ src: image.src, alt: image.alt }] : [],
+    );
+    galleries.push({
+      id,
+      categoryId: "page-catalogue",
+      label: family.label,
+      coverIndex: 0,
+      images,
+    });
+  }
 
   for (const categoryId of categoryIds) {
     const config = categoryImagesBySelectionKey[categoryId];
@@ -1146,16 +1166,99 @@ export const productFamilyImages: Record<string, ImageSlot> = {
   },
 };
 
+function composedFamilyCover(
+  familyId: string,
+  label: string,
+  library: ImageLibrary,
+): ImageSlot {
+  const canonical = familyCanonicalSlots(familyId);
+  const composed = composeGallery(canonical, library, familyGalleryId(familyId));
+  const first = composed.find((slot) => slot.src);
+  if (first?.src) {
+    return { src: first.src, alt: first.alt || label, hint: first.src };
+  }
+  return {
+    src: null,
+    alt: label,
+    hint: `public/images/families/${familyId}.jpg`,
+  };
+}
+
+function categoryOwnedPhotos(
+  categoryId: string,
+  library: ImageLibrary,
+): { src: string; alt: string }[] {
+  const config = categoryImagesBySelectionKey[categoryId];
+  if (config) {
+    return Object.entries(config.galleries).flatMap(([galleryKey, slots]) =>
+      composeGallery(
+        visibleSlots(slots).filter((slot) => !isCatalogRecapOrTechnicalImage(slot.src)),
+        library,
+        `${categoryId}::${galleryKey}`,
+      ).flatMap((image) =>
+        image.src && !isCatalogRecapOrTechnicalImage(image.src) ? [{ src: image.src, alt: image.alt }] : [],
+      ),
+    );
+  }
+  const canonical = visibleSlots(
+    (categoryImages[categoryId] ?? []).filter((slot) => !isCatalogRecapOrTechnicalImage(slot.src)),
+  );
+  return composeGallery(canonical, library, categoryId).flatMap((image) =>
+    image.src && !isCatalogRecapOrTechnicalImage(image.src) ? [{ src: image.src, alt: image.alt }] : [],
+  );
+}
+
+/**
+ * Photos parmi lesquelles Nicolas peut choisir la couverture d'une famille.
+ * Inclut la photo d'origine, les galeries de la famille et la couverture déjà enregistrée.
+ */
+export function familyPhotoChoices(
+  familyId: string,
+  library: ImageLibrary = savedImageLibrary(),
+): { src: string; alt: string }[] {
+  const family = getFamilyById(familyId);
+  if (!family && !productFamilyImages[familyId]) return [];
+  const seen = new Set<string>();
+  const photos: { src: string; alt: string }[] = [];
+  const push = (src: string | null | undefined, alt: string) => {
+    if (!src || seen.has(src) || isCatalogRecapOrTechnicalImage(src)) return;
+    seen.add(src);
+    photos.push({ src, alt });
+  };
+
+  const canonical = productFamilyImages[familyId];
+  if (canonical?.src) push(canonical.src, canonical.alt);
+
+  for (const category of family?.categories ?? []) {
+    for (const photo of categoryOwnedPhotos(category.id, library)) {
+      push(photo.src, photo.alt);
+    }
+  }
+
+  for (const photo of composeGallery(familyCanonicalSlots(familyId), library, familyGalleryId(familyId))) {
+    push(photo.src, photo.alt);
+  }
+
+  return photos;
+}
+
 /** Image slot pour une famille du catalogue (fallback placeholder si id inconnu). */
-export function getFamilyImage(familyId: string, label: string): ImageSlot {
-  return (
-    productFamilyImages[familyId] ?? {
+export function getFamilyImage(
+  familyId: string,
+  label: string,
+  library: ImageLibrary = savedImageLibrary(),
+): ImageSlot {
+  if (!knownFamilyId(familyId) && !productFamilyImages[familyId]) {
+    return {
       src: null,
       alt: label,
       hint: `public/images/families/${familyId}.jpg`,
-    }
-  );
+    };
+  }
+  return composedFamilyCover(familyId, label, library);
 }
+
+export { familyGalleryId, familyIdFromGalleryId, isFamilyGalleryId };
 
 // ── Helpers pour la page Notre matériel ──────────────────────────────────────
 
