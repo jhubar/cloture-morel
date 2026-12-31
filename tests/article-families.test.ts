@@ -58,6 +58,9 @@ describe("familles gérées comme l'outillage", () => {
       expect(categoryUsesSelectionGalleries(family.id)).toBe(true);
       expect(families.some((item) => item.id === family.id && item.label === family.title)).toBe(true);
       expect(toAdminCategories(catalog).some((item) => item.id === family.id)).toBe(true);
+      const published = families.find((item) => item.id === family.id);
+      expect(published?.descriptionNotes).toEqual(category?.notes ?? []);
+      expect(published?.description).toBe(category?.notes[0] ?? "");
     }
   });
 

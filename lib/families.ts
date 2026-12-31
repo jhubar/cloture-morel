@@ -116,6 +116,15 @@ const FAMILY_ORDER: string[] = [
 
 const FALLBACK_ICON: LucideIcon = Fence;
 
+/**
+ * Familles dont la phrase d'accroche publique suit la description éditée
+ * dans l'admin (notes du catalogue), au lieu du texte figé de FAMILY_META.
+ */
+const CATALOG_DESCRIPTION_FAMILY_IDS = new Set([
+  "materiel-electrique",
+  "abris-et-boxes",
+]);
+
 /** A navigation family enriched with customer-friendly presentation data. */
 export interface Family extends CategoryNode {
   /** Customer-friendly label (shown first). */
@@ -123,9 +132,34 @@ export interface Family extends CategoryNode {
   /** Original technical title, shown as a subtitle. */
   techTitle: string;
   description: string;
+  /**
+   * Paragraphes issus de la description admin. Vide quand l'accroche
+   * vient uniquement de FAMILY_META.
+   */
+  descriptionNotes: string[];
   icon: LucideIcon;
   /** Total products across all sub-categories of the family. */
   productCount: number;
+}
+
+function catalogFamilyNotes(node: CategoryNode): string[] {
+  return node.categories.flatMap((category) =>
+    category.notes.map((note) => note.trim()).filter(Boolean),
+  );
+}
+
+function familyDescription(
+  node: CategoryNode,
+  fallback: string,
+): { description: string; descriptionNotes: string[] } {
+  if (!CATALOG_DESCRIPTION_FAMILY_IDS.has(node.id)) {
+    return { description: fallback, descriptionNotes: [] };
+  }
+  const notes = catalogFamilyNotes(node);
+  if (notes.length === 0) {
+    return { description: fallback, descriptionNotes: [] };
+  }
+  return { description: notes[0] ?? fallback, descriptionNotes: notes };
 }
 
 /** Build the list of families from the catalog tree + presentation metadata. */
@@ -136,11 +170,13 @@ export function getFamilies(): Family[] {
       (sum, category) => sum + publicProducts(category.products).length,
       0,
     );
+    const copy = familyDescription(node, meta?.description ?? "");
     return {
       ...node,
       label: meta?.label ?? node.title,
       techTitle: node.title,
-      description: meta?.description ?? "",
+      description: copy.description,
+      descriptionNotes: copy.descriptionNotes,
       icon: meta?.icon ?? FALLBACK_ICON,
       productCount,
     };
